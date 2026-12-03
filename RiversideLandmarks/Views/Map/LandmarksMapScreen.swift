@@ -7,20 +7,21 @@ struct LandmarksMapScreen: View {
     @State private var tappedHistoricalPhoto: YesterdaysPhoto?
 
     var body: some View {
-        @Bindable var bindableStore = store
+        let displayedLandmarks = store.filteredLandmarks
 
         ZStack {
             HybridMapView(
-                landmarks: store.filteredLandmarks,
+                landmarks: displayedLandmarks,
                 selectedLandmark: store.selectedLandmark,
                 mapLayer: store.mapLayer,
                 userCoordinate: store.locationManager.userCoordinate,
                 isSimulatedLocation: store.locationManager.isSimulatedLocation,
-                yesterdaysPhotos: store.yesterdaysPhotos,
+                yesterdaysPhotos: store.visibleYesterdaysPhotos,
                 yesterdaysAerials: store.yesterdaysAerials,
                 showHistoricalPhotos: store.showHistoricalPhotosOnMap,
                 focusedPhotoId: store.focusedPhotoId,
                 nearMeTrigger: store.nearMeCameraTrigger,
+                fitFilteredTrigger: store.fitFilteredTrigger,
                 focusTrigger: store.focusCoordinateTrigger,
                 onSelectLandmark: { landmark in
                     tappedHistoricalPhoto = nil
@@ -39,11 +40,15 @@ struct LandmarksMapScreen: View {
 
             // Top Search & Active Filters Overlay
             VStack(spacing: 8) {
-                topSearchBar
+                MapSearchBar(
+                    resultCount: displayedLandmarks.count,
+                    totalCount: store.allLandmarks.count,
+                    isLoading: store.isLoadingData
+                )
                 ActiveFiltersBar()
 
                 if let photosLm = store.photosLandmark,
-                   store.loadingYesterdaysPhotos || !store.yesterdaysPhotos.isEmpty || !store.yesterdaysAerials.isEmpty {
+                   store.loadingYesterdaysPhotos || !store.visibleYesterdaysPhotos.isEmpty || !store.yesterdaysAerials.isEmpty {
                     historicalPhotosBanner(for: photosLm)
                         .padding(.horizontal, 16)
                 }
@@ -88,6 +93,9 @@ struct LandmarksMapScreen: View {
                 }
             }
         }
+        .onChange(of: store.filters) { _, _ in
+            tappedHistoricalPhoto = nil
+        }
         .onChange(of: store.locationManager.lastErrorMessage) { _, newValue in
             if newValue != nil {
                 showLocationAlert = true
@@ -116,71 +124,6 @@ struct LandmarksMapScreen: View {
             return 170
         }
         return 18
-    }
-
-    // MARK: - Top Search Bar
-
-    private var topSearchBar: some View {
-        @Bindable var bindableStore = store
-
-        return HStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-
-                TextField("Search 155 Riverside landmarks...", text: $bindableStore.filters.searchQuery)
-                    .textFieldStyle(.plain)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-
-                if !store.filters.searchQuery.isEmpty {
-                    Button {
-                        store.filters.searchQuery = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                Text("\(store.filteredLandmarks.count)")
-                    .font(.caption2.monospacedDigit().weight(.bold))
-                    .foregroundStyle(HeritageTheme.amberDark)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(HeritageTheme.amberTint, in: Capsule())
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
-
-            Button {
-                store.showingFilterSheet = true
-            } label: {
-                ZStack(alignment: .topTrailing) {
-                    Image(systemName: "line.3.horizontal.decrease.circle.fill")
-                        .font(.title2)
-                        .foregroundStyle(store.filters.activeFilterCount > 0 ? HeritageTheme.terracotta : .primary)
-                        .frame(width: 44, height: 44)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
-
-                    if store.filters.activeFilterCount > 0 {
-                        Text("\(store.filters.activeFilterCount)")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(HeritageTheme.terracotta, in: Capsule())
-                            .offset(x: 4, y: -4)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Filters and Timeline")
-        }
-        .padding(.horizontal, 16)
     }
 
     // MARK: - Floating Right-Side Controls
@@ -275,11 +218,17 @@ struct LandmarksMapScreen: View {
                 Text("Loading Yesterdays photos...")
                     .font(.caption.weight(.medium))
             } else {
+                let visibleCount = store.visibleYesterdaysPhotos.count
                 Image(systemName: "camera.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
-                Text("\(store.yesterdaysPhotos.count) historical view\(store.yesterdaysPhotos.count == 1 ? "" : "s")")
-                    .font(.caption.weight(.semibold))
+                if let total = store.yesterdaysTotalAvailable, total > visibleCount {
+                    Text("\(visibleCount) of \(total) views")
+                        .font(.caption.weight(.semibold))
+                } else {
+                    Text("\(visibleCount) historical view\(visibleCount == 1 ? "" : "s")")
+                        .font(.caption.weight(.semibold))
+                }
                 Text("• \(landmark.name)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -289,6 +238,26 @@ struct LandmarksMapScreen: View {
             Spacer(minLength: 4)
 
             if !store.loadingYesterdaysPhotos {
+                if store.hasMoreYesterdaysPhotos {
+                    Button {
+                        store.loadMoreYesterdaysPhotos()
+                    } label: {
+                        if store.loadingMoreYesterdaysPhotos {
+                            ProgressView()
+                                .controlSize(.mini)
+                        } else {
+                            Text("More")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(HeritageTheme.amberDark, in: Capsule())
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.loadingMoreYesterdaysPhotos)
+                }
+
                 Button {
                     store.showHistoricalPhotosOnMap.toggle()
                 } label: {
@@ -484,5 +453,108 @@ struct LandmarksMapScreen: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.orange.opacity(0.45), lineWidth: 1.5))
         .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
+    }
+}
+
+/// Isolated search bar with local input state and short debounce so typing never triggers
+/// synchronous MapKit annotation diffs on every single keystroke.
+private struct MapSearchBar: View {
+    @Environment(LandmarksStore.self) private var store
+    let resultCount: Int
+    let totalCount: Int
+    let isLoading: Bool
+
+    @State private var searchInput: String = ""
+
+    var body: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+
+                TextField("Search Riverside landmarks...", text: $searchInput)
+                    .textFieldStyle(.plain)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .onSubmit {
+                        store.filters.searchQuery = searchInput
+                        store.scheduleFitFilteredResults(delayMilliseconds: 100)
+                    }
+
+                if !searchInput.isEmpty {
+                    Button {
+                        searchInput = ""
+                        store.filters.searchQuery = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if isLoading && totalCount == 0 {
+                    ProgressView()
+                        .controlSize(.mini)
+                } else {
+                    Text("\(resultCount)")
+                        .font(.caption2.monospacedDigit().weight(.bold))
+                        .foregroundStyle(HeritageTheme.amberDark)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(HeritageTheme.amberTint, in: Capsule())
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+
+            Button {
+                store.showingFilterSheet = true
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "line.3.horizontal.decrease.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(store.filters.activeFilterCount > 0 ? HeritageTheme.terracotta : .primary)
+                        .frame(width: 44, height: 44)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+
+                    if store.filters.activeFilterCount > 0 {
+                        Text("\(store.filters.activeFilterCount)")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(HeritageTheme.terracotta, in: Capsule())
+                            .offset(x: 4, y: -4)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Filters and Timeline")
+        }
+        .padding(.horizontal, 16)
+        .onAppear {
+            if searchInput != store.filters.searchQuery {
+                searchInput = store.filters.searchQuery
+            }
+        }
+        .onChange(of: store.filters.searchQuery) { _, newValue in
+            if searchInput != newValue {
+                searchInput = newValue
+            }
+        }
+        .task(id: searchInput) {
+            if searchInput.isEmpty {
+                store.filters.searchQuery = ""
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(140))
+            guard !Task.isCancelled else { return }
+            if store.filters.searchQuery != searchInput {
+                store.filters.searchQuery = searchInput
+            }
+        }
     }
 }

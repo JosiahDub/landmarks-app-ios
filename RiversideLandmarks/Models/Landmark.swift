@@ -105,9 +105,6 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
         if let imageUrl, let url = URL(string: imageUrl) {
             return url
         }
-        if let hist = historicalImages.first, let url = URL(string: hist.thumbnail) {
-            return url
-        }
         if let plaqueThumb = plaques.compactMap(\.thumbnail).first, let url = URL(string: plaqueThumb) {
             return url
         }
@@ -389,7 +386,6 @@ struct HistoricalEra: Identifiable, Hashable {
 struct GalleryItem: Identifiable, Hashable {
     enum Kind: String, Hashable {
         case building = "Current View"
-        case historical = "Historical"
         case plaque = "Historical Plaque"
         case yesterdays = "Yesterdays Archive"
     }

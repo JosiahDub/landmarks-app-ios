@@ -5,12 +5,13 @@ struct LandmarkListView: View {
 
     var body: some View {
         @Bindable var bindableStore = store
+        let displayedLandmarks = store.filteredLandmarks
 
         NavigationStack {
             VStack(spacing: 0) {
                 ActiveFiltersBar()
 
-                if store.filteredLandmarks.isEmpty {
+                if displayedLandmarks.isEmpty {
                     ContentUnavailableView {
                         Label("No Matching Landmarks", systemImage: "building.columns")
                     } description: {
@@ -25,7 +26,7 @@ struct LandmarkListView: View {
                         }
                     }
                 } else {
-                    List(store.filteredLandmarks) { landmark in
+                    List(displayedLandmarks) { landmark in
                         Button {
                             store.openDetail(for: landmark)
                         } label: {
@@ -40,7 +41,7 @@ struct LandmarkListView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Landmarks (\(store.filteredLandmarks.count))")
+            .navigationTitle("Landmarks (\(displayedLandmarks.count))")
             .searchable(text: $bindableStore.filters.searchQuery, prompt: "Name, #, architect, style, address...")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

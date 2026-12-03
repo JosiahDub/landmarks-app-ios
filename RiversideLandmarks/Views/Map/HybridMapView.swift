@@ -102,6 +102,7 @@ final class LandmarkPinAnnotationView: MKAnnotationView {
         frame = CGRect(x: 0, y: 0, width: diameter, height: diameter)
         circleView.frame = bounds
         circleView.layer.cornerRadius = diameter / 2
+        circleView.layer.shadowPath = UIBezierPath(ovalIn: bounds).cgPath
         circleView.backgroundColor = HeritageTheme.pinUIColor(for: landmark, selected: isSelected)
         circleView.layer.borderWidth = isSelected ? 2.5 : 2.0
 
@@ -111,7 +112,7 @@ final class LandmarkPinAnnotationView: MKAnnotationView {
         let fontSize: CGFloat = isSelected ? 12 : (refText.count > 2 ? 9.5 : 11)
         label.font = UIFont.systemFont(ofSize: fontSize, weight: .bold)
 
-        displayPriority = isSelected ? .required : .defaultHigh
+        displayPriority = .required
         zPriority = isSelected ? .max : .defaultUnselected
     }
 }
@@ -157,6 +158,7 @@ final class YesterdaysPhotoAnnotationView: MKAnnotationView {
         let center = CGPoint(x: bounds.midX, y: bounds.midY)
         badgeView.frame = CGRect(x: center.x - size / 2, y: center.y - size / 2, width: size, height: size)
         badgeView.layer.cornerRadius = size / 2
+        badgeView.layer.shadowPath = UIBezierPath(ovalIn: badgeView.bounds).cgPath
         badgeView.backgroundColor = isFocused
             ? UIColor(red: 180 / 255, green: 83 / 255, blue: 9 / 255, alpha: 1)
             : UIColor(red: 217 / 255, green: 119 / 255, blue: 6 / 255, alpha: 1)
@@ -200,6 +202,7 @@ struct HybridMapView: UIViewRepresentable {
     let showHistoricalPhotos: Bool
     let focusedPhotoId: Int?
     let nearMeTrigger: UUID?
+    let fitFilteredTrigger: UUID?
     let focusTrigger: (id: UUID, coordinate: CLLocationCoordinate2D, spanDelta: Double)?
     let onSelectLandmark: (Landmark?) -> Void
     let onSelectHistoricalPhoto: (YesterdaysPhoto) -> Void
@@ -285,6 +288,48 @@ struct HybridMapView: UIViewRepresentable {
                 )
             }
         }
+
+        // 7. Handle one-shot Fit Filtered Results Trigger
+        if let trigger = fitFilteredTrigger, coordinator.lastFitFilteredTriggerId != trigger {
+            coordinator.lastFitFilteredTriggerId = trigger
+            fitMap(mapView, to: landmarks)
+        }
+    }
+
+    private func fitMap(_ mapView: MKMapView, to landmarks: [Landmark]) {
+        guard !landmarks.isEmpty else { return }
+
+        if landmarks.count == 1, let only = landmarks.first {
+            let region = MKCoordinateRegion(
+                center: only.coordinate,
+                span: MKCoordinateSpan(latitudeDelta: 0.010, longitudeDelta: 0.010)
+            )
+            mapView.setRegion(region, animated: true)
+            return
+        }
+
+        var rect = MKMapRect.null
+        for lm in landmarks {
+            let pt = MKMapPoint(lm.coordinate)
+            rect = rect.union(MKMapRect(origin: pt, size: MKMapSize(width: 0, height: 0)))
+        }
+        guard !rect.isNull else { return }
+
+        // If all matching landmarks are tightly clustered (e.g., same block), use a comfortable neighborhood span
+        if rect.size.width < 1200 && rect.size.height < 1200 {
+            let center = MKMapPoint(x: rect.midX, y: rect.midY).coordinate
+            let region = MKCoordinateRegion(
+                center: center,
+                span: MKCoordinateSpan(latitudeDelta: 0.010, longitudeDelta: 0.010)
+            )
+            mapView.setRegion(region, animated: true)
+        } else {
+            mapView.setVisibleMapRect(
+                rect,
+                edgePadding: UIEdgeInsets(top: 150, left: 48, bottom: 96, right: 48),
+                animated: true
+            )
+        }
     }
 
     // MARK: - Coordinator
@@ -294,6 +339,7 @@ struct HybridMapView: UIViewRepresentable {
         private var currentLayer: MapLayerStyle?
         private var osmOverlay: OSMTileOverlay?
         private var landmarkAnnotations: [String: LandmarkAnnotation] = [:]
+        private var lastLandmarkIdSet: Set<String> = []
         private var lastSelectedLandmarkId: String?
         private var photoAnnotations: [Int: YesterdaysPhotoAnnotation] = [:]
         private var lastFocusedPhotoId: Int?
@@ -302,6 +348,7 @@ struct HybridMapView: UIViewRepresentable {
         private var simulatedUserAnnotation: SimulatedUserAnnotation?
 
         var lastNearMeTriggerId: UUID?
+        var lastFitFilteredTriggerId: UUID?
         var lastFocusTriggerId: UUID?
 
         init(parent: HybridMapView) {
@@ -319,13 +366,13 @@ struct HybridMapView: UIViewRepresentable {
 
             switch layer {
             case .standard:
-                mapView.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .realistic)
+                mapView.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .flat)
             case .hybrid:
-                mapView.preferredConfiguration = MKHybridMapConfiguration(elevationStyle: .realistic)
+                mapView.preferredConfiguration = MKHybridMapConfiguration(elevationStyle: .flat)
             case .satellite:
-                mapView.preferredConfiguration = MKImageryMapConfiguration(elevationStyle: .realistic)
+                mapView.preferredConfiguration = MKImageryMapConfiguration(elevationStyle: .flat)
             case .osm:
-                mapView.preferredConfiguration = MKStandardMapConfiguration()
+                mapView.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .flat)
                 let overlay = OSMTileOverlay()
                 osmOverlay = overlay
                 mapView.addOverlay(overlay, level: .aboveLabels)
@@ -334,21 +381,22 @@ struct HybridMapView: UIViewRepresentable {
 
         func syncLandmarks(on mapView: MKMapView, landmarks: [Landmark], selectedId: String?) {
             let newIds = Set(landmarks.map(\.id))
-            let existingIds = Set(landmarkAnnotations.keys)
+            if newIds != lastLandmarkIdSet {
+                let toRemove = lastLandmarkIdSet.subtracting(newIds).compactMap { landmarkAnnotations.removeValue(forKey: $0) }
+                if !toRemove.isEmpty {
+                    mapView.removeAnnotations(toRemove)
+                }
 
-            let toRemove = existingIds.subtracting(newIds).compactMap { landmarkAnnotations.removeValue(forKey: $0) }
-            if !toRemove.isEmpty {
-                mapView.removeAnnotations(toRemove)
-            }
-
-            var toAdd: [LandmarkAnnotation] = []
-            for lm in landmarks where landmarkAnnotations[lm.id] == nil {
-                let ann = LandmarkAnnotation(landmark: lm)
-                landmarkAnnotations[lm.id] = ann
-                toAdd.append(ann)
-            }
-            if !toAdd.isEmpty {
-                mapView.addAnnotations(toAdd)
+                var toAdd: [LandmarkAnnotation] = []
+                for lm in landmarks where landmarkAnnotations[lm.id] == nil {
+                    let ann = LandmarkAnnotation(landmark: lm)
+                    landmarkAnnotations[lm.id] = ann
+                    toAdd.append(ann)
+                }
+                if !toAdd.isEmpty {
+                    mapView.addAnnotations(toAdd)
+                }
+                lastLandmarkIdSet = newIds
             }
 
             // Refresh styling on previously/newly selected pins

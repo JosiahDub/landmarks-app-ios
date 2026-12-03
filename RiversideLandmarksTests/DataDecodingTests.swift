@@ -36,13 +36,21 @@ final class DataDecodingTests: XCTestCase {
         let store = LandmarksStore()
         XCTAssertEqual(store.allLandmarks.count, 155)
 
+        // Selecting a landmark and then filtering should deselect it
+        store.selectedLandmark = store.allLandmarks.first
+        XCTAssertNotNil(store.selectedLandmark)
+
         store.filterByCreator("Peter J. Weber", jumpToMap: false)
+        XCTAssertNil(store.selectedLandmark)
         XCTAssertFalse(store.filteredLandmarks.isEmpty)
         XCTAssertTrue(store.filteredLandmarks.allSatisfy { lm in
             lm.allCreators.contains { $0.localizedCaseInsensitiveContains("Weber") }
         })
 
+        store.selectedLandmark = store.filteredLandmarks.first
         store.filters.reset()
+        XCTAssertNil(store.selectedLandmark)
+
         store.filters.yearMin = 1890
         store.filters.yearMax = 1920
         XCTAssertFalse(store.filteredLandmarks.isEmpty)

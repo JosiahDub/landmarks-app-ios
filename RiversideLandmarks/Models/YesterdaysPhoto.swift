@@ -1,7 +1,7 @@
 import Foundation
 import CoreLocation
 
-struct YesterdaysPhoto: Identifiable, Hashable, Sendable {
+struct YesterdaysPhoto: Identifiable, Hashable, Codable, Sendable {
     let id: Int
     let imageId: Int
     let title: String
@@ -49,7 +49,7 @@ struct YesterdaysPhoto: Identifiable, Hashable, Sendable {
     }
 }
 
-struct YesterdaysAerialPolygon: Identifiable, Hashable, Sendable {
+struct YesterdaysAerialPolygon: Identifiable, Hashable, Codable, Sendable {
     let id: Int
     let imageId: Int
     let title: String
@@ -72,13 +72,24 @@ struct YesterdaysAerialPolygon: Identifiable, Hashable, Sendable {
     }
 }
 
-struct LandmarkPhotosResult: Sendable {
+struct LandmarkPhotosResult: Codable, Sendable {
     let subject: String
     let wikidataId: String
     let photos: [YesterdaysPhoto]
     let aerials: [YesterdaysAerialPolygon]
+    let totalAvailablePhotos: Int?
+    let nextGeoPageUrl: String?
+    let fetchedAt: Date
 
     var totalCount: Int { photos.count + aerials.count }
 
-    static let empty = LandmarkPhotosResult(subject: "", wikidataId: "", photos: [], aerials: [])
+    static let empty = LandmarkPhotosResult(
+        subject: "",
+        wikidataId: "",
+        photos: [],
+        aerials: [],
+        totalAvailablePhotos: 0,
+        nextGeoPageUrl: nil,
+        fetchedAt: .distantPast
+    )
 }

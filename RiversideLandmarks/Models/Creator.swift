@@ -98,24 +98,20 @@ final class CreatorsDirectory: Sendable {
         self.lookup = dict
     }
 
+    private static let punctuationToStrip = CharacterSet(charactersIn: ".,/#!$%^&*;:{}=-_`~()")
+
     static func normalizeKey(_ str: String) -> String {
-        let lower = str.lowercased()
-        let cleaned = lower.replacingOccurrences(
-            of: #"[.,/#!$%^&*;:{}=\-_`~()]"#,
-            with: "",
-            options: .regularExpression
-        )
-        let withoutAnd = cleaned.replacingOccurrences(
-            of: #"\band\b"#,
-            with: "",
-            options: .regularExpression
-        )
-        let collapsed = withoutAnd.replacingOccurrences(
-            of: #"\s+"#,
-            with: " ",
-            options: .regularExpression
-        )
-        return collapsed.trimmingCharacters(in: .whitespacesAndNewlines)
+        var scalars = String.UnicodeScalarView()
+        scalars.reserveCapacity(str.unicodeScalars.count)
+        for scalar in str.lowercased().unicodeScalars {
+            if !punctuationToStrip.contains(scalar) {
+                scalars.append(scalar)
+            }
+        }
+        let words = String(scalars)
+            .split(whereSeparator: \.isWhitespace)
+            .filter { $0 != "and" }
+        return words.joined(separator: " ")
     }
 
     func info(for queryName: String) -> ArchitectInfo {

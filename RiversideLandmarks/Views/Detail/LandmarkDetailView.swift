@@ -29,19 +29,6 @@ struct LandmarkDetailView: View {
             ))
         }
 
-        for hist in landmark.historicalImages where !hist.imageUrl.isEmpty {
-            items.append(GalleryItem(
-                id: "hist-\(hist.id)",
-                urlString: hist.imageUrl,
-                title: landmark.name,
-                subtitle: hist.description ?? "Historical Photograph",
-                kind: .historical,
-                commonsImage: hist.commonsImage,
-                externalURLString: nil,
-                pointInTime: hist.pointInTime
-            ))
-        }
-
         for (idx, plaque) in landmark.plaques.enumerated() {
             if let url = plaque.imageUrl, !url.isEmpty {
                 items.append(GalleryItem(
@@ -58,7 +45,7 @@ struct LandmarkDetailView: View {
         }
 
         if store.photosLandmark?.id == landmark.id {
-            for photo in store.yesterdaysPhotos where !photo.thumbnail.isEmpty {
+            for photo in store.visibleYesterdaysPhotos where !photo.thumbnail.isEmpty {
                 items.append(GalleryItem(
                     id: "yesterdays-\(photo.id)",
                     urlString: photo.thumbnail,
@@ -212,34 +199,14 @@ struct LandmarkDetailView: View {
         }
     }
 
-    // MARK: - Photo Gallery (Modern + Historical)
+    // MARK: - Primary Photo
 
     @ViewBuilder
     private var mediaGallerySection: some View {
-        let primaryItems = galleryItems.filter { $0.kind == .building || $0.kind == .historical }
+        let heroItem = galleryItems.first { $0.kind == .building } ?? galleryItems.first { $0.kind == .plaque }
 
-        if primaryItems.count > 1 {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Label("Modern & Historical Views", systemImage: "photo.on.rectangle.angled")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text("Swipe • Tap to zoom")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(primaryItems) { item in
-                            galleryCard(item: item, width: 270, height: 200)
-                        }
-                    }
-                }
-            }
-        } else if let first = galleryItems.first {
-            galleryCard(item: first, width: nil, height: 230)
+        if let heroItem {
+            galleryCard(item: heroItem, width: nil, height: 230)
         } else {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Color(.secondarySystemBackground))
@@ -294,7 +261,7 @@ struct LandmarkDetailView: View {
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(item.kind == .historical ? Color.orange.opacity(0.5) : Color(.separator).opacity(0.4), lineWidth: 1)
+                    .strokeBorder(Color(.separator).opacity(0.4), lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -688,21 +655,34 @@ struct LandmarkDetailView: View {
         }
     }
 
-    // MARK: - Georeferenced Historical Photos (Yesterdays.today)
+    // MARK: - Historical Photos (Yesterdays.today)
 
     @ViewBuilder
     private var yesterdaysPhotosSection: some View {
-        if store.photosLandmark?.id == landmark.id && (store.loadingYesterdaysPhotos || !store.yesterdaysPhotos.isEmpty || !store.yesterdaysAerials.isEmpty) {
+        let visiblePhotos = store.visibleYesterdaysPhotos
+        if store.photosLandmark?.id == landmark.id && (store.loadingYesterdaysPhotos || !visiblePhotos.isEmpty || !store.yesterdaysAerials.isEmpty) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("Georeferenced Archive Photos", systemImage: "camera.viewfinder")
+                    Label("Historical Photos", systemImage: "camera.viewfinder")
                         .font(.caption.weight(.bold))
                         .textCase(.uppercase)
                         .foregroundStyle(HeritageTheme.amberDark)
                     Spacer()
-                    Text("Yesterdays.today")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.secondary)
+                    if !store.loadingYesterdaysPhotos && !visiblePhotos.isEmpty {
+                        let totalText: String = {
+                            if let total = store.yesterdaysTotalAvailable, total > visiblePhotos.count {
+                                return "\(visiblePhotos.count) of \(total) • Yesterdays.today"
+                            }
+                            return "\(visiblePhotos.count) • Yesterdays.today"
+                        }()
+                        Text(totalText)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Yesterdays.today")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 if store.loadingYesterdaysPhotos {
@@ -714,10 +694,10 @@ struct LandmarkDetailView: View {
                     }
                     .padding(.vertical, 6)
                 } else {
-                    if !store.yesterdaysPhotos.isEmpty {
+                    if !visiblePhotos.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
-                                ForEach(store.yesterdaysPhotos) { photo in
+                                ForEach(visiblePhotos) { photo in
                                     VStack(alignment: .leading, spacing: 6) {
                                         Button {
                                             if let idx = galleryItems.firstIndex(where: { $0.id == "yesterdays-\(photo.id)" }) {
@@ -784,6 +764,28 @@ struct LandmarkDetailView: View {
                                     )
                                 }
                             }
+                        }
+
+                        if store.hasMoreYesterdaysPhotos {
+                            Button {
+                                store.loadMoreYesterdaysPhotos()
+                            } label: {
+                                HStack(spacing: 8) {
+                                    if store.loadingMoreYesterdaysPhotos {
+                                        ProgressView()
+                                            .controlSize(.small)
+                                        Text("Loading more historical photos...")
+                                    } else {
+                                        Image(systemName: "plus.circle.fill")
+                                        Text("Load More Historical Photos")
+                                    }
+                                }
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(HeritageTheme.amberDark)
+                            .disabled(store.loadingMoreYesterdaysPhotos)
                         }
                     }
 

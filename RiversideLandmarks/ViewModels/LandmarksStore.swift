@@ -8,41 +8,89 @@ enum AppTab: String, Hashable, CaseIterable {
     case explore
 }
 
-struct CreatorSummary: Identifiable, Hashable {
+struct CreatorSummary: Identifiable, Hashable, Sendable {
     var id: String { info.displayName }
     let info: ArchitectInfo
     let count: Int
     let roles: [String]
 }
 
-struct StyleSummary: Identifiable, Hashable {
+struct StyleSummary: Identifiable, Hashable, Sendable {
     var id: String { info.key }
     let info: ArchitectureStyleInfo
     let count: Int
 }
 
-struct DistrictSummary: Identifiable, Hashable {
+struct DistrictSummary: Identifiable, Hashable, Sendable {
     var id: String { info.name }
     let info: HistoricDistrictInfo
     let count: Int
 }
 
-struct EraSummary: Identifiable, Hashable {
+struct EraSummary: Identifiable, Hashable, Sendable {
     var id: String { era.id }
     let era: HistoricalEra
     let count: Int
 }
 
+/// Precomputed lowercase index built once off the main thread for instant (< 0.1ms) search & filtering.
+private struct LandmarkSearchIndex: Sendable {
+    let landmark: Landmark
+    let searchBlob: String
+    let creatorAliases: Set<String>
+    let lowerStyles: Set<String>
+    let lowerDistricts: Set<String>
+    let hasPhoto: Bool
+}
+
+private struct LoadedDataset: Sendable {
+    let landmarks: [Landmark]
+    let creatorsDirectory: CreatorsDirectory
+    let searchIndex: [LandmarkSearchIndex]
+    let creatorSummaries: [CreatorSummary]
+    let styleSummaries: [StyleSummary]
+    let districtSummaries: [DistrictSummary]
+    let eraSummaries: [EraSummary]
+    let natureLandmarks: [Landmark]
+}
+
 @MainActor
 @Observable
 final class LandmarksStore {
-    let allLandmarks: [Landmark]
-    let creatorsDirectory: CreatorsDirectory
+    private(set) var allLandmarks: [Landmark] = []
+    private(set) var creatorsDirectory: CreatorsDirectory
     let locationManager: LocationManager
+
+    private(set) var isLoadingData: Bool = false
+    private(set) var creatorSummaries: [CreatorSummary] = []
+    private(set) var styleSummaries: [StyleSummary] = []
+    private(set) var districtSummaries: [DistrictSummary] = []
+    private(set) var eraSummaries: [EraSummary] = []
+    private(set) var natureLandmarks: [Landmark] = []
+
+    @ObservationIgnored
+    private var searchIndex: [LandmarkSearchIndex] = []
+    @ObservationIgnored
+    private var hasLoadedData: Bool = false
 
     var selectedTab: AppTab = .map
     var mapLayer: MapLayerStyle = .standard
-    var filters = FilterState()
+    var filters = FilterState() {
+        didSet {
+            if filters != oldValue {
+                selectedLandmark = nil
+                clearHistoricalPhotos()
+                let isTypingSearch = filters.searchQuery != oldValue.searchQuery
+                if showingFilterSheet {
+                    pendingFitAfterFilterSheet = true
+                } else {
+                    // ~1.0s total after user stops typing (140ms input debounce + 850ms here),
+                    // or a quick 350ms settle for chip/Explore filter taps.
+                    scheduleFitFilteredResults(delayMilliseconds: isTypingSearch ? 850 : 350)
+                }
+            }
+        }
+    }
     var sortOption: LandmarkSortOption = .number
 
     // Selection & Presentation State
@@ -50,30 +98,230 @@ final class LandmarksStore {
     var detailLandmark: Landmark?
     var selectedCreatorName: String?
     var selectedStyleKey: String?
-    var showingFilterSheet: Bool = false
+    var showingFilterSheet: Bool = false {
+        didSet {
+            if oldValue && !showingFilterSheet && pendingFitAfterFilterSheet {
+                pendingFitAfterFilterSheet = false
+                scheduleFitFilteredResults(delayMilliseconds: 250)
+            }
+        }
+    }
 
     // Map camera triggers
     var nearMeCameraTrigger: UUID?
+    var fitFilteredTrigger: UUID?
     var focusCoordinateTrigger: (id: UUID, coordinate: CLLocationCoordinate2D, spanDelta: Double)?
 
-    // Yesterdays.today georeferenced historical photos state
+    // Yesterdays.today georeferenced historical photos state (paginated at 15 per batch)
     var photosLandmark: Landmark?
     var yesterdaysPhotos: [YesterdaysPhoto] = []
     var yesterdaysAerials: [YesterdaysAerialPolygon] = []
+    var yesterdaysVisibleLimit: Int = YesterdaysService.pageSize
+    var yesterdaysTotalAvailable: Int?
+    var yesterdaysNextPageUrl: String?
     var loadingYesterdaysPhotos: Bool = false
+    var loadingMoreYesterdaysPhotos: Bool = false
     var showHistoricalPhotosOnMap: Bool = true
     var focusedPhotoId: Int?
 
-    private var photosTask: Task<Void, Never>?
+    var visibleYesterdaysPhotos: [YesterdaysPhoto] {
+        Array(yesterdaysPhotos.prefix(yesterdaysVisibleLimit))
+    }
 
+    var hasMoreYesterdaysPhotos: Bool {
+        yesterdaysPhotos.count > yesterdaysVisibleLimit || yesterdaysNextPageUrl != nil
+    }
+
+    @ObservationIgnored
+    private var photosTask: Task<Void, Never>?
+    @ObservationIgnored
+    private var loadMorePhotosTask: Task<Void, Never>?
+    @ObservationIgnored
+    private var fitFilteredTask: Task<Void, Never>?
+    @ObservationIgnored
+    private var pendingFitAfterFilterSheet: Bool = false
+
+    /// Synchronous init (used by previews and unit tests)
     init(
         landmarks: [Landmark] = DataLoader.loadLandmarks(),
         creatorsDirectory: CreatorsDirectory = .shared,
         locationManager: LocationManager? = nil
     ) {
-        self.allLandmarks = landmarks
         self.creatorsDirectory = creatorsDirectory
         self.locationManager = locationManager ?? LocationManager()
+        let dataset = Self.buildDataset(landmarks: landmarks, creatorsDirectory: creatorsDirectory)
+        self.apply(dataset)
+        self.hasLoadedData = true
+    }
+
+    /// Lightweight init for instant app startup; call `loadDataIfNeeded()` in `.task`.
+    init(deferredLoad: Bool, locationManager: LocationManager? = nil) {
+        self.creatorsDirectory = CreatorsDirectory(records: [])
+        self.locationManager = locationManager ?? LocationManager()
+        self.isLoadingData = deferredLoad
+        if !deferredLoad {
+            let dir = CreatorsDirectory.shared
+            let lms = DataLoader.loadLandmarks()
+            let dataset = Self.buildDataset(landmarks: lms, creatorsDirectory: dir)
+            self.apply(dataset)
+            self.hasLoadedData = true
+        }
+    }
+
+    func loadDataIfNeeded() async {
+        guard !hasLoadedData else { return }
+        isLoadingData = true
+        let dataset = await Task.detached(priority: .userInitiated) {
+            let creators = DataLoader.loadCreators()
+            let directory = CreatorsDirectory(records: creators)
+            let landmarks = DataLoader.loadLandmarks()
+            return Self.buildDataset(landmarks: landmarks, creatorsDirectory: directory)
+        }.value
+
+        apply(dataset)
+        hasLoadedData = true
+        isLoadingData = false
+    }
+
+    private func apply(_ dataset: LoadedDataset) {
+        self.creatorsDirectory = dataset.creatorsDirectory
+        self.allLandmarks = dataset.landmarks
+        self.searchIndex = dataset.searchIndex
+        self.creatorSummaries = dataset.creatorSummaries
+        self.styleSummaries = dataset.styleSummaries
+        self.districtSummaries = dataset.districtSummaries
+        self.eraSummaries = dataset.eraSummaries
+        self.natureLandmarks = dataset.natureLandmarks
+    }
+
+    private nonisolated static func buildDataset(
+        landmarks: [Landmark],
+        creatorsDirectory: CreatorsDirectory
+    ) -> LoadedDataset {
+        var index: [LandmarkSearchIndex] = []
+        index.reserveCapacity(landmarks.count)
+
+        var creatorMap: [String: (ids: Set<String>, roles: Set<String>)] = [:]
+        var styleCounts: [String: Int] = [:]
+        var districtCounts: [String: Int] = [:]
+        var natureList: [Landmark] = []
+
+        func recordCreator(_ rawName: String, role: String, landmarkId: String) {
+            let trimmed = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return }
+            let info = creatorsDirectory.info(for: trimmed)
+            let canonical = info.displayName
+            var entry = creatorMap[canonical] ?? (ids: [], roles: [])
+            entry.ids.insert(landmarkId)
+            entry.roles.insert(role)
+            creatorMap[canonical] = entry
+        }
+
+        for lm in landmarks {
+            var parts: [String] = [lm.name, lm.displayRef, lm.description]
+            if let hn = lm.historicName { parts.append(hn) }
+            if let tn = lm.allTags["name"] { parts.append(tn) }
+            if let addr = lm.address { parts.append(addr) }
+            if let web = lm.website { parts.append(web) }
+            if let wd = lm.wikidataDescription { parts.append(wd) }
+
+            var creatorAliasSet = Set<String>()
+            for raw in lm.allCreators {
+                let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                if !lower.isEmpty {
+                    creatorAliasSet.insert(lower)
+                    parts.append(raw)
+                    let info = creatorsDirectory.info(for: raw)
+                    creatorAliasSet.formUnion(info.aliases)
+                    parts.append(info.displayName)
+                    if let wn = info.wikidataName { parts.append(wn) }
+                    if let firm = info.firm { parts.append(firm) }
+                }
+            }
+
+            var styleSet = Set<String>()
+            for s in lm.architectureStyles {
+                styleSet.insert(s.lowercased())
+                parts.append(s)
+                parts.append(ArchitecturalStylesCatalog.info(for: s).name)
+                styleCounts[s, default: 0] += 1
+            }
+
+            var districtSet = Set<String>()
+            for d in lm.historicDistricts {
+                districtSet.insert(d.lowercased())
+                parts.append(d)
+                districtCounts[d, default: 0] += 1
+            }
+
+            index.append(LandmarkSearchIndex(
+                landmark: lm,
+                searchBlob: parts.joined(separator: "\n").lowercased(),
+                creatorAliases: creatorAliasSet,
+                lowerStyles: styleSet,
+                lowerDistricts: districtSet,
+                hasPhoto: lm.primaryThumbnailURL != nil
+            ))
+
+            for a in lm.architects { recordCreator(a, role: "Architect", landmarkId: lm.id) }
+            for p in lm.planners { recordCreator(p, role: "Urban Planner", landmarkId: lm.id) }
+            for e in lm.structuralEngineers { recordCreator(e, role: "Structural Engineer", landmarkId: lm.id) }
+            for d in lm.designers { recordCreator(d, role: "Designer", landmarkId: lm.id) }
+            for b in lm.builders { recordCreator(b, role: "Builder", landmarkId: lm.id) }
+
+            if lm.isNatureLandmark {
+                natureList.append(lm)
+            }
+        }
+
+        let creatorSummaries = creatorMap.map { canonical, data in
+            CreatorSummary(
+                info: creatorsDirectory.info(for: canonical),
+                count: data.ids.count,
+                roles: data.roles.sorted()
+            )
+        }
+        .sorted {
+            if $0.count != $1.count { return $0.count > $1.count }
+            return $0.info.displayName.localizedCaseInsensitiveCompare($1.info.displayName) == .orderedAscending
+        }
+
+        let styleSummaries = styleCounts.map { key, count in
+            StyleSummary(info: ArchitecturalStylesCatalog.info(for: key), count: count)
+        }
+        .sorted {
+            if $0.count != $1.count { return $0.count > $1.count }
+            return $0.info.name.localizedCaseInsensitiveCompare($1.info.name) == .orderedAscending
+        }
+
+        let districtSummaries = districtCounts.map { name, count in
+            DistrictSummary(info: HistoricDistrictsCatalog.info(for: name), count: count)
+        }
+        .sorted {
+            if $0.count != $1.count { return $0.count > $1.count }
+            return $0.info.name.localizedCaseInsensitiveCompare($1.info.name) == .orderedAscending
+        }
+
+        let eraSummaries = HistoricalEra.all.map { era in
+            let count = landmarks.filter { lm in
+                guard let y = lm.year else { return false }
+                return y >= era.minYear && y <= era.maxYear
+            }.count
+            return EraSummary(era: era, count: count)
+        }
+
+        natureList.sort { $0.refNumber < $1.refNumber }
+
+        return LoadedDataset(
+            landmarks: landmarks,
+            creatorsDirectory: creatorsDirectory,
+            searchIndex: index,
+            creatorSummaries: creatorSummaries,
+            styleSummaries: styleSummaries,
+            districtSummaries: districtSummaries,
+            eraSummaries: eraSummaries,
+            natureLandmarks: natureList
+        )
     }
 
     // MARK: - Distance
@@ -96,87 +344,58 @@ final class LandmarksStore {
     var filteredLandmarks: [Landmark] {
         let query = filters.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
-        let matched = allLandmarks.filter { landmark in
-            if !query.isEmpty {
-                let matchesName =
-                    landmark.name.lowercased().contains(query) ||
-                    (landmark.historicName?.lowercased().contains(query) ?? false) ||
-                    (landmark.allTags["name"]?.lowercased().contains(query) ?? false)
+        // Fast path when no filters are active
+        if !filters.isFiltering {
+            return sortLandmarks(allLandmarks)
+        }
 
-                let matchesRef = landmark.displayRef.lowercased() == query || landmark.displayRef.lowercased().contains(query)
+        let targetCreatorAliases: [Set<String>] = filters.selectedArchitects.map { target in
+            var aliases = creatorsDirectory.info(for: target).aliases
+            aliases.insert(target.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+            return aliases
+        }
+        let targetStyles = Set(filters.selectedStyles.map { $0.lowercased() })
+        let targetDistricts = Set(filters.selectedDistricts.map { $0.lowercased() })
 
-                let matchesCreator = landmark.allCreators.contains { raw in
-                    if raw.lowercased().contains(query) { return true }
-                    let info = creatorsDirectory.info(for: raw)
-                    return info.displayName.lowercased().contains(query)
-                        || (info.wikidataName?.lowercased().contains(query) ?? false)
-                        || (info.firm?.lowercased().contains(query) ?? false)
-                }
+        var matched: [Landmark] = []
+        matched.reserveCapacity(searchIndex.count)
 
-                let matchesStyle = landmark.architectureStyles.contains { s in
-                    s.lowercased().contains(query)
-                        || ArchitecturalStylesCatalog.info(for: s).name.lowercased().contains(query)
-                }
+        for entry in searchIndex {
+            let lm = entry.landmark
 
-                let matchesDistrict = landmark.historicDistricts.contains { $0.lowercased().contains(query) }
-                let matchesAddress = landmark.address?.lowercased().contains(query) ?? false
-                let matchesWebsite = landmark.website?.lowercased().contains(query) ?? false
-                let matchesDesc =
-                    landmark.description.lowercased().contains(query) ||
-                    (landmark.wikidataDescription?.lowercased().contains(query) ?? false)
-
-                if !(matchesName || matchesRef || matchesCreator || matchesStyle || matchesDistrict || matchesAddress || matchesWebsite || matchesDesc) {
-                    return false
-                }
+            if !query.isEmpty && !entry.searchBlob.contains(query) {
+                continue
             }
 
-            if !filters.selectedArchitects.isEmpty {
-                let landmarkCreators = landmark.allCreators
-                let hasMatch = filters.selectedArchitects.contains { targetCreator in
-                    let targetInfo = creatorsDirectory.info(for: targetCreator)
-                    var targetAliases = targetInfo.aliases
-                    targetAliases.insert(targetCreator.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
-
-                    return landmarkCreators.contains { raw in
-                        let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                        if targetAliases.contains(lower) { return true }
-                        let cAliases = creatorsDirectory.info(for: raw).aliases
-                        return !targetAliases.isDisjoint(with: cAliases)
-                    }
-                }
-                if !hasMatch { return false }
+            if !targetCreatorAliases.isEmpty {
+                let hasCreator = targetCreatorAliases.contains { !entry.creatorAliases.isDisjoint(with: $0) }
+                if !hasCreator { continue }
             }
 
-            if !filters.selectedStyles.isEmpty {
-                let hasStyle = filters.selectedStyles.contains { targetStyle in
-                    landmark.architectureStyles.contains { $0.caseInsensitiveCompare(targetStyle) == .orderedSame }
-                }
-                if !hasStyle { return false }
+            if !targetStyles.isEmpty && entry.lowerStyles.isDisjoint(with: targetStyles) {
+                continue
             }
 
-            if !filters.selectedDistricts.isEmpty {
-                let hasDistrict = filters.selectedDistricts.contains { targetDistrict in
-                    landmark.historicDistricts.contains { $0.caseInsensitiveCompare(targetDistrict) == .orderedSame }
-                }
-                if !hasDistrict { return false }
+            if !targetDistricts.isEmpty && entry.lowerDistricts.isDisjoint(with: targetDistricts) {
+                continue
             }
 
             if let minY = filters.yearMin {
-                guard let year = landmark.year, year >= minY else { return false }
+                guard let year = lm.year, year >= minY else { continue }
             }
             if let maxY = filters.yearMax {
-                guard let year = landmark.year, year <= maxY else { return false }
+                guard let year = lm.year, year <= maxY else { continue }
             }
 
-            if filters.hasImageOnly && landmark.primaryThumbnailURL == nil {
-                return false
+            if filters.hasImageOnly && !entry.hasPhoto {
+                continue
             }
 
-            if filters.openToPublicOnly && landmark.openToPublic != true {
-                return false
+            if filters.openToPublicOnly && lm.openToPublic != true {
+                continue
             }
 
-            return true
+            matched.append(lm)
         }
 
         return sortLandmarks(matched)
@@ -203,120 +422,30 @@ final class LandmarksStore {
         }
     }
 
-    // MARK: - Explorer Aggregations
-
-    var creatorSummaries: [CreatorSummary] {
-        var map: [String: (ids: Set<String>, roles: Set<String>)] = [:]
-
-        func record(_ rawName: String, role: String, landmarkId: String) {
-            let trimmed = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return }
-            let info = creatorsDirectory.info(for: trimmed)
-            let canonical = info.displayName
-            var entry = map[canonical] ?? (ids: [], roles: [])
-            entry.ids.insert(landmarkId)
-            entry.roles.insert(role)
-            map[canonical] = entry
-        }
-
-        for lm in allLandmarks {
-            for a in lm.architects { record(a, role: "Architect", landmarkId: lm.id) }
-            for p in lm.planners { record(p, role: "Urban Planner", landmarkId: lm.id) }
-            for e in lm.structuralEngineers { record(e, role: "Structural Engineer", landmarkId: lm.id) }
-            for d in lm.designers { record(d, role: "Designer", landmarkId: lm.id) }
-            for b in lm.builders { record(b, role: "Builder", landmarkId: lm.id) }
-        }
-
-        return map.map { canonical, data in
-            CreatorSummary(
-                info: creatorsDirectory.info(for: canonical),
-                count: data.ids.count,
-                roles: data.roles.sorted()
-            )
-        }
-        .sorted {
-            if $0.count != $1.count { return $0.count > $1.count }
-            return $0.info.displayName.localizedCaseInsensitiveCompare($1.info.displayName) == .orderedAscending
-        }
-    }
-
-    var styleSummaries: [StyleSummary] {
-        var counts: [String: Int] = [:]
-        for lm in allLandmarks {
-            for style in lm.architectureStyles {
-                counts[style, default: 0] += 1
-            }
-        }
-        return counts.map { key, count in
-            StyleSummary(info: ArchitecturalStylesCatalog.info(for: key), count: count)
-        }
-        .sorted {
-            if $0.count != $1.count { return $0.count > $1.count }
-            return $0.info.name.localizedCaseInsensitiveCompare($1.info.name) == .orderedAscending
-        }
-    }
-
-    var districtSummaries: [DistrictSummary] {
-        var counts: [String: Int] = [:]
-        for lm in allLandmarks {
-            for d in lm.historicDistricts {
-                counts[d, default: 0] += 1
-            }
-        }
-        return counts.map { name, count in
-            DistrictSummary(info: HistoricDistrictsCatalog.info(for: name), count: count)
-        }
-        .sorted {
-            if $0.count != $1.count { return $0.count > $1.count }
-            return $0.info.name.localizedCaseInsensitiveCompare($1.info.name) == .orderedAscending
-        }
-    }
-
-    var eraSummaries: [EraSummary] {
-        HistoricalEra.all.map { era in
-            let count = allLandmarks.filter { lm in
-                guard let y = lm.year else { return false }
-                return y >= era.minYear && y <= era.maxYear
-            }.count
-            return EraSummary(era: era, count: count)
-        }
-    }
-
-    var natureLandmarks: [Landmark] {
-        allLandmarks
-            .filter(\.isNatureLandmark)
-            .sorted { $0.refNumber < $1.refNumber }
-    }
-
     // MARK: - Queries for Detail Modals
 
     func landmarks(forCreator creatorName: String) -> [Landmark] {
-        let targetInfo = creatorsDirectory.info(for: creatorName)
-        var targetAliases = targetInfo.aliases
+        var targetAliases = creatorsDirectory.info(for: creatorName).aliases
         targetAliases.insert(creatorName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
 
-        return allLandmarks
-            .filter { lm in
-                lm.allCreators.contains { raw in
-                    let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                    if targetAliases.contains(lower) { return true }
-                    return !targetAliases.isDisjoint(with: creatorsDirectory.info(for: raw).aliases)
-                }
-            }
+        return searchIndex
+            .filter { !$0.creatorAliases.isDisjoint(with: targetAliases) }
+            .map(\.landmark)
             .sorted { $0.refNumber < $1.refNumber }
     }
 
     func landmarks(forStyle styleKey: String) -> [Landmark] {
-        allLandmarks
-            .filter { lm in
-                lm.architectureStyles.contains { $0.caseInsensitiveCompare(styleKey) == .orderedSame }
-            }
+        let lower = styleKey.lowercased()
+        return searchIndex
+            .filter { $0.lowerStyles.contains(lower) }
+            .map(\.landmark)
             .sorted { $0.refNumber < $1.refNumber }
     }
 
     // MARK: - User Actions
 
     func selectLandmark(_ landmark: Landmark?, openDetail: Bool = false) {
+        fitFilteredTask?.cancel()
         selectedLandmark = landmark
         if let landmark {
             focusCoordinateTrigger = (UUID(), landmark.coordinate, 0.012)
@@ -326,6 +455,17 @@ final class LandmarksStore {
             if let qId = landmark.wikidata, !qId.isEmpty {
                 loadYesterdaysPhotos(for: landmark)
             }
+        }
+    }
+
+    func scheduleFitFilteredResults(delayMilliseconds: Int = 850) {
+        fitFilteredTask?.cancel()
+        fitFilteredTask = Task {
+            if delayMilliseconds > 0 {
+                try? await Task.sleep(for: .milliseconds(delayMilliseconds))
+            }
+            guard !Task.isCancelled else { return }
+            self.fitFilteredTrigger = UUID()
         }
     }
 
@@ -343,18 +483,28 @@ final class LandmarksStore {
 
     func clearHistoricalPhotos() {
         photosTask?.cancel()
+        loadMorePhotosTask?.cancel()
         photosLandmark = nil
         yesterdaysPhotos = []
         yesterdaysAerials = []
+        yesterdaysVisibleLimit = YesterdaysService.pageSize
+        yesterdaysTotalAvailable = nil
+        yesterdaysNextPageUrl = nil
         focusedPhotoId = nil
         loadingYesterdaysPhotos = false
+        loadingMoreYesterdaysPhotos = false
     }
 
     private func loadYesterdaysPhotos(for landmark: Landmark) {
         guard photosLandmark?.id != landmark.id else { return }
         photosTask?.cancel()
+        loadMorePhotosTask?.cancel()
         photosLandmark = landmark
         focusedPhotoId = nil
+        yesterdaysVisibleLimit = YesterdaysService.pageSize
+        yesterdaysTotalAvailable = nil
+        yesterdaysNextPageUrl = nil
+        loadingMoreYesterdaysPhotos = false
 
         guard let wikidata = landmark.wikidata, !wikidata.isEmpty else {
             yesterdaysPhotos = []
@@ -369,11 +519,40 @@ final class LandmarksStore {
             guard !Task.isCancelled else { return }
             self.yesterdaysPhotos = result.photos
             self.yesterdaysAerials = result.aerials
+            self.yesterdaysTotalAvailable = result.totalAvailablePhotos
+            self.yesterdaysNextPageUrl = result.nextGeoPageUrl
             self.loadingYesterdaysPhotos = false
         }
     }
 
+    func loadMoreYesterdaysPhotos() {
+        guard hasMoreYesterdaysPhotos, !loadingMoreYesterdaysPhotos else { return }
+        let nextLimit = yesterdaysVisibleLimit + YesterdaysService.pageSize
+
+        // If we already have enough cached items locally, reveal the next 15 immediately
+        if yesterdaysPhotos.count >= nextLimit || yesterdaysNextPageUrl == nil {
+            yesterdaysVisibleLimit = nextLimit
+            return
+        }
+
+        guard let wikidata = photosLandmark?.wikidata, !wikidata.isEmpty else { return }
+        loadingMoreYesterdaysPhotos = true
+        loadMorePhotosTask?.cancel()
+        loadMorePhotosTask = Task {
+            let updated = await YesterdaysService.shared.fetchMorePhotos(for: wikidata)
+            guard !Task.isCancelled else { return }
+            self.yesterdaysPhotos = updated.photos
+            self.yesterdaysAerials = updated.aerials
+            self.yesterdaysTotalAvailable = updated.totalAvailablePhotos
+            self.yesterdaysNextPageUrl = updated.nextGeoPageUrl
+            self.yesterdaysVisibleLimit = nextLimit
+            self.loadingMoreYesterdaysPhotos = false
+        }
+    }
+
     func filterByCreator(_ creator: String, jumpToMap: Bool = true) {
+        selectedLandmark = nil
+        clearHistoricalPhotos()
         let canonical = creatorsDirectory.info(for: creator).displayName
         if !filters.selectedArchitects.contains(canonical) {
             filters.selectedArchitects.append(canonical)
@@ -386,6 +565,8 @@ final class LandmarksStore {
     }
 
     func filterByStyle(_ styleKey: String, jumpToMap: Bool = true) {
+        selectedLandmark = nil
+        clearHistoricalPhotos()
         if !filters.selectedStyles.contains(where: { $0.caseInsensitiveCompare(styleKey) == .orderedSame }) {
             filters.selectedStyles.append(styleKey)
         }
@@ -397,6 +578,8 @@ final class LandmarksStore {
     }
 
     func filterByDistrict(_ district: String, jumpToMap: Bool = true) {
+        selectedLandmark = nil
+        clearHistoricalPhotos()
         if !filters.selectedDistricts.contains(where: { $0.caseInsensitiveCompare(district) == .orderedSame }) {
             filters.selectedDistricts.append(district)
         }
@@ -407,6 +590,8 @@ final class LandmarksStore {
     }
 
     func filterByEra(_ era: HistoricalEra, jumpToMap: Bool = true) {
+        selectedLandmark = nil
+        clearHistoricalPhotos()
         filters.yearMin = era.minYear
         filters.yearMax = era.maxYear
         if jumpToMap {

@@ -273,10 +273,8 @@ enum ArchitecturalStylesCatalog {
     ]
 
     static func info(for styleKey: String) -> ArchitectureStyleInfo {
-        let normalized = styleKey
-            .lowercased()
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: #"[\s-]"#, with: "_", options: .regularExpression)
+        let trimmed = styleKey.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let normalized = String(trimmed.map { ($0.isWhitespace || $0 == "-") ? "_" : $0 })
 
         if let found = styles[normalized] {
             return found
