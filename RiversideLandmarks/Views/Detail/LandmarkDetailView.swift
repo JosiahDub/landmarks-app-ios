@@ -6,30 +6,37 @@ struct LandmarkDetailView: View {
     @Environment(LandmarksStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
+    @State private var currentLandmark: Landmark
     @State private var wikiSummary: String?
     @State private var loadingWiki = false
+    @State private var showMoreInfo = false
     @State private var showAllTags = false
     @State private var lightboxStartIndex: Int?
     @State private var activeCreatorName: String?
     @State private var activeStyleKey: String?
 
+    init(landmark: Landmark) {
+        self.landmark = landmark
+        self._currentLandmark = State(initialValue: landmark)
+    }
+
     private var galleryItems: [GalleryItem] {
         var items: [GalleryItem] = []
 
-        if let url = landmark.imageUrl, !url.isEmpty {
+        if let url = currentLandmark.imageUrl, !url.isEmpty {
             items.append(GalleryItem(
                 id: "modern-\(url)",
                 urlString: url,
-                title: landmark.name,
+                title: currentLandmark.name,
                 subtitle: "Modern View (OpenStreetMap / Wikimedia Commons)",
                 kind: .building,
-                commonsImage: landmark.commonsImage,
-                externalURLString: landmark.osmUrl,
+                commonsImage: currentLandmark.commonsImage,
+                externalURLString: currentLandmark.osmUrl,
                 pointInTime: nil
             ))
         }
 
-        for (idx, plaque) in landmark.plaques.enumerated() {
+        for (idx, plaque) in currentLandmark.plaques.enumerated() {
             if let url = plaque.imageUrl, !url.isEmpty {
                 items.append(GalleryItem(
                     id: "plaque-\(plaque.id)",
@@ -44,7 +51,7 @@ struct LandmarkDetailView: View {
             }
         }
 
-        if store.photosLandmark?.id == landmark.id {
+        if store.photosLandmark?.id == currentLandmark.id {
             for photo in store.visibleYesterdaysPhotos where !photo.thumbnail.isEmpty {
                 items.append(GalleryItem(
                     id: "yesterdays-\(photo.id)",
@@ -63,44 +70,113 @@ struct LandmarkDetailView: View {
     }
 
     private var resolvedSummary: String? {
-        let custom = landmark.description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let custom = currentLandmark.description.trimmingCharacters(in: .whitespacesAndNewlines)
         if !custom.isEmpty { return custom }
         if let wiki = wikiSummary?.trimmingCharacters(in: .whitespacesAndNewlines), !wiki.isEmpty {
             return wiki
         }
-        if !loadingWiki, let wd = landmark.wikidataDescription?.trimmingCharacters(in: .whitespacesAndNewlines), !wd.isEmpty {
+        if !loadingWiki, let wd = currentLandmark.wikidataDescription?.trimmingCharacters(in: .whitespacesAndNewlines), !wd.isEmpty {
             return wd
         }
         return nil
     }
 
+    private var subtitleInParentheses: String? {
+        guard let hn = currentLandmark.historicName?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !hn.isEmpty,
+              hn.caseInsensitiveCompare(currentLandmark.name) != .orderedSame else {
+            return nil
+        }
+        return "(\(hn))"
+    }
+
+    private var nrhpNumber: String? {
+        currentLandmark.allTags["ref:nrhp"]?.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    headerSection
-                    mediaGallerySection
-                    actionButtonsRow
-                    quickFactsGrid
-                    visitorInfoSection
-                    summarySection
-                    creatorsSection
-                    stylesSection
-                    districtsSection
-                    notableResidentsSection
-                    plaquesSection
-                    yesterdaysPhotosSection
-                    externalLinksSection
-                    rawTagsSection
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Color.clear.frame(height: 0).id("top")
+
+                        // 1. Edge-to-edge hero photo
+                        heroPhotoSection
+
+                        // 2. Editorial Title, Metadata, Orange Clickable Links & Description
+                        VStack(alignment: .leading, spacing: 14) {
+                            titleAndMetadataBlock
+                            summaryBlock
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 18)
+
+                        // 3. Full-width warm parchment Visited | Add to Route | Favorite bar
+                        LandmarkActionBar(landmark: currentLandmark)
+
+                        // 4. Embedded interactive mini-map with nearby orange pins
+                        LandmarkMiniMapView(
+                            landmark: currentLandmark,
+                            nearbyLandmarks: store.nearbyLandmarks(to: currentLandmark, limit: 8),
+                            onTapLandmark: { tapped in
+                                if tapped.id == currentLandmark.id {
+                                    dismiss()
+                                    store.selectedTab = .map
+                                    store.selectLandmark(currentLandmark, openDetail: false)
+                                } else {
+                                    switchToLandmark(tapped, proxy: proxy)
+                                }
+                            }
+                        )
+                        .frame(height: 190)
+
+                        // 5. Full-width warm parchment Directions bar
+                        Button {
+                            openDirectionsInAppleMaps()
+                        } label: {
+                            Text("Directions")
+                                .font(.headline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(HeritageTheme.orfParchment)
+                        }
+                        .buttonStyle(.plain)
+
+                        // 6. Bulleted Visitor Info + Centered Blue Website Link
+                        visitorInfoAndWebsiteSection
+
+                        // 7. Historical Photos (Yesterdays.today) — 15 initially + Load More
+                        yesterdaysPhotosSection
+
+                        // 8. On-Site Plaques & Notable Residents & Open Data / OSM Tags
+                        extraDetailsSection
+
+                        // 9. Previous | Share | Next Navigation Bar
+                        LandmarkPrevShareNextBar(
+                            previousLandmark: store.previousLandmark(before: currentLandmark),
+                            nextLandmark: store.nextLandmark(after: currentLandmark),
+                            shareText: "Riverside City Landmark #\(currentLandmark.displayRef): \(currentLandmark.name)",
+                            shareURL: currentLandmark.wikipediaUrl.flatMap(URL.init) ?? URL(string: currentLandmark.osmUrl),
+                            onSelect: { next in
+                                switchToLandmark(next, proxy: proxy)
+                            }
+                        )
+
+                        // 10. Old Riverside Foundation 1979 Footer
+                        ORFFooterView()
+                    }
                 }
-                .padding(16)
             }
-            .navigationTitle("Landmark #\(landmark.displayRef)")
+            .background(Color(.systemBackground))
+            .navigationTitle("Riverside Landmarks")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .foregroundStyle(HeritageTheme.orfOrange)
                 }
             }
             .fullScreenCover(isPresented: Binding(
@@ -129,10 +205,13 @@ struct LandmarkDetailView: View {
                         .environment(store)
                 }
             }
-            .task(id: landmark.id) {
+            .onChange(of: landmark.id) { _, _ in
+                currentLandmark = landmark
+            }
+            .task(id: currentLandmark.id) {
                 wikiSummary = nil
-                guard landmark.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                      let wikiTitle = landmark.wikipedia, !wikiTitle.isEmpty else {
+                guard currentLandmark.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                      let wikiTitle = currentLandmark.wikipedia, !wikiTitle.isEmpty else {
                     loadingWiki = false
                     return
                 }
@@ -146,77 +225,59 @@ struct LandmarkDetailView: View {
         }
     }
 
-    // MARK: - Header
-
-    private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            WrappingHStack(horizontalSpacing: 6, verticalSpacing: 6) {
-                BadgePill(
-                    text: "Landmark #\(landmark.displayRef)",
-                    foreground: HeritageTheme.amberDark,
-                    background: HeritageTheme.amberTint
-                )
-
-                if let dist = store.formattedDistance(for: landmark) {
-                    BadgePill(
-                        text: "\(dist) away",
-                        systemImage: "location.fill",
-                        foreground: .blue,
-                        background: Color.blue.opacity(0.12)
-                    )
-                }
-
-                if landmark.isNationalHistoricLandmark {
-                    let suffix = landmark.nationalHistoricLandmarkDate.map { " (\($0))" } ?? ""
-                    BadgePill(
-                        text: "National Historic Landmark\(suffix)",
-                        systemImage: "star.fill",
-                        foreground: HeritageTheme.amberDark,
-                        background: Color.orange.opacity(0.18)
-                    )
-                }
-
-                if landmark.hasPlaque {
-                    let count = max(1, landmark.plaques.count)
-                    BadgePill(
-                        text: "\(count) Historical Plaque\(count == 1 ? "" : "s")",
-                        systemImage: "scroll.fill",
-                        foreground: HeritageTheme.forest,
-                        background: HeritageTheme.forest.opacity(0.13)
-                    )
-                }
-            }
-
-            Text(landmark.name)
-                .font(.title.weight(.bold))
-                .fontDesign(.serif)
-
-            if let address = landmark.address, !address.isEmpty {
-                Label(address, systemImage: "mappin.and.ellipse")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+    private func switchToLandmark(_ next: Landmark, proxy: ScrollViewProxy) {
+        currentLandmark = next
+        store.selectLandmark(next, openDetail: false)
+        withAnimation(.easeOut(duration: 0.2)) {
+            proxy.scrollTo("top", anchor: .top)
         }
     }
 
-    // MARK: - Primary Photo
+    // MARK: - 1. Hero Photo
 
     @ViewBuilder
-    private var mediaGallerySection: some View {
+    private var heroPhotoSection: some View {
         let heroItem = galleryItems.first { $0.kind == .building } ?? galleryItems.first { $0.kind == .plaque }
 
         if let heroItem {
-            galleryCard(item: heroItem, width: nil, height: 230)
+            Button {
+                if let idx = galleryItems.firstIndex(of: heroItem) {
+                    lightboxStartIndex = idx
+                }
+            } label: {
+                ZStack(alignment: .bottomTrailing) {
+                    CachedRemoteImage(url: heroItem.imageURL) {
+                        Rectangle()
+                            .fill(Color(.secondarySystemBackground))
+                            .overlay {
+                                Image(systemName: "building.columns")
+                                    .font(.largeTitle)
+                                    .foregroundStyle(.secondary)
+                            }
+                    }
+                    .frame(height: 255)
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(8)
+                        .background(.black.opacity(0.45), in: Circle())
+                        .padding(12)
+                }
+            }
+            .buttonStyle(.plain)
         } else {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(.secondarySystemBackground))
-                .frame(height: 110)
+            Rectangle()
+                .fill(HeritageTheme.orfParchment.opacity(0.65))
+                .frame(height: 140)
                 .overlay {
                     VStack(spacing: 6) {
-                        Image(systemName: "photo")
+                        Image(systemName: currentLandmark.isNatureLandmark ? "leaf.fill" : "building.columns")
                             .font(.title2)
-                            .foregroundStyle(.tertiary)
-                        Text("No photo currently linked in OSM / Wikidata")
+                            .foregroundStyle(HeritageTheme.orfOrange)
+                        Text("No current photo linked")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -224,449 +285,229 @@ struct LandmarkDetailView: View {
         }
     }
 
-    private func galleryCard(item: GalleryItem, width: CGFloat?, height: CGFloat) -> some View {
-        Button {
-            if let idx = galleryItems.firstIndex(of: item) {
-                lightboxStartIndex = idx
-            }
-        } label: {
-            ZStack(alignment: .topLeading) {
-                CachedRemoteImage(url: item.imageURL) {
-                    Rectangle()
-                        .fill(Color(.secondarySystemBackground))
-                        .overlay { Image(systemName: "photo").foregroundStyle(.secondary) }
+    // MARK: - 2. Title & Metadata Block (Figma Exact Hierarchy)
+
+    private var titleAndMetadataBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(currentLandmark.name)
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(.primary)
+
+                if let subtitle = subtitleInParentheses {
+                    Text(subtitle)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(.primary)
                 }
-                .frame(width: width, height: height)
-                .frame(maxWidth: width == nil ? .infinity : nil)
-                .clipped()
+            }
 
-                HStack {
-                    Text(item.pointInTime.map { "\(item.kind.rawValue) • \($0)" } ?? item.kind.rawValue)
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(.black.opacity(0.68), in: Capsule())
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Riverside City Landmark \(currentLandmark.displayRef)")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.primary)
 
-                    Spacer()
-
-                    Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.white)
-                        .padding(6)
-                        .background(.black.opacity(0.55), in: Circle())
+                if let nrhp = nrhpNumber, !nrhp.isEmpty {
+                    Text("National Register of Historic Places \(nrhp)")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(.primary)
+                } else if currentLandmark.isNationalHistoricLandmark {
+                    let suffix = currentLandmark.nationalHistoricLandmarkDate.map { " (\($0))" } ?? ""
+                    Text("National Historic Landmark\(suffix)")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(.primary)
                 }
-                .padding(10)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Color(.separator).opacity(0.4), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-    }
 
-    // MARK: - Primary Action Buttons
+                if let address = currentLandmark.address, !address.isEmpty {
+                    Text(address)
+                        .font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(.primary)
+                }
 
-    private var actionButtonsRow: some View {
-        HStack(spacing: 10) {
-            Button {
-                openDirectionsInAppleMaps()
-            } label: {
-                Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(HeritageTheme.terracotta)
+                // Historic Districts in Figma Orange
+                ForEach(currentLandmark.historicDistricts, id: \.self) { district in
+                    Button {
+                        store.filterByDistrict(district, jumpToMap: true)
+                        dismiss()
+                    } label: {
+                        Text(district)
+                            .font(.system(size: 16, weight: .regular))
+                            .foregroundStyle(HeritageTheme.orfOrange)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .buttonStyle(.plain)
+                }
 
-            Button {
-                dismiss()
-                store.selectedTab = .map
-                store.selectLandmark(landmark, openDetail: false)
-            } label: {
-                Label("Show on Map", systemImage: "map")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
+                // Year • Creators • Styles inline row in Figma Orange
+                inlineOrangeLinksRow
             }
-            .buttonStyle(.bordered)
         }
     }
+
+    @ViewBuilder
+    private var inlineOrangeLinksRow: some View {
+        let creators = uniqueCreatorDisplayNames
+        let styles = currentLandmark.architectureStyles
+        let yearText: String? = currentLandmark.year.map(String.init) ?? currentLandmark.startDate
+
+        if yearText != nil || !creators.isEmpty || !styles.isEmpty {
+            WrappingHStack(horizontalSpacing: 6, verticalSpacing: 4) {
+                if let yearText, !yearText.isEmpty {
+                    Text(yearText)
+                        .font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(HeritageTheme.orfOrange)
+                }
+
+                ForEach(creators, id: \.self) { creator in
+                    HStack(spacing: 6) {
+                        if yearText != nil || creator != creators.first {
+                            Text("•")
+                                .foregroundStyle(HeritageTheme.orfOrange)
+                        }
+                        Button {
+                            activeCreatorName = creator
+                        } label: {
+                            Text(creator)
+                                .font(.system(size: 16, weight: .regular))
+                                .foregroundStyle(HeritageTheme.orfOrange)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                ForEach(styles, id: \.self) { styleKey in
+                    let styleName = ArchitecturalStylesCatalog.info(for: styleKey).name
+                    HStack(spacing: 6) {
+                        if yearText != nil || !creators.isEmpty || styleKey != styles.first {
+                            Text("•")
+                                .foregroundStyle(HeritageTheme.orfOrange)
+                        }
+                        Button {
+                            activeStyleKey = styleKey
+                        } label: {
+                            Text(styleName)
+                                .font(.system(size: 16, weight: .regular))
+                                .foregroundStyle(HeritageTheme.orfOrange)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(.top, 1)
+        }
+    }
+
+    private var uniqueCreatorDisplayNames: [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for raw in currentLandmark.allCreators {
+            let name = store.creatorsDirectory.info(for: raw).displayName
+            if !name.isEmpty && !seen.contains(name) {
+                seen.insert(name)
+                result.append(name)
+            }
+        }
+        return result
+    }
+
+    // MARK: - Description
+
+    @ViewBuilder
+    private var summaryBlock: some View {
+        if loadingWiki {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Loading overview from Wikipedia...")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        } else if let text = resolvedSummary {
+            Text(text)
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(.primary)
+                .lineSpacing(4)
+                .padding(.top, 4)
+        }
+    }
+
+    // MARK: - Directions
 
     private func openDirectionsInAppleMaps() {
-        let placemark = MKPlacemark(coordinate: landmark.coordinate)
+        let placemark = MKPlacemark(coordinate: currentLandmark.coordinate)
         let mapItem = MKMapItem(placemark: placemark)
-        mapItem.name = landmark.name
+        mapItem.name = currentLandmark.name
         mapItem.openInMaps(launchOptions: [
             MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
         ])
     }
 
-    // MARK: - Quick Facts Grid
-
-    private var quickFactsGrid: some View {
-        HStack(spacing: 10) {
-            factTile(
-                title: "Year Built",
-                value: landmark.displayYear,
-                icon: "calendar",
-                tint: HeritageTheme.amberDark
-            )
-
-            factTile(
-                title: "City Landmark",
-                value: landmark.designationDate ?? "City of Riverside",
-                icon: "rosette",
-                tint: HeritageTheme.architectPurple
-            )
-        }
-    }
-
-    private func factTile(title: String, value: String, icon: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.caption2.weight(.bold))
-                .textCase(.uppercase)
-                .foregroundStyle(.secondary)
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.subheadline)
-                    .foregroundStyle(tint)
-                Text(value)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
-            }
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-    }
-
-    // MARK: - Public Access & Visitor Info
+    // MARK: - 6. Bulleted Visitor Info & Website (Matches Figma Bottom Screen)
 
     @ViewBuilder
-    private var visitorInfoSection: some View {
-        if landmark.openToPublic != nil || landmark.resolvedWebsiteURL != nil {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Label("Visitor Info", systemImage: "door.left.hand.open")
-                        .font(.caption.weight(.bold))
-                        .textCase(.uppercase)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    if let isOpen = landmark.openToPublic {
-                        BadgePill(
-                            text: isOpen ? "Open to Public" : "Not Open to Public",
-                            systemImage: isOpen ? "checkmark.circle.fill" : "lock.fill",
-                            foreground: isOpen ? HeritageTheme.forest : .secondary,
-                            background: isOpen ? HeritageTheme.forest.opacity(0.14) : Color(.tertiarySystemFill)
-                        )
+    private var visitorInfoAndWebsiteSection: some View {
+        let bullets = visitorInfoBullets
+        if !bullets.isEmpty || currentLandmark.resolvedWebsiteURL != nil {
+            VStack(alignment: .leading, spacing: 18) {
+                if !bullets.isEmpty {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(bullets, id: \.self) { line in
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("•")
+                                    .font(.system(size: 16, weight: .bold))
+                                Text(line)
+                                    .font(.system(size: 16, weight: .medium))
+                            }
+                            .foregroundStyle(.primary)
+                        }
                     }
                 }
 
-                if landmark.openToPublic == true {
-                    HStack(spacing: 8) {
-                        visitorMetric(
-                            title: "Tours",
-                            available: landmark.offersTours == true,
-                            icon: "ticket.fill",
-                            yesText: "Offered",
-                            noText: "None"
-                        )
-                        visitorMetric(
-                            title: "ADA",
-                            available: landmark.adaAccessible == true,
-                            icon: "figure.roll",
-                            yesText: "Accessible",
-                            noText: "Not Listed"
-                        )
-                        visitorMetric(
-                            title: "Restrooms",
-                            available: landmark.hasRestrooms == true,
-                            icon: "figure.dress.line.vertical.figure",
-                            yesText: "Available",
-                            noText: "None"
-                        )
-                    }
-                }
-
-                if let url = landmark.resolvedWebsiteURL {
+                if let url = currentLandmark.resolvedWebsiteURL {
+                    let displayHost = (url.host ?? url.absoluteString)
+                        .replacingOccurrences(of: "www.", with: "")
                     Link(destination: url) {
-                        HStack {
-                            Label("Official Website", systemImage: "globe")
-                                .font(.subheadline.weight(.medium))
-                            Spacer()
-                            Image(systemName: "arrow.up.right")
-                                .font(.caption)
-                        }
-                        .foregroundStyle(HeritageTheme.terracotta)
+                        Text(displayHost)
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Color.accentColor == HeritageTheme.orfOrange ? Color.blue : Color.accentColor)
+                            .frame(maxWidth: .infinity)
                     }
                 }
             }
-            .padding(14)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
         }
     }
 
-    private func visitorMetric(title: String, available: Bool, icon: String, yesText: String, noText: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 4) {
-                Image(systemName: icon)
-                    .font(.caption)
-                    .foregroundStyle(available ? HeritageTheme.forest : .secondary)
-                Text(title)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
-            Text(available ? yesText : noText)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(available ? .primary : .secondary)
-        }
-        .padding(8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-    }
-
-    // MARK: - Historical Summary
-
-    @ViewBuilder
-    private var summarySection: some View {
-        if loadingWiki || resolvedSummary != nil {
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Historical Overview", systemImage: "book.pages.fill")
-                    .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
-
-                if loadingWiki {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                            .controlSize(.small)
-                        Text("Fetching summary from Wikipedia...")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                } else if let text = resolvedSummary {
-                    Text(text)
-                        .font(.body)
-                        .lineSpacing(4)
+    private var visitorInfoBullets: [String] {
+        var lines: [String] = []
+        if let isOpen = currentLandmark.openToPublic {
+            lines.append(isOpen ? "Open to the public" : "Not open to the public")
+            if isOpen {
+                if let ada = currentLandmark.adaAccessible {
+                    lines.append(ada ? "ADA accessible" : "Not ADA accessible")
+                }
+                if let tours = currentLandmark.offersTours {
+                    lines.append(tours ? "Tours offered" : "Tours not offered")
+                }
+                if let restrooms = currentLandmark.hasRestrooms {
+                    lines.append(restrooms ? "Restrooms available" : "Restrooms not available")
                 }
             }
         }
+        return lines
     }
 
-    // MARK: - Creators
-
-    @ViewBuilder
-    private var creatorsSection: some View {
-        let groups: [(label: String, icon: String, people: [String])] = [
-            ("Architects", "pencil.and.ruler.fill", landmark.architects),
-            ("Urban Planners", "map.fill", landmark.planners),
-            ("Structural Engineers", "wrench.and.screwdriver.fill", landmark.structuralEngineers),
-            ("Designers", "paintbrush.fill", landmark.designers),
-            ("Builders", "hammer.fill", landmark.builders),
-        ].filter { !$0.people.isEmpty }
-
-        if !groups.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(groups, id: \.label) { group in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(group.label, systemImage: group.icon)
-                            .font(.caption.weight(.bold))
-                            .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
-
-                        WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {
-                            ForEach(group.people, id: \.self) { rawName in
-                                let info = store.creatorsDirectory.info(for: rawName)
-                                Button {
-                                    activeCreatorName = info.displayName
-                                } label: {
-                                    HStack(spacing: 5) {
-                                        Image(systemName: "person.circle.fill")
-                                            .font(.caption)
-                                        Text(info.displayName)
-                                            .font(.subheadline.weight(.medium))
-                                    }
-                                    .foregroundStyle(HeritageTheme.architectPurple)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 7)
-                                    .background(HeritageTheme.architectPurple.opacity(0.12), in: Capsule())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Architectural Styles
-
-    @ViewBuilder
-    private var stylesSection: some View {
-        if !landmark.architectureStyles.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Architectural Style", systemImage: "building.columns.fill")
-                    .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
-
-                WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {
-                    ForEach(landmark.architectureStyles, id: \.self) { key in
-                        let style = ArchitecturalStylesCatalog.info(for: key)
-                        Button {
-                            activeStyleKey = key
-                        } label: {
-                            HStack(spacing: 5) {
-                                Text(style.name)
-                                    .font(.subheadline.weight(.medium))
-                                Image(systemName: "info.circle")
-                                    .font(.caption)
-                            }
-                            .foregroundStyle(HeritageTheme.terracotta)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(HeritageTheme.terracotta.opacity(0.12), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Historic Districts
-
-    @ViewBuilder
-    private var districtsSection: some View {
-        if !landmark.historicDistricts.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Historic Districts", systemImage: "map.fill")
-                    .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
-
-                WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {
-                    ForEach(landmark.historicDistricts, id: \.self) { district in
-                        Button {
-                            store.filterByDistrict(district, jumpToMap: true)
-                            dismiss()
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "line.3.horizontal.decrease")
-                                    .font(.caption2)
-                                Text(district)
-                                    .font(.subheadline.weight(.medium))
-                            }
-                            .foregroundStyle(HeritageTheme.districtTeal)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(HeritageTheme.districtTeal.opacity(0.12), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Notable Residents
-
-    @ViewBuilder
-    private var notableResidentsSection: some View {
-        if !landmark.notableResidents.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Notable Residents", systemImage: "person.3.fill")
-                    .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
-
-                WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {
-                    ForEach(landmark.notableResidents, id: \.self) { resident in
-                        Text(resident)
-                            .font(.subheadline)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Color(.secondarySystemBackground), in: Capsule())
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - On-Site Historical Plaques
-
-    @ViewBuilder
-    private var plaquesSection: some View {
-        if !landmark.plaques.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("On-Site Historical Plaques (\(landmark.plaques.count))", systemImage: "scroll.fill")
-                    .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(landmark.plaques) { plaque in
-                            VStack(alignment: .leading, spacing: 6) {
-                                if let thumb = plaque.thumbnail ?? plaque.imageUrl, let url = URL(string: thumb) {
-                                    Button {
-                                        if let idx = galleryItems.firstIndex(where: { $0.id == "plaque-\(plaque.id)" }) {
-                                            lightboxStartIndex = idx
-                                        }
-                                    } label: {
-                                        CachedRemoteImage(url: url) {
-                                            Rectangle().fill(Color(.tertiarySystemFill))
-                                        }
-                                        .frame(width: 190, height: 125)
-                                        .clipped()
-                                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-
-                                Text(plaque.name ?? "Historical Plaque")
-                                    .font(.caption.weight(.semibold))
-                                    .lineLimit(2)
-
-                                HStack(spacing: 6) {
-                                    if let mat = plaque.material, !mat.isEmpty {
-                                        Text(mat.capitalized)
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    if let dir = plaque.direction, let deg = Double(dir) {
-                                        Text("Facing \(YesterdaysPhoto.compassDirection(for: deg))")
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
-                            .frame(width: 190, alignment: .leading)
-                            .padding(10)
-                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Historical Photos (Yesterdays.today)
+    // MARK: - 7. Historical Photos (Yesterdays.today)
 
     @ViewBuilder
     private var yesterdaysPhotosSection: some View {
         let visiblePhotos = store.visibleYesterdaysPhotos
-        if store.photosLandmark?.id == landmark.id && (store.loadingYesterdaysPhotos || !visiblePhotos.isEmpty || !store.yesterdaysAerials.isEmpty) {
+        if store.photosLandmark?.id == currentLandmark.id && (store.loadingYesterdaysPhotos || !visiblePhotos.isEmpty || !store.yesterdaysAerials.isEmpty) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Label("Historical Photos", systemImage: "camera.viewfinder")
                         .font(.caption.weight(.bold))
                         .textCase(.uppercase)
-                        .foregroundStyle(HeritageTheme.amberDark)
+                        .foregroundStyle(HeritageTheme.orfOrange)
                     Spacer()
                     if !store.loadingYesterdaysPhotos && !visiblePhotos.isEmpty {
                         let totalText: String = {
@@ -744,7 +585,7 @@ struct LandmarkDetailView: View {
                                                     .font(.caption2.weight(.semibold))
                                             }
                                             .buttonStyle(.borderedProminent)
-                                            .tint(HeritageTheme.amberDark)
+                                            .tint(HeritageTheme.orfOrange)
                                             .controlSize(.mini)
 
                                             if let url = photo.webURL {
@@ -757,11 +598,7 @@ struct LandmarkDetailView: View {
                                     }
                                     .frame(width: 210, alignment: .leading)
                                     .padding(10)
-                                    .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .strokeBorder(Color.orange.opacity(0.3), lineWidth: 1)
-                                    )
+                                    .background(HeritageTheme.orfParchment.opacity(0.45), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 }
                             }
                         }
@@ -772,8 +609,7 @@ struct LandmarkDetailView: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     if store.loadingMoreYesterdaysPhotos {
-                                        ProgressView()
-                                            .controlSize(.small)
+                                        ProgressView().controlSize(.small)
                                         Text("Loading more historical photos...")
                                     } else {
                                         Image(systemName: "plus.circle.fill")
@@ -784,93 +620,128 @@ struct LandmarkDetailView: View {
                                 .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
-                            .tint(HeritageTheme.amberDark)
+                            .tint(HeritageTheme.orfOrange)
                             .disabled(store.loadingMoreYesterdaysPhotos)
                         }
                     }
 
                     if !store.yesterdaysAerials.isEmpty {
-                        Text("\(store.yesterdaysAerials.count) aerial footprint\(store.yesterdaysAerials.count == 1 ? "" : "s") shown as dashed amber polygons on the map.")
+                        Text("\(store.yesterdaysAerials.count) aerial footprint\(store.yesterdaysAerials.count == 1 ? "" : "s") shown on the map.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
             }
-        }
-    }
-
-    // MARK: - Open Data Links
-
-    private var externalLinksSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Open Data & References", systemImage: "link")
-                .font(.caption.weight(.bold))
-                .textCase(.uppercase)
-                .foregroundStyle(.secondary)
-
-            VStack(spacing: 0) {
-                if let url = URL(string: landmark.heritageWebsite) {
-                    externalLinkRow(title: "Riverside Cultural Heritage Board", icon: "building.columns", url: url)
-                    Divider()
-                }
-                if let wiki = landmark.wikipediaUrl, let url = URL(string: wiki) {
-                    externalLinkRow(title: "Wikipedia Article", icon: "book.closed", url: url)
-                    Divider()
-                }
-                if let wd = landmark.wikidataUrl, let url = URL(string: wd) {
-                    externalLinkRow(title: "Wikidata (\(landmark.wikidata ?? "Item"))", icon: "cylinder.split.1x2", url: url)
-                    Divider()
-                }
-                if let url = URL(string: landmark.osmUrl), !landmark.osmUrl.isEmpty {
-                    externalLinkRow(title: "OpenStreetMap (\(landmark.osmType)/\(landmark.osmId))", icon: "map", url: url)
-                }
-            }
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        }
-    }
-
-    private func externalLinkRow(title: String, icon: String, url: URL) -> some View {
-        Link(destination: url) {
-            HStack {
-                Label(title, systemImage: icon)
-                    .font(.subheadline)
-                    .foregroundStyle(.primary)
-                Spacer()
-                Image(systemName: "arrow.up.right")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
     }
 
-    // MARK: - Raw OSM Tags
+    // MARK: - 8. Plaques, Notable Residents & Open Data Links
 
-    @ViewBuilder
-    private var rawTagsSection: some View {
-        if !landmark.allTags.isEmpty {
-            DisclosureGroup("All OpenStreetMap Tags (\(landmark.allTags.count))", isExpanded: $showAllTags) {
+    private var extraDetailsSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if !currentLandmark.notableResidents.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(landmark.allTags.keys.sorted(), id: \.self) { key in
-                        HStack(alignment: .top) {
-                            Text(key)
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.secondary)
-                            Spacer(minLength: 12)
-                            Text(landmark.allTags[key] ?? "")
-                                .font(.caption)
-                                .multilineTextAlignment(.trailing)
+                    Text("NOTABLE RESIDENTS")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Text(currentLandmark.notableResidents.joined(separator: " • "))
+                        .font(.subheadline)
+                }
+            }
+
+            if !currentLandmark.plaques.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("ON-SITE PLAQUES (\(currentLandmark.plaques.count))")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(currentLandmark.plaques) { plaque in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    if let thumb = plaque.thumbnail ?? plaque.imageUrl, let url = URL(string: thumb) {
+                                        Button {
+                                            if let idx = galleryItems.firstIndex(where: { $0.id == "plaque-\(plaque.id)" }) {
+                                                lightboxStartIndex = idx
+                                            }
+                                        } label: {
+                                            CachedRemoteImage(url: url) {
+                                                Rectangle().fill(Color(.tertiarySystemFill))
+                                            }
+                                            .frame(width: 170, height: 110)
+                                            .clipped()
+                                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                    Text(plaque.name ?? "Historical Plaque")
+                                        .font(.caption.weight(.semibold))
+                                        .lineLimit(2)
+                                }
+                                .frame(width: 170, alignment: .leading)
+                            }
                         }
-                        Divider()
                     }
                 }
+            }
+
+            DisclosureGroup("Open Data & References", isExpanded: $showMoreInfo) {
+                VStack(alignment: .leading, spacing: 10) {
+                    if let url = URL(string: currentLandmark.heritageWebsite) {
+                        Link(destination: url) {
+                            Label("City of Riverside Cultural Heritage Board", systemImage: "building.columns")
+                                .font(.subheadline)
+                        }
+                    }
+                    if let wiki = currentLandmark.wikipediaUrl, let url = URL(string: wiki) {
+                        Link(destination: url) {
+                            Label("Wikipedia Article", systemImage: "book.closed")
+                                .font(.subheadline)
+                        }
+                    }
+                    if let wd = currentLandmark.wikidataUrl, let url = URL(string: wd) {
+                        Link(destination: url) {
+                            Label("Wikidata (\(currentLandmark.wikidata ?? "Item"))", systemImage: "cylinder.split.1x2")
+                                .font(.subheadline)
+                        }
+                    }
+                    if let url = URL(string: currentLandmark.osmUrl), !currentLandmark.osmUrl.isEmpty {
+                        Link(destination: url) {
+                            Label("OpenStreetMap (\(currentLandmark.osmType)/\(currentLandmark.osmId))", systemImage: "map")
+                                .font(.subheadline)
+                        }
+                    }
+
+                    if !currentLandmark.allTags.isEmpty {
+                        DisclosureGroup("All OpenStreetMap Tags (\(currentLandmark.allTags.count))", isExpanded: $showAllTags) {
+                            VStack(alignment: .leading, spacing: 5) {
+                                ForEach(currentLandmark.allTags.keys.sorted(), id: \.self) { key in
+                                    HStack(alignment: .top) {
+                                        Text(key)
+                                            .font(.caption.monospaced())
+                                            .foregroundStyle(.secondary)
+                                        Spacer(minLength: 10)
+                                        Text(currentLandmark.allTags[key] ?? "")
+                                            .font(.caption)
+                                            .multilineTextAlignment(.trailing)
+                                    }
+                                }
+                            }
+                            .padding(.top, 6)
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    }
+                }
+                .foregroundStyle(HeritageTheme.orfOrange)
                 .padding(.top, 8)
             }
-            .font(.caption.weight(.semibold))
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(.secondary)
-            .padding(12)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
     }
 }

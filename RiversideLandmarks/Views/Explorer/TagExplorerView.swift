@@ -1,66 +1,36 @@
 import SwiftUI
 
 struct TagExplorerView: View {
-    enum ExplorerCategory: String, CaseIterable, Identifiable {
-        case creators = "Creators"
-        case styles = "Styles"
-        case districts = "Districts"
-        case eras = "Eras"
-        case nature = "Trees & Nature"
-
-        var id: String { rawValue }
-
-        var systemImage: String {
-            switch self {
-            case .creators: return "person.2.fill"
-            case .styles: return "building.columns.fill"
-            case .districts: return "map.fill"
-            case .eras: return "calendar"
-            case .nature: return "leaf.fill"
-            }
-        }
-
-        var tint: Color {
-            switch self {
-            case .creators: return HeritageTheme.architectPurple
-            case .styles: return HeritageTheme.terracotta
-            case .districts: return HeritageTheme.districtTeal
-            case .eras: return HeritageTheme.amberDark
-            case .nature: return HeritageTheme.forest
-            }
-        }
-    }
-
     @Environment(LandmarksStore.self) private var store
-    @State private var category: ExplorerCategory = .creators
     @State private var searchText: String = ""
+
+    private var category: ExplorerCategory {
+        store.explorerCategory
+    }
 
     private var normalizedSearch: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                categoryBar
-                Divider()
+        VStack(spacing: 0) {
+            categoryBar
+            Divider()
 
-                switch category {
-                case .creators:
-                    creatorsList
-                case .styles:
-                    stylesList
-                case .districts:
-                    districtsList
-                case .eras:
-                    erasList
-                case .nature:
-                    natureList
-                }
+            switch category {
+            case .creators:
+                creatorsList
+            case .styles:
+                stylesList
+            case .districts:
+                districtsList
+            case .eras:
+                erasList
+            case .nature:
+                natureList
             }
-            .navigationTitle("Explore Riverside")
-            .searchable(text: $searchText, prompt: "Filter \(category.rawValue.lowercased())...")
         }
+        .searchable(text: $searchText, prompt: "Filter \(category.rawValue.lowercased())...")
     }
 
     // MARK: - Category Selector Bar
@@ -72,7 +42,7 @@ struct TagExplorerView: View {
                     let isSelected = category == item
                     Button {
                         withAnimation(.snappy) {
-                            category = item
+                            store.explorerCategory = item
                             searchText = ""
                         }
                     } label: {
@@ -86,7 +56,7 @@ struct TagExplorerView: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                         .background(
-                            isSelected ? item.tint : Color(.secondarySystemBackground),
+                            isSelected ? tint(for: item) : Color(.secondarySystemBackground),
                             in: Capsule()
                         )
                     }
@@ -98,9 +68,19 @@ struct TagExplorerView: View {
         }
     }
 
+    private func tint(for item: ExplorerCategory) -> Color {
+        switch item {
+        case .creators: return HeritageTheme.exploreArchitect
+        case .styles: return HeritageTheme.exploreStyle
+        case .districts: return HeritageTheme.orfOrange
+        case .eras: return HeritageTheme.exploreEra
+        case .nature: return HeritageTheme.forest
+        }
+    }
+
     private func categoryTitle(for item: ExplorerCategory) -> String {
         switch item {
-        case .creators: return "Creators (\(store.creatorSummaries.count))"
+        case .creators: return "Architects (\(store.creatorSummaries.count))"
         case .styles: return "Styles (\(store.styleSummaries.count))"
         case .districts: return "Districts (\(store.districtSummaries.count))"
         case .eras: return "Eras"
@@ -125,11 +105,11 @@ struct TagExplorerView: View {
             HStack(spacing: 12) {
                 CachedRemoteImage(url: item.info.portraitURL) {
                     Circle()
-                        .fill(HeritageTheme.architectPurple.opacity(0.14))
+                        .fill(HeritageTheme.orfParchment)
                         .overlay {
                             Text(initials(for: item.info.displayName))
                                 .font(.subheadline.weight(.bold))
-                                .foregroundStyle(HeritageTheme.architectPurple)
+                                .foregroundStyle(HeritageTheme.exploreStyle)
                         }
                 }
                 .frame(width: 48, height: 48)
@@ -138,7 +118,6 @@ struct TagExplorerView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.info.displayName)
                         .font(.subheadline.weight(.bold))
-                        .fontDesign(.serif)
 
                     HStack(spacing: 6) {
                         Text(item.roles.joined(separator: " • "))
@@ -157,20 +136,20 @@ struct TagExplorerView: View {
 
                 Text("\(item.count)")
                     .font(.caption.monospacedDigit().weight(.bold))
-                    .foregroundStyle(HeritageTheme.architectPurple)
+                    .foregroundStyle(HeritageTheme.exploreStyle)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(HeritageTheme.architectPurple.opacity(0.12), in: Capsule())
+                    .background(HeritageTheme.orfParchment, in: Capsule())
 
                 Button {
                     store.filterByCreator(item.info.displayName, jumpToMap: true)
                 } label: {
-                    Image(systemName: "line.3.horizontal.decrease.circle")
+                    Image(systemName: "map.circle.fill")
                         .font(.title3)
-                        .foregroundStyle(HeritageTheme.terracotta)
+                        .foregroundStyle(HeritageTheme.orfOrange)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Filter map by \(item.info.displayName)")
+                .accessibilityLabel("Show \(item.info.displayName) on Map")
             }
             .contentShape(Rectangle())
             .onTapGesture {
@@ -199,7 +178,6 @@ struct TagExplorerView: View {
                     HStack(spacing: 6) {
                         Text(item.info.name)
                             .font(.subheadline.weight(.bold))
-                            .fontDesign(.serif)
                         Text(item.info.era)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(.secondary)
@@ -217,20 +195,20 @@ struct TagExplorerView: View {
 
                 Text("\(item.count)")
                     .font(.caption.monospacedDigit().weight(.bold))
-                    .foregroundStyle(HeritageTheme.terracotta)
+                    .foregroundStyle(HeritageTheme.exploreStyle)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(HeritageTheme.terracotta.opacity(0.12), in: Capsule())
+                    .background(HeritageTheme.orfParchment, in: Capsule())
 
                 Button {
                     store.filterByStyle(item.info.key, jumpToMap: true)
                 } label: {
-                    Image(systemName: "line.3.horizontal.decrease.circle")
+                    Image(systemName: "map.circle.fill")
                         .font(.title3)
-                        .foregroundStyle(HeritageTheme.terracotta)
+                        .foregroundStyle(HeritageTheme.orfOrange)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Filter map by \(item.info.name)")
+                .accessibilityLabel("Show \(item.info.name) on Map")
             }
             .padding(.vertical, 2)
             .contentShape(Rectangle())
@@ -255,12 +233,11 @@ struct TagExplorerView: View {
                 HStack {
                     Text(item.info.name)
                         .font(.headline.weight(.bold))
-                        .fontDesign(.serif)
                     Spacer()
                     BadgePill(
                         text: "\(item.count) landmark\(item.count == 1 ? "" : "s")",
-                        foreground: HeritageTheme.districtTeal,
-                        background: HeritageTheme.districtTeal.opacity(0.12)
+                        foreground: HeritageTheme.exploreStyle,
+                        background: HeritageTheme.orfParchment
                     )
                 }
 
@@ -276,13 +253,14 @@ struct TagExplorerView: View {
                             .font(.caption.weight(.semibold))
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(HeritageTheme.districtTeal)
+                    .tint(HeritageTheme.orfOrange)
                     .controlSize(.small)
 
                     if let wdURL = item.info.wikidataURL {
                         Link(destination: wdURL) {
                             Label("Wikidata", systemImage: "arrow.up.right.square")
                                 .font(.caption.weight(.medium))
+                                .foregroundStyle(HeritageTheme.orfOrange)
                         }
                     }
                 }
@@ -303,7 +281,6 @@ struct TagExplorerView: View {
                     HStack {
                         Text(item.era.label)
                             .font(.subheadline.weight(.bold))
-                            .fontDesign(.serif)
                             .foregroundStyle(.primary)
                         Spacer()
                         BadgePill(text: "\(item.count)")
@@ -363,7 +340,6 @@ struct TagExplorerView: View {
 
                         Text(landmark.name)
                             .font(.subheadline.weight(.bold))
-                            .fontDesign(.serif)
 
                         if let species = landmark.allTags["species"] ?? landmark.natural {
                             Text(species)

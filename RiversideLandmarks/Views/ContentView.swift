@@ -7,25 +7,31 @@ struct ContentView: View {
         @Bindable var bindableStore = store
 
         TabView(selection: $bindableStore.selectedTab) {
+            GuidesHomeView()
+                .tabItem {
+                    Label("Home", systemImage: "house")
+                }
+                .tag(AppTab.home)
+
             LandmarksMapScreen()
                 .tabItem {
-                    Label("Map", systemImage: "map.fill")
+                    Label("Map", systemImage: "map")
                 }
                 .tag(AppTab.map)
 
             LandmarkListView()
                 .tabItem {
-                    Label("Landmarks", systemImage: "list.bullet.rectangle.portrait")
+                    Label("Landmarks", systemImage: "square.grid.2x2")
                 }
-                .tag(AppTab.list)
+                .tag(AppTab.landmarks)
 
-            TagExplorerView()
+            SavedRouteView()
                 .tabItem {
-                    Label("Explore", systemImage: "safari.fill")
+                    Label("Saved", systemImage: "signpost.right")
                 }
-                .tag(AppTab.explore)
+                .tag(AppTab.saved)
         }
-        .tint(HeritageTheme.terracotta)
+        .tint(HeritageTheme.orfOrange)
         .sheet(item: $bindableStore.detailLandmark) { landmark in
             LandmarkDetailView(landmark: landmark)
                 .environment(store)

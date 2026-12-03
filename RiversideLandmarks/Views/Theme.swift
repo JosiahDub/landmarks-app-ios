@@ -2,40 +2,50 @@ import SwiftUI
 import UIKit
 
 enum HeritageTheme {
-    /// Terracotta primary accent (#C85A32) — matches landmarks-app
-    static let terracotta = Color(red: 200 / 255, green: 90 / 255, blue: 50 / 255)
-    static let terracottaBright = Color(red: 224 / 255, green: 118 / 255, blue: 78 / 255)
+    /// Official ORF Figma primary orange (#DD6910)
+    static let orfOrange = Color(red: 221 / 255, green: 105 / 255, blue: 16 / 255)
+    static let orfOrangeUIColor = UIColor(red: 221 / 255, green: 105 / 255, blue: 16 / 255, alpha: 1)
 
-    /// Forest green for trees & natural landmarks (#2E7D32)
+    /// Charcoal ink for selected map pins & visited badge (#231F20)
+    static let orfInk = Color(red: 35 / 255, green: 31 / 255, blue: 32 / 255)
+    static let orfInkUIColor = UIColor(red: 35 / 255, green: 31 / 255, blue: 32 / 255, alpha: 1)
+
+    /// Warm parchment/sand bar (#E2DDCE light, warm dark charcoal in dark mode)
+    static let orfParchment = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(red: 46 / 255, green: 42 / 255, blue: 36 / 255, alpha: 1)
+            : UIColor(red: 226 / 255, green: 221 / 255, blue: 206 / 255, alpha: 1)
+    })
+
+    /// Light neutral footer background (#EEEEEE light, secondarySystemBackground dark)
+    static let orfFooterBackground = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor.secondarySystemBackground
+            : UIColor(red: 238 / 255, green: 238 / 255, blue: 238 / 255, alpha: 1)
+    })
+
+    /// Explore By section palette from Figma
+    static let exploreHeaderBrown = Color(red: 93 / 255, green: 52 / 255, blue: 21 / 255)   // #5D3415
+    static let exploreArchitect = Color(red: 186 / 255, green: 111 / 255, blue: 53 / 255)   // #BA6F35
+    static let exploreStyle = Color(red: 141 / 255, green: 63 / 255, blue: 3 / 255)         // #8D3F03
+    static let exploreEra = Color(red: 240 / 255, green: 156 / 255, blue: 29 / 255)         // #F09C1D
+    static let goldHighlight = Color(red: 240 / 255, green: 156 / 255, blue: 29 / 255)      // #F09C1D
+
+    // Semantic aliases used across views
+    static let terracotta = orfOrange
+    static let terracottaBright = Color(red: 235 / 255, green: 126 / 255, blue: 42 / 255)
     static let forest = Color(red: 46 / 255, green: 125 / 255, blue: 50 / 255)
-
-    /// Purple for architect-designed landmarks (#9333EA)
-    static let architectPurple = Color(red: 147 / 255, green: 51 / 255, blue: 234 / 255)
-
-    /// Warm amber for designation / historical badges
-    static let amberDark = Color(red: 146 / 255, green: 64 / 255, blue: 14 / 255)
-    static let amberTint = Color(red: 254 / 255, green: 243 / 255, blue: 199 / 255)
-
-    /// Teal for historic districts
+    static let architectPurple = exploreArchitect
+    static let amberDark = exploreStyle
+    static let amberTint = orfParchment
     static let districtTeal = Color(red: 15 / 255, green: 118 / 255, blue: 110 / 255)
 
     static func pinUIColor(for landmark: Landmark, selected: Bool = false) -> UIColor {
-        if selected {
-            return UIColor(red: 224 / 255, green: 118 / 255, blue: 78 / 255, alpha: 1)
-        }
-        if landmark.isNatureLandmark {
-            return UIColor(red: 46 / 255, green: 125 / 255, blue: 50 / 255, alpha: 1)
-        }
-        if landmark.hasArchitect {
-            return UIColor(red: 147 / 255, green: 51 / 255, blue: 234 / 255, alpha: 1)
-        }
-        return UIColor(red: 200 / 255, green: 90 / 255, blue: 50 / 255, alpha: 1)
+        selected ? orfInkUIColor : orfOrangeUIColor
     }
 
     static func pinColor(for landmark: Landmark) -> Color {
-        if landmark.isNatureLandmark { return forest }
-        if landmark.hasArchitect { return architectPurple }
-        return terracotta
+        orfOrange
     }
 }
 
@@ -62,7 +72,7 @@ struct BadgePill: View {
     }
 }
 
-/// Simple flow layout for wrapping chips cleanly on all iPhone/iPad widths
+/// Flow layout for wrapping chips cleanly on all iPhone/iPad widths
 struct WrappingHStack: Layout {
     var horizontalSpacing: CGFloat = 8
     var verticalSpacing: CGFloat = 8

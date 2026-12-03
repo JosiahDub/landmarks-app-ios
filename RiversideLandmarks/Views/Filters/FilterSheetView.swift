@@ -179,7 +179,7 @@ struct FilterSheetView: View {
                 Section {
                     Button {
                         dismiss()
-                        store.selectedTab = .explore
+                        store.openExplore(category: .creators)
                     } label: {
                         Label("Browse All Creators, Styles & Districts", systemImage: "safari.fill")
                             .foregroundStyle(HeritageTheme.terracotta)

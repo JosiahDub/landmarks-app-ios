@@ -3,9 +3,70 @@ import CoreLocation
 import Observation
 
 enum AppTab: String, Hashable, CaseIterable {
+    case home
     case map
-    case list
-    case explore
+    case landmarks
+    case saved
+}
+
+enum BrowseSubTab: String, CaseIterable, Identifiable {
+    case list = "All Landmarks"
+    case explore = "Explore"
+    var id: String { rawValue }
+}
+
+enum ExplorerCategory: String, CaseIterable, Identifiable {
+    case creators = "Architects"
+    case styles = "Styles"
+    case districts = "Districts"
+    case eras = "Eras"
+    case nature = "Nature"
+
+    var id: String { rawValue }
+
+    var systemImage: String {
+        switch self {
+        case .creators: return "person.2.fill"
+        case .styles: return "building.columns.fill"
+        case .districts: return "map.fill"
+        case .eras: return "calendar"
+        case .nature: return "leaf.fill"
+        }
+    }
+}
+
+struct DidYouKnowFact: Identifiable, Hashable {
+    let id: String
+    let landmarkRef: Int
+    let text: String
+
+    static let curated: [DidYouKnowFact] = [
+        DidYouKnowFact(
+            id: "ridgecourt",
+            landmarkRef: 91,
+            text: "Riverside City Landmark #91, Ridgecourt, was built in 1913 for a piano dealer—and its patio was designed in the shape of a grand piano."
+        ),
+        DidYouKnowFact(
+            id: "parent-orange",
+            landmarkRef: 16,
+            text: "Riverside City Landmark #16, the Parent Washington Navel Orange Tree, was planted by Eliza Tibbets in 1873 and launched Southern California's multi-billion-dollar citrus industry."
+        ),
+        DidYouKnowFact(
+            id: "mission-inn",
+            landmarkRef: 1,
+            text: "Riverside City Landmark #1, the Mission Inn, grew over three decades through the combined visions of Arthur B. Benton, Myron Hunt, G. Stanley Wilson, and Peter J. Weber."
+        ),
+        DidYouKnowFact(
+            id: "ywca",
+            landmarkRef: 18,
+            text: "Riverside City Landmark #18, the Former YWCA (now the Riverside Art Museum), was designed in 1929 by Julia Morgan—California's first licensed female architect."
+        ),
+        DidYouKnowFact(
+            id: "evergreen",
+            landmarkRef: 24,
+            text: "Riverside City Landmark #24, Evergreen Memorial Historic Cemetery, is the resting place of many of Riverside's founders and early citrus pioneers."
+        ),
+    ]
 }
 
 struct CreatorSummary: Identifiable, Hashable, Sendable {
@@ -73,8 +134,33 @@ final class LandmarksStore {
     @ObservationIgnored
     private var hasLoadedData: Bool = false
 
-    var selectedTab: AppTab = .map
+    var selectedTab: AppTab = .home
+    var browseSubTab: BrowseSubTab = .list
+    var explorerCategory: ExplorerCategory = .creators
     var mapLayer: MapLayerStyle = .standard
+
+    // Persisted user collections (Visited, Favorites, Custom Route)
+    private static let visitedDefaultsKey = "orf.visitedLandmarkIds"
+    private static let favoritesDefaultsKey = "orf.favoriteLandmarkIds"
+    private static let routeDefaultsKey = "orf.routeLandmarkIds"
+
+    var visitedIds: Set<String> = Set(UserDefaults.standard.stringArray(forKey: LandmarksStore.visitedDefaultsKey) ?? []) {
+        didSet {
+            UserDefaults.standard.set(Array(visitedIds), forKey: Self.visitedDefaultsKey)
+        }
+    }
+
+    var favoriteIds: Set<String> = Set(UserDefaults.standard.stringArray(forKey: LandmarksStore.favoritesDefaultsKey) ?? []) {
+        didSet {
+            UserDefaults.standard.set(Array(favoriteIds), forKey: Self.favoritesDefaultsKey)
+        }
+    }
+
+    var routeLandmarkIds: [String] = UserDefaults.standard.stringArray(forKey: LandmarksStore.routeDefaultsKey) ?? [] {
+        didSet {
+            UserDefaults.standard.set(routeLandmarkIds, forKey: Self.routeDefaultsKey)
+        }
+    }
     var filters = FilterState() {
         didSet {
             if filters != oldValue {
@@ -628,5 +714,139 @@ final class LandmarksStore {
         locationManager.simulateDowntownRiverside()
         sortOption = .distance
         nearMeCameraTrigger = UUID()
+    }
+
+    // MARK: - Navigation & Home Helpers
+
+    func openExplore(category: ExplorerCategory) {
+        explorerCategory = category
+        browseSubTab = .explore
+        selectedTab = .landmarks
+    }
+
+    func openSearchOnMap() {
+        selectedTab = .map
+    }
+
+    var landmarkOfTheDay: Landmark? {
+        let rich = allLandmarks.filter { $0.imageUrl != nil && !$0.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let pool = rich.isEmpty ? allLandmarks : rich
+        guard !pool.isEmpty else { return nil }
+        let dayOfYear = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
+        return pool[dayOfYear % pool.count]
+    }
+
+    var didYouKnowFact: DidYouKnowFact {
+        let facts = DidYouKnowFact.curated
+        let dayOfYear = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0
+        return facts[dayOfYear % facts.count]
+    }
+
+    func landmark(withRefNumber refNumber: Int) -> Landmark? {
+        allLandmarks.first { $0.refNumber == refNumber }
+    }
+
+    func surpriseMeLandmark() -> Landmark? {
+        let pool = allLandmarks.filter { $0.imageUrl != nil }
+        return (pool.isEmpty ? allLandmarks : pool).randomElement()
+    }
+
+    func previousLandmark(before landmark: Landmark) -> Landmark? {
+        let sorted = allLandmarks.sorted { $0.refNumber < $1.refNumber }
+        guard let idx = sorted.firstIndex(where: { $0.id == landmark.id }), idx > 0 else { return nil }
+        return sorted[idx - 1]
+    }
+
+    func nextLandmark(after landmark: Landmark) -> Landmark? {
+        let sorted = allLandmarks.sorted { $0.refNumber < $1.refNumber }
+        guard let idx = sorted.firstIndex(where: { $0.id == landmark.id }), idx + 1 < sorted.count else { return nil }
+        return sorted[idx + 1]
+    }
+
+    func nearbyLandmarks(to landmark: Landmark, limit: Int = 8) -> [Landmark] {
+        allLandmarks
+            .filter { $0.id != landmark.id }
+            .sorted {
+                LocationManager.distanceMiles(from: landmark.coordinate, to: $0.coordinate)
+                    < LocationManager.distanceMiles(from: landmark.coordinate, to: $1.coordinate)
+            }
+            .prefix(limit)
+            .map { $0 }
+    }
+
+    // MARK: - User Collections (Visited, Favorite, Route)
+
+    func isVisited(_ landmark: Landmark) -> Bool {
+        visitedIds.contains(landmark.id)
+    }
+
+    func toggleVisited(_ landmark: Landmark) {
+        if visitedIds.contains(landmark.id) {
+            visitedIds.remove(landmark.id)
+        } else {
+            visitedIds.insert(landmark.id)
+        }
+    }
+
+    func isFavorite(_ landmark: Landmark) -> Bool {
+        favoriteIds.contains(landmark.id)
+    }
+
+    func toggleFavorite(_ landmark: Landmark) {
+        if favoriteIds.contains(landmark.id) {
+            favoriteIds.remove(landmark.id)
+        } else {
+            favoriteIds.insert(landmark.id)
+        }
+    }
+
+    func isInRoute(_ landmark: Landmark) -> Bool {
+        routeLandmarkIds.contains(landmark.id)
+    }
+
+    func toggleRoute(_ landmark: Landmark) {
+        if let idx = routeLandmarkIds.firstIndex(of: landmark.id) {
+            routeLandmarkIds.remove(at: idx)
+        } else {
+            routeLandmarkIds.append(landmark.id)
+        }
+    }
+
+    func removeFromRoute(at offsets: IndexSet) {
+        for index in offsets.sorted(by: >) where routeLandmarkIds.indices.contains(index) {
+            routeLandmarkIds.remove(at: index)
+        }
+    }
+
+    func moveRouteLandmarks(from source: IndexSet, to destination: Int) {
+        let moving = source.sorted().compactMap { routeLandmarkIds.indices.contains($0) ? routeLandmarkIds[$0] : nil }
+        var remaining = routeLandmarkIds
+        for index in source.sorted(by: >) where remaining.indices.contains(index) {
+            remaining.remove(at: index)
+        }
+        let adjustedDestination = max(0, min(destination - source.filter { $0 < destination }.count, remaining.count))
+        remaining.insert(contentsOf: moving, at: adjustedDestination)
+        routeLandmarkIds = remaining
+    }
+
+    func clearRoute() {
+        routeLandmarkIds.removeAll()
+    }
+
+    var routeLandmarks: [Landmark] {
+        let lookup = Dictionary(uniqueKeysWithValues: allLandmarks.map { ($0.id, $0) })
+        return routeLandmarkIds.compactMap { lookup[$0] }
+    }
+
+    var favoriteLandmarks: [Landmark] {
+        allLandmarks
+            .filter { favoriteIds.contains($0.id) }
+            .sorted { $0.refNumber < $1.refNumber }
+    }
+
+    var visitedLandmarks: [Landmark] {
+        allLandmarks
+            .filter { visitedIds.contains($0.id) }
+            .sorted { $0.refNumber < $1.refNumber }
     }
 }

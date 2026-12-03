@@ -24,12 +24,14 @@ struct LandmarksMapScreen: View {
                 fitFilteredTrigger: store.fitFilteredTrigger,
                 focusTrigger: store.focusCoordinateTrigger,
                 onSelectLandmark: { landmark in
+                    dismissKeyboard()
                     tappedHistoricalPhoto = nil
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                         store.selectLandmark(landmark, openDetail: false)
                     }
                 },
                 onSelectHistoricalPhoto: { photo in
+                    dismissKeyboard()
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                         store.focusedPhotoId = photo.id
                         tappedHistoricalPhoto = photo
@@ -37,6 +39,7 @@ struct LandmarksMapScreen: View {
                 }
             )
             .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(.keyboard)
 
             // Top Search & Active Filters Overlay
             VStack(spacing: 8) {
@@ -76,6 +79,7 @@ struct LandmarksMapScreen: View {
                 }
                 .padding(.bottom, bottomControlsPadding)
             }
+            .ignoresSafeArea(.keyboard)
 
             // Bottom Floating Preview Card (Selected Landmark or Historical Photo)
             VStack {
@@ -92,6 +96,7 @@ struct LandmarksMapScreen: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+            .ignoresSafeArea(.keyboard)
         }
         .onChange(of: store.filters) { _, _ in
             tappedHistoricalPhoto = nil
@@ -124,6 +129,10 @@ struct LandmarksMapScreen: View {
             return 170
         }
         return 18
+    }
+
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     // MARK: - Floating Right-Side Controls
@@ -186,10 +195,9 @@ struct LandmarksMapScreen: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Pin Legend")
                         .font(.headline)
-                    legendRow(color: HeritageTheme.architectPurple, title: "Architect Credited")
-                    legendRow(color: HeritageTheme.terracotta, title: "Historic Landmark")
-                    legendRow(color: HeritageTheme.forest, title: "Living Tree / Natural Site")
-                    legendRow(color: .orange, title: "Yesterdays Historical Camera")
+                    legendRow(color: HeritageTheme.orfOrange, title: "Riverside Landmark")
+                    legendRow(color: HeritageTheme.orfInk, title: "Selected Landmark")
+                    legendRow(color: HeritageTheme.goldHighlight, title: "Yesterdays Historical Camera")
                 }
                 .padding()
                 .presentationCompactAdaptation(.popover)
@@ -336,7 +344,6 @@ struct LandmarksMapScreen: View {
 
                     Text(landmark.name)
                         .font(.headline.weight(.bold))
-                        .fontDesign(.serif)
                         .lineLimit(2)
 
                     if let address = landmark.address, !address.isEmpty {
@@ -369,13 +376,13 @@ struct LandmarksMapScreen: View {
             }
             .padding(12)
 
-            Divider()
+            LandmarkActionBar(landmark: landmark)
 
             Button {
                 store.openDetail(for: landmark)
             } label: {
                 HStack {
-                    Text("Explore Landmark Details")
+                    Text("View Landmark Details")
                         .font(.subheadline.weight(.semibold))
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -384,7 +391,7 @@ struct LandmarksMapScreen: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(HeritageTheme.terracotta)
+                .background(HeritageTheme.orfOrange)
             }
             .buttonStyle(.plain)
         }
@@ -474,7 +481,8 @@ private struct MapSearchBar: View {
 
                 TextField("Search Riverside landmarks...", text: $searchInput)
                     .textFieldStyle(.plain)
-                    .autocorrectionDisabled()
+                    .autocorrectionDisabled(true)
+                    .textInputAutocapitalization(.never)
                     .submitLabel(.search)
                     .onSubmit {
                         store.filters.searchQuery = searchInput

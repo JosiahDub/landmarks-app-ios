@@ -67,8 +67,10 @@ final class SimulatedUserAnnotation: NSObject, MKAnnotation {
 final class LandmarkPinAnnotationView: MKAnnotationView {
     static let reuseID = "LandmarkPinAnnotationView"
 
-    private let circleView = UIView()
-    private let label = UILabel()
+    private let numberPill = UIView()
+    private let numberLabel = UILabel()
+    private let pinSquare = UIView()
+    private let pinGlyphLayer = CAShapeLayer()
 
     override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
@@ -81,36 +83,77 @@ final class LandmarkPinAnnotationView: MKAnnotationView {
     }
 
     private func setupViews() {
-        circleView.layer.borderColor = UIColor.white.cgColor
-        circleView.layer.borderWidth = 2.0
-        circleView.layer.shadowColor = UIColor.black.cgColor
-        circleView.layer.shadowOpacity = 0.35
-        circleView.layer.shadowOffset = CGSize(width: 0, height: 2)
-        circleView.layer.shadowRadius = 4
+        numberPill.layer.cornerRadius = 5
+        numberPill.layer.shadowColor = UIColor.black.cgColor
+        numberPill.layer.shadowOpacity = 0.28
+        numberPill.layer.shadowOffset = CGSize(width: 0, height: 1.5)
+        numberPill.layer.shadowRadius = 2.5
 
-        label.textColor = .white
-        label.textAlignment = .center
-        label.adjustsFontSizeToFitWidth = true
-        label.minimumScaleFactor = 0.7
+        numberLabel.textColor = .white
+        numberLabel.textAlignment = .center
+        numberLabel.adjustsFontSizeToFitWidth = true
+        numberLabel.minimumScaleFactor = 0.75
 
-        circleView.addSubview(label)
-        addSubview(circleView)
+        pinSquare.layer.cornerRadius = 4
+        pinSquare.layer.shadowColor = UIColor.black.cgColor
+        pinSquare.layer.shadowOpacity = 0.28
+        pinSquare.layer.shadowOffset = CGSize(width: 0, height: 1.5)
+        pinSquare.layer.shadowRadius = 2.5
+
+        pinGlyphLayer.fillColor = UIColor.clear.cgColor
+        pinGlyphLayer.strokeColor = UIColor.white.cgColor
+        pinGlyphLayer.lineWidth = 1.6
+        pinGlyphLayer.lineCap = .round
+
+        numberPill.addSubview(numberLabel)
+        pinSquare.layer.addSublayer(pinGlyphLayer)
+        addSubview(numberPill)
+        addSubview(pinSquare)
     }
 
     func configure(for landmark: Landmark, isSelected: Bool) {
-        let diameter: CGFloat = isSelected ? 36 : 28
-        frame = CGRect(x: 0, y: 0, width: diameter, height: diameter)
-        circleView.frame = bounds
-        circleView.layer.cornerRadius = diameter / 2
-        circleView.layer.shadowPath = UIBezierPath(ovalIn: bounds).cgPath
-        circleView.backgroundColor = HeritageTheme.pinUIColor(for: landmark, selected: isSelected)
-        circleView.layer.borderWidth = isSelected ? 2.5 : 2.0
+        let refText = landmark.displayRef.isEmpty ? "★" : landmark.displayRef
+        let scale: CGFloat = isSelected ? 1.15 : 1.0
+        let pillWidth: CGFloat = (refText.count >= 3 ? 34 : 28) * scale
+        let pillHeight: CGFloat = 18 * scale
+        let squareSize: CGFloat = 19 * scale
+        let gap: CGFloat = 2
+        let totalHeight = pillHeight + gap + squareSize
+        let totalWidth = max(pillWidth, squareSize)
 
-        label.frame = bounds.insetBy(dx: 2, dy: 2)
-        let refText = landmark.displayRef
-        label.text = refText.isEmpty ? "★" : refText
-        let fontSize: CGFloat = isSelected ? 12 : (refText.count > 2 ? 9.5 : 11)
-        label.font = UIFont.systemFont(ofSize: fontSize, weight: .bold)
+        frame = CGRect(x: 0, y: 0, width: totalWidth, height: totalHeight)
+        centerOffset = CGPoint(x: 0, y: -totalHeight / 2)
+
+        let bgColor = HeritageTheme.pinUIColor(for: landmark, selected: isSelected)
+
+        numberPill.frame = CGRect(x: (totalWidth - pillWidth) / 2, y: 0, width: pillWidth, height: pillHeight)
+        numberPill.backgroundColor = bgColor
+        numberPill.layer.shadowPath = UIBezierPath(roundedRect: numberPill.bounds, cornerRadius: 5).cgPath
+
+        numberLabel.frame = numberPill.bounds.insetBy(dx: 3, dy: 1)
+        numberLabel.text = refText
+        numberLabel.font = UIFont.systemFont(ofSize: 11.5 * scale, weight: .bold)
+
+        pinSquare.frame = CGRect(x: (totalWidth - squareSize) / 2, y: pillHeight + gap, width: squareSize, height: squareSize)
+        pinSquare.backgroundColor = bgColor
+        pinSquare.layer.shadowPath = UIBezierPath(roundedRect: pinSquare.bounds, cornerRadius: 4).cgPath
+
+        // Draw crisp white pin glyph (circle head + vertical stem) matching the ORF Figma map pins
+        let cx = squareSize / 2
+        let headRadius: CGFloat = 2.6 * scale
+        let headCenterY: CGFloat = 6.2 * scale
+        let path = UIBezierPath()
+        path.addArc(
+            withCenter: CGPoint(x: cx, y: headCenterY),
+            radius: headRadius,
+            startAngle: 0,
+            endAngle: .pi * 2,
+            clockwise: true
+        )
+        path.move(to: CGPoint(x: cx, y: headCenterY + headRadius))
+        path.addLine(to: CGPoint(x: cx, y: squareSize - 4.0 * scale))
+        pinGlyphLayer.path = path.cgPath
+        pinGlyphLayer.lineWidth = 1.6 * scale
 
         displayPriority = .required
         zPriority = isSelected ? .max : .defaultUnselected

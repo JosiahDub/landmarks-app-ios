@@ -16,98 +16,106 @@ struct CreatorDetailView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    // Header Card
-                    HStack(alignment: .center, spacing: 16) {
-                        CachedRemoteImage(url: info.portraitURL) {
-                            Circle()
-                                .fill(HeritageTheme.architectPurple.opacity(0.15))
+                VStack(alignment: .leading, spacing: 0) {
+                    // 1. Edge-to-edge portrait matching Figma's Architect Bio Page
+                    if let portraitURL = info.portraitURL {
+                        CachedRemoteImage(url: portraitURL) {
+                            Rectangle()
+                                .fill(HeritageTheme.orfParchment)
                                 .overlay {
                                     Image(systemName: "person.fill")
-                                        .font(.title)
-                                        .foregroundStyle(HeritageTheme.architectPurple)
+                                        .font(.system(size: 56))
+                                        .foregroundStyle(HeritageTheme.orfOrange)
                                 }
                         }
-                        .frame(width: 76, height: 76)
-                        .clipShape(Circle())
-                        .overlay(Circle().strokeBorder(HeritageTheme.architectPurple.opacity(0.35), lineWidth: 2))
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            if let role = info.role, !role.isEmpty {
-                                BadgePill(
-                                    text: role,
-                                    foreground: HeritageTheme.architectPurple,
-                                    background: HeritageTheme.architectPurple.opacity(0.12)
-                                )
+                        .frame(height: 310)
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                    } else {
+                        Rectangle()
+                            .fill(HeritageTheme.orfParchment)
+                            .frame(height: 150)
+                            .overlay {
+                                VStack(spacing: 8) {
+                                    Image(systemName: "person.crop.circle.fill")
+                                        .font(.system(size: 48))
+                                        .foregroundStyle(HeritageTheme.orfOrange)
+                                    if let role = info.role, !role.isEmpty {
+                                        Text(role)
+                                            .font(.caption.weight(.bold))
+                                            .textCase(.uppercase)
+                                            .foregroundStyle(HeritageTheme.exploreStyle)
+                                    }
+                                }
                             }
+                    }
 
+                    // 2. Editorial Name, Years & Biography
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Text(info.displayName)
-                                .font(.title2.weight(.bold))
-                                .fontDesign(.serif)
+                                .font(.system(size: 28, weight: .bold))
+                                .foregroundStyle(.primary)
 
                             if let years = info.years, !years.isEmpty {
                                 Text(years)
-                                    .font(.subheadline)
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .foregroundStyle(.primary)
+                            } else if let role = info.role, !role.isEmpty {
+                                Text(role)
+                                    .font(.system(size: 17, weight: .medium))
                                     .foregroundStyle(.secondary)
                             }
                         }
-                    }
 
-                    // Filter CTA + External Links
-                    HStack(spacing: 10) {
-                        Button {
-                            store.filterByCreator(info.displayName, jumpToMap: true)
-                            dismiss()
-                        } label: {
-                            Label("Show \(relatedLandmarks.count) on Map", systemImage: "map.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(HeritageTheme.architectPurple)
-                    }
-
-                    if info.wikipediaURL != nil || info.wikidataURL != nil {
-                        HStack(spacing: 12) {
-                            if let wikiURL = info.wikipediaURL {
-                                Link(destination: wikiURL) {
-                                    Label("Wikipedia", systemImage: "book.closed")
-                                        .font(.caption.weight(.semibold))
-                                }
-                                .buttonStyle(.bordered)
-                            }
-                            if let wdURL = info.wikidataURL {
-                                Link(destination: wdURL) {
-                                    Label("Wikidata (\(info.wikidataId ?? ""))", systemImage: "link")
-                                        .font(.caption.weight(.semibold))
-                                }
-                                .buttonStyle(.bordered)
-                            }
-                        }
-                    }
-
-                    // Biography
-                    if let bio = info.bio, !bio.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Biography")
-                                .font(.caption.weight(.bold))
-                                .textCase(.uppercase)
-                                .foregroundStyle(.secondary)
-
+                        if let bio = info.bio, !bio.isEmpty {
                             Text(bio)
-                                .font(.body)
+                                .font(.system(size: 17, weight: .regular))
+                                .foregroundStyle(.primary)
                                 .lineSpacing(4)
                         }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 20)
 
-                    // Associated Landmarks
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Riverside Landmarks (\(relatedLandmarks.count))")
+                    // 3. Full-width warm parchment "View their Landmarks" bar from Figma
+                    Button {
+                        store.filterByCreator(info.displayName, jumpToMap: true)
+                        dismiss()
+                    } label: {
+                        Text("View their Landmarks")
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(HeritageTheme.orfParchment)
+                    }
+                    .buttonStyle(.plain)
+
+                    // 4. Associated Landmarks List + Wikipedia / Wikidata Links
+                    VStack(alignment: .leading, spacing: 12) {
+                        if info.wikipediaURL != nil || info.wikidataURL != nil {
+                            HStack(spacing: 14) {
+                                if let wikiURL = info.wikipediaURL {
+                                    Link(destination: wikiURL) {
+                                        Label("Wikipedia", systemImage: "book.closed")
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(HeritageTheme.orfOrange)
+                                    }
+                                }
+                                if let wdURL = info.wikidataURL {
+                                    Link(destination: wdURL) {
+                                        Label("Wikidata", systemImage: "link")
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(HeritageTheme.orfOrange)
+                                    }
+                                }
+                            }
+                            .padding(.bottom, 4)
+                        }
+
+                        Text("RIVERSIDE LANDMARKS (\(relatedLandmarks.count))")
                             .font(.caption.weight(.bold))
-                            .textCase(.uppercase)
                             .foregroundStyle(.secondary)
 
                         ForEach(relatedLandmarks) { landmark in
@@ -118,20 +126,23 @@ struct CreatorDetailView: View {
                                 HStack(spacing: 12) {
                                     CachedRemoteImage(url: landmark.primaryThumbnailURL) {
                                         RoundedRectangle(cornerRadius: 8)
-                                            .fill(Color(.tertiarySystemFill))
+                                            .fill(Color(.secondarySystemBackground))
                                             .overlay {
                                                 Image(systemName: "building.columns")
                                                     .foregroundStyle(.secondary)
                                             }
                                     }
-                                    .frame(width: 54, height: 54)
+                                    .frame(width: 56, height: 56)
                                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 6) {
                                             Text("#\(landmark.displayRef)")
                                                 .font(.caption2.weight(.bold))
-                                                .foregroundStyle(HeritageTheme.amberDark)
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(HeritageTheme.orfOrange, in: RoundedRectangle(cornerRadius: 4))
                                             if let year = landmark.year {
                                                 Text(String(year))
                                                     .font(.caption2)
@@ -140,7 +151,6 @@ struct CreatorDetailView: View {
                                         }
                                         Text(landmark.name)
                                             .font(.subheadline.weight(.semibold))
-                                            .fontDesign(.serif)
                                             .foregroundStyle(.primary)
                                             .multilineTextAlignment(.leading)
                                     }
@@ -151,20 +161,26 @@ struct CreatorDetailView: View {
                                         .font(.caption)
                                         .foregroundStyle(.tertiary)
                                 }
-                                .padding(10)
-                                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .padding(.vertical, 6)
                             }
                             .buttonStyle(.plain)
+                            Divider()
                         }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 18)
+
+                    ORFFooterView()
                 }
-                .padding(16)
             }
-            .navigationTitle("Creator Profile")
+            .background(Color(.systemBackground))
+            .navigationTitle("Riverside Landmarks")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(HeritageTheme.orfOrange)
                 }
             }
         }

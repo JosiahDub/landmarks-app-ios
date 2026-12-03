@@ -16,86 +16,77 @@ struct StyleDetailView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 8) {
-                            BadgePill(
-                                text: info.era,
-                                systemImage: "calendar",
-                                foreground: HeritageTheme.amberDark,
-                                background: HeritageTheme.amberTint
-                            )
-                            BadgePill(
-                                text: "\(matchingLandmarks.count) in Riverside",
-                                foreground: HeritageTheme.terracotta,
-                                background: HeritageTheme.terracotta.opacity(0.12)
-                            )
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(info.name)
+                                .font(.system(size: 28, weight: .bold))
+                                .foregroundStyle(.primary)
+
+                            Text("\(info.era) • \(matchingLandmarks.count) landmark\(matchingLandmarks.count == 1 ? "" : "s") in Riverside")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(HeritageTheme.orfOrange)
                         }
 
-                        Text(info.name)
-                            .font(.title2.weight(.bold))
-                            .fontDesign(.serif)
-
                         Text(info.description)
-                            .font(.body)
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 17))
+                            .lineSpacing(4)
+
+                        if !info.characteristics.isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("KEY CHARACTERISTICS")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.secondary)
+                                    .padding(.top, 4)
+
+                                ForEach(info.characteristics, id: \.self) { trait in
+                                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                        Text("•")
+                                            .fontWeight(.bold)
+                                            .foregroundStyle(HeritageTheme.orfOrange)
+                                        Text(trait)
+                                            .font(.subheadline)
+                                    }
+                                }
+                            }
+                        }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 20)
 
                     Button {
                         store.filterByStyle(info.key, jumpToMap: true)
                         dismiss()
                     } label: {
-                        Label("Show \(matchingLandmarks.count) on Map", systemImage: "map.fill")
-                            .font(.subheadline.weight(.semibold))
+                        Text("View Landmarks in this Style")
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.primary)
                             .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(HeritageTheme.orfParchment)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(HeritageTheme.terracotta)
+                    .buttonStyle(.plain)
 
-                    if !info.characteristics.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Key Architectural Characteristics")
-                                .font(.caption.weight(.bold))
-                                .textCase(.uppercase)
-                                .foregroundStyle(.secondary)
-
-                            ForEach(info.characteristics, id: \.self) { trait in
-                                HStack(alignment: .top, spacing: 8) {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .font(.caption)
-                                        .foregroundStyle(HeritageTheme.terracotta)
-                                        .padding(.top, 2)
-                                    Text(trait)
-                                        .font(.subheadline)
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 14) {
+                            if let wikiURL = info.wikipediaURL {
+                                Link(destination: wikiURL) {
+                                    Label("Wikipedia", systemImage: "book.closed")
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(HeritageTheme.orfOrange)
+                                }
+                            }
+                            if let wdURL = info.wikidataURL {
+                                Link(destination: wdURL) {
+                                    Label("Wikidata", systemImage: "link")
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(HeritageTheme.orfOrange)
                                 }
                             }
                         }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
 
-                    HStack(spacing: 12) {
-                        if let wikiURL = info.wikipediaURL {
-                            Link(destination: wikiURL) {
-                                Label("Read on Wikipedia", systemImage: "book.closed")
-                                    .font(.caption.weight(.semibold))
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                        if let wdURL = info.wikidataURL {
-                            Link(destination: wdURL) {
-                                Label("Wikidata", systemImage: "link")
-                                    .font(.caption.weight(.semibold))
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Landmarks in this Style (\(matchingLandmarks.count))")
+                        Text("LANDMARKS (\(matchingLandmarks.count))")
                             .font(.caption.weight(.bold))
-                            .textCase(.uppercase)
                             .foregroundStyle(.secondary)
 
                         ForEach(matchingLandmarks) { landmark in
@@ -106,20 +97,23 @@ struct StyleDetailView: View {
                                 HStack(spacing: 12) {
                                     CachedRemoteImage(url: landmark.primaryThumbnailURL) {
                                         RoundedRectangle(cornerRadius: 8)
-                                            .fill(Color(.tertiarySystemFill))
+                                            .fill(Color(.secondarySystemBackground))
                                             .overlay {
                                                 Image(systemName: "building.columns")
                                                     .foregroundStyle(.secondary)
                                             }
                                     }
-                                    .frame(width: 54, height: 54)
+                                    .frame(width: 56, height: 56)
                                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 6) {
                                             Text("#\(landmark.displayRef)")
                                                 .font(.caption2.weight(.bold))
-                                                .foregroundStyle(HeritageTheme.amberDark)
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(HeritageTheme.orfOrange, in: RoundedRectangle(cornerRadius: 4))
                                             if let year = landmark.year {
                                                 Text(String(year))
                                                     .font(.caption2)
@@ -128,7 +122,6 @@ struct StyleDetailView: View {
                                         }
                                         Text(landmark.name)
                                             .font(.subheadline.weight(.semibold))
-                                            .fontDesign(.serif)
                                             .foregroundStyle(.primary)
                                             .multilineTextAlignment(.leading)
                                     }
@@ -139,20 +132,26 @@ struct StyleDetailView: View {
                                         .font(.caption)
                                         .foregroundStyle(.tertiary)
                                 }
-                                .padding(10)
-                                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .padding(.vertical, 6)
                             }
                             .buttonStyle(.plain)
+                            Divider()
                         }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 18)
+
+                    ORFFooterView()
                 }
-                .padding(16)
             }
-            .navigationTitle("Architectural Style")
+            .background(Color(.systemBackground))
+            .navigationTitle("Riverside Landmarks")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(HeritageTheme.orfOrange)
                 }
             }
         }
