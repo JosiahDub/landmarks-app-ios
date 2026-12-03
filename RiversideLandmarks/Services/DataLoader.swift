@@ -1,0 +1,30 @@
+import Foundation
+
+enum DataLoader {
+    static func loadLandmarks(from bundle: Bundle = .main) -> [Landmark] {
+        guard let url = bundle.url(forResource: "landmarks", withExtension: "json") else {
+            assertionFailure("Missing bundled landmarks.json")
+            return []
+        }
+        do {
+            let data = try Data(contentsOf: url)
+            return try JSONDecoder().decode([Landmark].self, from: data)
+        } catch {
+            print("[DataLoader] Failed to decode landmarks.json: \(error)")
+            return []
+        }
+    }
+
+    static func loadCreators(from bundle: Bundle = .main) -> [CreatorRecord] {
+        guard let url = bundle.url(forResource: "creators", withExtension: "json") else {
+            return []
+        }
+        do {
+            let data = try Data(contentsOf: url)
+            return try JSONDecoder().decode([CreatorRecord].self, from: data)
+        } catch {
+            print("[DataLoader] Failed to decode creators.json: \(error)")
+            return []
+        }
+    }
+}
