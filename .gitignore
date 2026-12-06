@@ -5,6 +5,10 @@
 .env
 .env.*
 
+# Raw design source files (optimized portraits live in Assets.xcassets/CreatorPortraits)
+*.psd
+creator-images/
+
 # Xcode
 xcuserdata/
 project.xcworkspace/

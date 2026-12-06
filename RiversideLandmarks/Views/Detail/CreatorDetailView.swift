@@ -17,20 +17,14 @@ struct CreatorDetailView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    // 1. Edge-to-edge portrait matching Figma's Architect Bio Page
-                    if let portraitURL = info.portraitURL {
-                        CachedRemoteImage(url: portraitURL) {
-                            Rectangle()
-                                .fill(HeritageTheme.orfParchment)
-                                .overlay {
-                                    Image(systemName: "person.fill")
-                                        .font(.system(size: 56))
-                                        .foregroundStyle(HeritageTheme.orfOrange)
-                                }
-                        }
-                        .frame(height: 310)
-                        .frame(maxWidth: .infinity)
-                        .clipped()
+                    // 1. Edge-to-edge bundled creator portrait matching Figma's Architect Bio Page
+                    if let assetName = info.portraitAssetName {
+                        Image(assetName)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(height: 310)
+                            .frame(maxWidth: .infinity)
+                            .clipped()
                     } else {
                         Rectangle()
                             .fill(HeritageTheme.orfParchment)

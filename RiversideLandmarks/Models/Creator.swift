@@ -14,7 +14,7 @@ struct CreatorExtraMetadata: Sendable {
     let wikidataId: String?
     let wikipediaTitle: String?
     let wikipediaUrl: String?
-    let portraitUrl: String?
+    let portraitAssetName: String?
     let bio: String?
     let role: String?
 
@@ -22,14 +22,14 @@ struct CreatorExtraMetadata: Sendable {
         wikidataId: String? = nil,
         wikipediaTitle: String? = nil,
         wikipediaUrl: String? = nil,
-        portraitUrl: String? = nil,
+        portraitAssetName: String? = nil,
         bio: String? = nil,
         role: String? = nil
     ) {
         self.wikidataId = wikidataId
         self.wikipediaTitle = wikipediaTitle
         self.wikipediaUrl = wikipediaUrl
-        self.portraitUrl = portraitUrl
+        self.portraitAssetName = portraitAssetName
         self.bio = bio
         self.role = role
     }
@@ -47,7 +47,7 @@ struct ArchitectInfo: Identifiable, Hashable, Sendable {
     let wikidataId: String?
     let wikipediaTitle: String?
     let wikipediaUrl: String?
-    let portraitUrl: String?
+    let portraitAssetName: String?
     let bio: String?
 
     var wikidataURL: URL? {
@@ -58,11 +58,6 @@ struct ArchitectInfo: Identifiable, Hashable, Sendable {
     var wikipediaURL: URL? {
         guard let wikipediaUrl, !wikipediaUrl.isEmpty else { return nil }
         return URL(string: wikipediaUrl)
-    }
-
-    var portraitURL: URL? {
-        guard let portraitUrl, !portraitUrl.isEmpty else { return nil }
-        return URL(string: portraitUrl)
     }
 
     var aliases: Set<String> {
@@ -120,7 +115,7 @@ final class CreatorsDirectory: Sendable {
             return ArchitectInfo(
                 name: "", displayName: "", wikidataName: nil, firm: nil, years: nil,
                 role: nil, shortcode: nil, wikidataId: nil, wikipediaTitle: nil,
-                wikipediaUrl: nil, portraitUrl: nil, bio: nil
+                wikipediaUrl: nil, portraitAssetName: nil, bio: nil
             )
         }
 
@@ -146,6 +141,10 @@ final class CreatorsDirectory: Sendable {
                 return "https://en.wikipedia.org/wiki/\(encoded)"
             }
 
+            let resolvedPortrait =
+                extra?.portraitAssetName ??
+                creator.shortcode.flatMap { Self.bundledPortraitsByShortcode[$0.lowercased()] }
+
             return ArchitectInfo(
                 name: displayName,
                 displayName: displayName,
@@ -157,7 +156,7 @@ final class CreatorsDirectory: Sendable {
                 wikidataId: extra?.wikidataId,
                 wikipediaTitle: extra?.wikipediaTitle,
                 wikipediaUrl: extra?.wikipediaUrl ?? defaultWiki,
-                portraitUrl: extra?.portraitUrl,
+                portraitAssetName: resolvedPortrait,
                 bio: creator.bio ?? extra?.bio ?? "Architect credited with historic structures in the City of Riverside."
             )
         }
@@ -174,7 +173,7 @@ final class CreatorsDirectory: Sendable {
                 wikidataId: extra.wikidataId,
                 wikipediaTitle: extra.wikipediaTitle,
                 wikipediaUrl: extra.wikipediaUrl,
-                portraitUrl: extra.portraitUrl,
+                portraitAssetName: extra.portraitAssetName,
                 bio: extra.bio ?? "Architect credited with historic structures in the City of Riverside."
             )
         }
@@ -191,10 +190,30 @@ final class CreatorsDirectory: Sendable {
             wikidataId: nil,
             wikipediaTitle: nil,
             wikipediaUrl: "https://en.wikipedia.org/w/index.php?search=\(encoded)",
-            portraitUrl: nil,
+            portraitAssetName: nil,
             bio: "Architect credited with historic structures in the City of Riverside."
         )
     }
+
+    private static let bundledPortraitsByShortcode: [String: String] = [
+        "abb": "creator_benton_ab",
+        "acw": "creator_willard_ac",
+        "bb": "creator_burnam_and_bliesner",
+        "cmc": "creator_cresmer",
+        "com": "creator_matcham_co",
+        "eks": "creator_steinmann_ek",
+        "fph": "creator_hosp_fp",
+        "gsw": "creator_wilson_gs",
+        "hlaj": "creator_jekel",
+        "hor": "creator_ruhnau_ho",
+        "jm": "creator_morgan_j",
+        "ldg": "creator_gottlieb_ld",
+        "mh": "creator_hunt_mh",
+        "pjwa": "creator_weber_pj",
+        "rhs": "creator_spurgeon_rh",
+        "slp": "creator_pillar_sl",
+        "usa": "creator_us_army_quartermaster_corps",
+    ]
 
     private static let knownAliases: [String: String] = [
         "adam c willard": "acw",
@@ -222,63 +241,82 @@ final class CreatorsDirectory: Sendable {
             wikidataId: "Q16017899",
             wikipediaTitle: "Peter J. Weber",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Peter_J._Weber",
-            portraitUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Peter_J_Weber.jpg/330px-Peter_J_Weber.jpg"
+            portraitAssetName: "creator_weber_pj"
         ),
         "G. Stanley Wilson": CreatorExtraMetadata(
             wikidataId: "Q15443216",
             wikipediaTitle: "G. Stanley Wilson",
             wikipediaUrl: "https://en.wikipedia.org/wiki/G._Stanley_Wilson",
-            portraitUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/G._Stanley_Wilson.jpg/330px-G._Stanley_Wilson.jpg"
+            portraitAssetName: "creator_wilson_gs"
         ),
         "Arthur B. Benton": CreatorExtraMetadata(
             wikidataId: "Q4797962",
             wikipediaTitle: "Arthur Burnett Benton",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Arthur_Burnett_Benton",
-            portraitUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Arthur_Burnett_Benton.png/330px-Arthur_Burnett_Benton.png"
+            portraitAssetName: "creator_benton_ab"
         ),
         "Arthur Burnett Benton": CreatorExtraMetadata(
             wikidataId: "Q4797962",
             wikipediaTitle: "Arthur Burnett Benton",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Arthur_Burnett_Benton",
-            portraitUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Arthur_Burnett_Benton.png/330px-Arthur_Burnett_Benton.png"
+            portraitAssetName: "creator_benton_ab"
         ),
         "Julia Morgan": CreatorExtraMetadata(
             wikidataId: "Q259368",
             wikipediaTitle: "Julia Morgan",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Julia_Morgan",
-            portraitUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Julia_Morgan.jpg"
+            portraitAssetName: "creator_morgan_j"
+        ),
+        "Burnham & Bliesner": CreatorExtraMetadata(
+            wikidataId: "Q5491744",
+            wikipediaTitle: "Franklin Pierce Burnham",
+            wikipediaUrl: "https://en.wikipedia.org/wiki/Franklin_Pierce_Burnham",
+            portraitAssetName: "creator_burnam_and_bliesner"
+        ),
+        "Burnham and Bliesner": CreatorExtraMetadata(
+            wikidataId: "Q5491744",
+            wikipediaTitle: "Franklin Pierce Burnham",
+            wikipediaUrl: "https://en.wikipedia.org/wiki/Franklin_Pierce_Burnham",
+            portraitAssetName: "creator_burnam_and_bliesner"
         ),
         "Franklin Pierce Burnham": CreatorExtraMetadata(
             wikidataId: "Q5491744",
             wikipediaTitle: "Franklin Pierce Burnham",
-            wikipediaUrl: "https://en.wikipedia.org/wiki/Franklin_Pierce_Burnham"
+            wikipediaUrl: "https://en.wikipedia.org/wiki/Franklin_Pierce_Burnham",
+            portraitAssetName: "creator_burnam_and_bliesner"
+        ),
+        "Cresmer Manufacturing Company": CreatorExtraMetadata(
+            portraitAssetName: "creator_cresmer",
+            role: "Builder"
         ),
         "Henry L. A. Jekel": CreatorExtraMetadata(
             wikidataId: "Q106517006",
             wikipediaTitle: "Henry L. A. Jekel",
-            wikipediaUrl: "https://en.wikipedia.org/wiki/Henry_L._A._Jekel"
+            wikipediaUrl: "https://en.wikipedia.org/wiki/Henry_L._A._Jekel",
+            portraitAssetName: "creator_jekel"
         ),
         "James Knox Taylor": CreatorExtraMetadata(
             wikidataId: "Q6137452",
             wikipediaTitle: "James Knox Taylor",
-            wikipediaUrl: "https://en.wikipedia.org/wiki/James_Knox_Taylor",
-            portraitUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/James_Knox_Taylor.jpg/330px-James_Knox_Taylor.jpg"
+            wikipediaUrl: "https://en.wikipedia.org/wiki/James_Knox_Taylor"
         ),
         "Herman O. Ruhnau": CreatorExtraMetadata(
             wikidataId: "Q112228189",
             wikipediaTitle: "Herman O. Ruhnau",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Herman_O._Ruhnau",
-            portraitUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Herman_Ruhnau%2C_Architect.jpeg/330px-Herman_Ruhnau%2C_Architect.jpeg"
+            portraitAssetName: "creator_ruhnau_ho"
         ),
         "Lois Davidson Gottlieb": CreatorExtraMetadata(
             wikidataId: "Q18686369",
             wikipediaTitle: "Lois Gottlieb",
-            wikipediaUrl: "https://en.wikipedia.org/wiki/Lois_Gottlieb"
+            wikipediaUrl: "https://en.wikipedia.org/wiki/Lois_Gottlieb",
+            portraitAssetName: "creator_gottlieb_ld"
         ),
         "Lois Gottlieb": CreatorExtraMetadata(
             wikidataId: "Q18686369",
             wikipediaTitle: "Lois Gottlieb",
-            wikipediaUrl: "https://en.wikipedia.org/wiki/Lois_Gottlieb"
+            wikipediaUrl: "https://en.wikipedia.org/wiki/Lois_Gottlieb",
+            portraitAssetName: "creator_gottlieb_ld"
         ),
         "Clifford A. Balch": CreatorExtraMetadata(wikidataId: "Q124968137"),
         "Clifford Balch": CreatorExtraMetadata(wikidataId: "Q124968137"),
@@ -288,14 +326,35 @@ final class CreatorsDirectory: Sendable {
             wikidataId: "Q6948452",
             wikipediaTitle: "Myron Hunt",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Myron_Hunt",
-            portraitUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Myron_Hunt.jpg/330px-Myron_Hunt.jpg"
+            portraitAssetName: "creator_hunt_mh"
+        ),
+        "Frank A. Miller": CreatorExtraMetadata(
+            portraitAssetName: "creator_miller_fa"
+        ),
+        "Frank Augustus Miller": CreatorExtraMetadata(
+            portraitAssetName: "creator_miller_fa"
+        ),
+        "Don O'Neill": CreatorExtraMetadata(
+            portraitAssetName: "creator_oneill_d"
+        ),
+        "Robert H. Spurgeon Jr.": CreatorExtraMetadata(
+            portraitAssetName: "creator_spurgeon_rh"
         ),
         "A. W. Boggs": CreatorExtraMetadata(wikidataId: "Q141193839"),
         "Augustus Washington Boggs": CreatorExtraMetadata(wikidataId: "Q141193839"),
         "Seehorn & Preston": CreatorExtraMetadata(wikidataId: "Q141193069"),
-        "A. C. Willard": CreatorExtraMetadata(wikidataId: "Q140778690"),
-        "Adam Clark Willard": CreatorExtraMetadata(wikidataId: "Q140778690"),
-        "Adam C. Willard": CreatorExtraMetadata(wikidataId: "Q140778690"),
+        "A. C. Willard": CreatorExtraMetadata(
+            wikidataId: "Q140778690",
+            portraitAssetName: "creator_willard_ac"
+        ),
+        "Adam Clark Willard": CreatorExtraMetadata(
+            wikidataId: "Q140778690",
+            portraitAssetName: "creator_willard_ac"
+        ),
+        "Adam C. Willard": CreatorExtraMetadata(
+            wikidataId: "Q140778690",
+            portraitAssetName: "creator_willard_ac"
+        ),
         "James Madison Wood": CreatorExtraMetadata(wikidataId: "Q140779110"),
         "Welmer P. Lamar": CreatorExtraMetadata(wikidataId: "Q141347258"),
         "Welmer Parsons Lamar": CreatorExtraMetadata(wikidataId: "Q141347258"),
@@ -304,16 +363,21 @@ final class CreatorsDirectory: Sendable {
             bio: "John Crockett Goldsworthy was a civil engineer and surveyor who prepared the original 1870 town plat for the Southern California Colony Association, establishing the historic Mile Square grid that forms the core of downtown Riverside."
         ),
         "Matthew Gage": CreatorExtraMetadata(wikidataId: "Q141448955"),
-        "Franz Philip Hosp": CreatorExtraMetadata(wikidataId: "Q112961231"),
+        "Franz Philip Hosp": CreatorExtraMetadata(
+            wikidataId: "Q112961231",
+            portraitAssetName: "creator_hosp_fp"
+        ),
         "Quartermaster Corps": CreatorExtraMetadata(
             wikidataId: "Q7269323",
             wikipediaTitle: "Quartermaster Corps (United States Army)",
-            wikipediaUrl: "https://en.wikipedia.org/wiki/Quartermaster_Corps_(United_States_Army)"
+            wikipediaUrl: "https://en.wikipedia.org/wiki/Quartermaster_Corps_(United_States_Army)",
+            portraitAssetName: "creator_us_army_quartermaster_corps"
         ),
         "U.S. Army Quartermaster Corps": CreatorExtraMetadata(
             wikidataId: "Q7269323",
             wikipediaTitle: "Quartermaster Corps (United States Army)",
-            wikipediaUrl: "https://en.wikipedia.org/wiki/Quartermaster_Corps_(United_States_Army)"
+            wikipediaUrl: "https://en.wikipedia.org/wiki/Quartermaster_Corps_(United_States_Army)",
+            portraitAssetName: "creator_us_army_quartermaster_corps"
         ),
         "Robert V. Leeson": CreatorExtraMetadata(wikidataId: "Q141006869"),
         "John C. Austin": CreatorExtraMetadata(wikidataId: "Q6224265"),
@@ -321,17 +385,35 @@ final class CreatorsDirectory: Sendable {
         "Philip Esbensen": CreatorExtraMetadata(wikidataId: "Q141401151"),
         "H. L. Evans": CreatorExtraMetadata(wikidataId: "Q141194783"),
         "Knowlton Fernald Jr.": CreatorExtraMetadata(wikidataId: "Q141401257"),
-        "Charles O. Matcham": CreatorExtraMetadata(wikidataId: "Q124959569"),
-        "Charles Ormrod Matcham Sr": CreatorExtraMetadata(wikidataId: "Q124959569"),
-        "Charles Ormrod Matcham Sr.": CreatorExtraMetadata(wikidataId: "Q124959569"),
+        "Charles O. Matcham": CreatorExtraMetadata(
+            wikidataId: "Q124959569",
+            portraitAssetName: "creator_matcham_co"
+        ),
+        "Charles Ormrod Matcham Sr": CreatorExtraMetadata(
+            wikidataId: "Q124959569",
+            portraitAssetName: "creator_matcham_co"
+        ),
+        "Charles Ormrod Matcham Sr.": CreatorExtraMetadata(
+            wikidataId: "Q124959569",
+            portraitAssetName: "creator_matcham_co"
+        ),
         "Louis du Puget Millar": CreatorExtraMetadata(wikidataId: "Q141401465"),
         "Moise, Harbach and Hewlett": CreatorExtraMetadata(wikidataId: "Q141260363"),
         "John C. Pelton Jr.": CreatorExtraMetadata(wikidataId: "Q55508624"),
-        "Seeley L. Pillar": CreatorExtraMetadata(wikidataId: "Q140737813"),
+        "Seeley L. Pillar": CreatorExtraMetadata(
+            wikidataId: "Q140737813",
+            portraitAssetName: "creator_pillar_sl"
+        ),
         "Walter C. See": CreatorExtraMetadata(wikidataId: "Q141401478"),
         "James C. Stanley": CreatorExtraMetadata(wikidataId: "Q141401532"),
-        "E. Kurt Steinmann": CreatorExtraMetadata(wikidataId: "Q141401676"),
-        "Eugen Kurt Steinmann": CreatorExtraMetadata(wikidataId: "Q141401676"),
+        "E. Kurt Steinmann": CreatorExtraMetadata(
+            wikidataId: "Q141401676",
+            portraitAssetName: "creator_steinmann_ek"
+        ),
+        "Eugen Kurt Steinmann": CreatorExtraMetadata(
+            wikidataId: "Q141401676",
+            portraitAssetName: "creator_steinmann_ek"
+        ),
         "Garrett Beekman Van Pelt Jr.": CreatorExtraMetadata(wikidataId: "Q57272798"),
     ]
 }

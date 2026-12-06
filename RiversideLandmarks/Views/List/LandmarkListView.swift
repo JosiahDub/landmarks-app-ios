@@ -102,6 +102,9 @@ struct LandmarkListView: View {
                     .buttonStyle(.plain)
                 }
                 .listStyle(.plain)
+                .refreshable {
+                    await store.refreshFromGoogleSheets(force: true)
+                }
             }
         }
         .searchable(text: $bindableStore.filters.searchQuery, prompt: "Name, #, architect, style, address...")

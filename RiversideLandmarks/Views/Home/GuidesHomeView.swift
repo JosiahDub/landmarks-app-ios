@@ -21,6 +21,9 @@ struct GuidesHomeView: View {
                     ORFFooterView()
                 }
             }
+            .refreshable {
+                await store.refreshFromGoogleSheets(force: true)
+            }
             .background(Color(.systemBackground))
             .navigationTitle("Riverside Landmarks")
             .navigationBarTitleDisplayMode(.inline)

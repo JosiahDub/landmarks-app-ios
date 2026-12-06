@@ -7,11 +7,11 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
     let osmId: Int
     let ref: String
     let refNumber: Int
-    let name: String
-    let historicName: String?
+    var name: String
+    var historicName: String?
     let lat: Double
     let lon: Double
-    let description: String
+    var description: String
     let wikidataDescription: String?
     let startDate: String?
     let year: Int?
@@ -45,12 +45,29 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
     let nationalHistoricLandmarkYear: Int?
     let plaques: [Plaque]
     let hasPlaque: Bool
-    let openToPublic: Bool?
-    let offersTours: Bool?
-    let adaAccessible: Bool?
-    let hasRestrooms: Bool?
-    let website: String?
+    var openToPublic: Bool?
+    var offersTours: Bool?
+    var adaAccessible: Bool?
+    var hasRestrooms: Bool?
+    var website: String?
     let allTags: [String: String]
+
+    func applying(_ sheetOverride: SheetLandmarkOverride) -> Landmark {
+        var copy = self
+        if let historicName = sheetOverride.historicName, !historicName.isEmpty {
+            copy.name = historicName
+            copy.historicName = historicName
+        }
+        if let description = sheetOverride.description {
+            copy.description = description
+        }
+        copy.openToPublic = sheetOverride.openToPublic
+        copy.offersTours = sheetOverride.offersTours
+        copy.adaAccessible = sheetOverride.adaAccessible
+        copy.hasRestrooms = sheetOverride.hasRestrooms
+        copy.website = sheetOverride.website
+        return copy
+    }
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: lat, longitude: lon)

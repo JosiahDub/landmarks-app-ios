@@ -226,6 +226,13 @@ final class LandmarksStore {
     private var fitFilteredTask: Task<Void, Never>?
     @ObservationIgnored
     private var pendingFitAfterFilterSheet: Bool = false
+    @ObservationIgnored
+    private var baseLandmarks: [Landmark] = []
+    @ObservationIgnored
+    private var baseCreators: [CreatorRecord] = []
+
+    private(set) var isSyncingSheets: Bool = false
+    private(set) var lastSheetsSyncDate: Date?
 
     /// Synchronous init (used by previews and unit tests)
     init(
@@ -235,6 +242,8 @@ final class LandmarksStore {
     ) {
         self.creatorsDirectory = creatorsDirectory
         self.locationManager = locationManager ?? LocationManager()
+        self.baseLandmarks = landmarks
+        self.baseCreators = creatorsDirectory.allRecords
         let dataset = Self.buildDataset(landmarks: landmarks, creatorsDirectory: creatorsDirectory)
         self.apply(dataset)
         self.hasLoadedData = true
@@ -248,6 +257,8 @@ final class LandmarksStore {
         if !deferredLoad {
             let dir = CreatorsDirectory.shared
             let lms = DataLoader.loadLandmarks()
+            self.baseLandmarks = lms
+            self.baseCreators = dir.allRecords
             let dataset = Self.buildDataset(landmarks: lms, creatorsDirectory: dir)
             self.apply(dataset)
             self.hasLoadedData = true
@@ -257,16 +268,64 @@ final class LandmarksStore {
     func loadDataIfNeeded() async {
         guard !hasLoadedData else { return }
         isLoadingData = true
-        let dataset = await Task.detached(priority: .userInitiated) {
+
+        let cachedSnapshot = await GoogleSheetsSyncService.shared.loadCachedSnapshot()
+        let (baseLms, baseCrs, dataset) = await Task.detached(priority: .userInitiated) {
             let creators = DataLoader.loadCreators()
-            let directory = CreatorsDirectory(records: creators)
             let landmarks = DataLoader.loadLandmarks()
-            return Self.buildDataset(landmarks: landmarks, creatorsDirectory: directory)
+            let merged = Self.merge(landmarks: landmarks, creators: creators, with: cachedSnapshot)
+            return (landmarks, creators, merged)
         }.value
 
+        self.baseLandmarks = baseLms
+        self.baseCreators = baseCrs
+        self.lastSheetsSyncDate = cachedSnapshot?.fetchedAt
         apply(dataset)
         hasLoadedData = true
         isLoadingData = false
+
+        // Non-blocking background sync from Google Sheets so edits appear automatically
+        Task {
+            await self.refreshFromGoogleSheets(force: false)
+        }
+    }
+
+    func refreshFromGoogleSheets(force: Bool = true) async {
+        guard hasLoadedData, !isSyncingSheets else { return }
+        isSyncingSheets = true
+        defer { isSyncingSheets = false }
+
+        guard let snapshot = await GoogleSheetsSyncService.shared.sync(force: force) else {
+            return
+        }
+
+        let baseLms = self.baseLandmarks
+        let baseCrs = self.baseCreators
+        let dataset = await Task.detached(priority: .userInitiated) {
+            Self.merge(landmarks: baseLms, creators: baseCrs, with: snapshot)
+        }.value
+
+        apply(dataset)
+        lastSheetsSyncDate = snapshot.fetchedAt
+    }
+
+    private nonisolated static func merge(
+        landmarks: [Landmark],
+        creators: [CreatorRecord],
+        with snapshot: SheetsSyncSnapshot?
+    ) -> LoadedDataset {
+        guard let snapshot else {
+            return buildDataset(landmarks: landmarks, creatorsDirectory: CreatorsDirectory(records: creators))
+        }
+
+        let mergedLandmarks: [Landmark] = landmarks.map { lm in
+            if let override = snapshot.landmarksByRef[lm.refNumber] {
+                return lm.applying(override)
+            }
+            return lm
+        }
+        let mergedCreators = snapshot.creators.isEmpty ? creators : snapshot.creators
+        return buildDataset(landmarks: mergedLandmarks, creatorsDirectory: CreatorsDirectory(records: mergedCreators))
     }
 
     private func apply(_ dataset: LoadedDataset) {
@@ -278,6 +337,14 @@ final class LandmarksStore {
         self.districtSummaries = dataset.districtSummaries
         self.eraSummaries = dataset.eraSummaries
         self.natureLandmarks = dataset.natureLandmarks
+
+        // Keep any currently open landmark synchronized with updated text/fields
+        if let selId = selectedLandmark?.id, let updated = dataset.landmarks.first(where: { $0.id == selId }) {
+            selectedLandmark = updated
+        }
+        if let detId = detailLandmark?.id, let updated = dataset.landmarks.first(where: { $0.id == detId }) {
+            detailLandmark = updated
+        }
     }
 
     private nonisolated static func buildDataset(

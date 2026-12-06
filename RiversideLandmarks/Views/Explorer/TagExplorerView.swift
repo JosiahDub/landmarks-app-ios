@@ -103,14 +103,20 @@ struct TagExplorerView: View {
     private var creatorsList: some View {
         List(filteredCreators) { item in
             HStack(spacing: 12) {
-                CachedRemoteImage(url: item.info.portraitURL) {
-                    Circle()
-                        .fill(HeritageTheme.orfParchment)
-                        .overlay {
-                            Text(initials(for: item.info.displayName))
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(HeritageTheme.exploreStyle)
-                        }
+                Group {
+                    if let assetName = item.info.portraitAssetName {
+                        Image(assetName)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        Circle()
+                            .fill(HeritageTheme.orfParchment)
+                            .overlay {
+                                Text(initials(for: item.info.displayName))
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(HeritageTheme.exploreStyle)
+                            }
+                    }
                 }
                 .frame(width: 48, height: 48)
                 .clipShape(Circle())
