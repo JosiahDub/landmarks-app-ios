@@ -246,18 +246,17 @@ struct LandmarkDetailView: View {
                 }
             } label: {
                 ZStack(alignment: .bottomTrailing) {
-                    CachedRemoteImage(url: heroItem.imageURL) {
-                        Rectangle()
-                            .fill(Color(.secondarySystemBackground))
-                            .overlay {
+                    Color(.secondarySystemBackground)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 255)
+                        .overlay {
+                            CachedRemoteImage(url: heroItem.imageURL) {
                                 Image(systemName: "building.columns")
                                     .font(.largeTitle)
                                     .foregroundStyle(.secondary)
                             }
-                    }
-                    .frame(height: 255)
-                    .frame(maxWidth: .infinity)
-                    .clipped()
+                        }
+                        .clipped()
 
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                         .font(.caption.weight(.bold))

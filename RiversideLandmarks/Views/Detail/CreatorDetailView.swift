@@ -19,11 +19,14 @@ struct CreatorDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     // 1. Edge-to-edge bundled creator portrait matching Figma's Architect Bio Page
                     if let assetName = info.portraitAssetName {
-                        Image(assetName)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(height: 310)
+                        Color(.secondarySystemBackground)
                             .frame(maxWidth: .infinity)
+                            .frame(height: 310)
+                            .overlay {
+                                Image(assetName)
+                                    .resizable()
+                                    .scaledToFill()
+                            }
                             .clipped()
                     } else {
                         Rectangle()

@@ -52,18 +52,17 @@ struct GuidesHomeView: View {
                 store.openDetail(for: landmark)
             } label: {
                 ZStack(alignment: .bottomLeading) {
-                    CachedRemoteImage(url: landmark.imageUrl.flatMap(URL.init) ?? landmark.primaryThumbnailURL) {
-                        Rectangle()
-                            .fill(Color(.secondarySystemBackground))
-                            .overlay {
+                    Color(.secondarySystemBackground)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 265)
+                        .overlay {
+                            CachedRemoteImage(url: landmark.imageUrl.flatMap(URL.init) ?? landmark.primaryThumbnailURL) {
                                 Image(systemName: "building.columns")
                                     .font(.largeTitle)
                                     .foregroundStyle(.secondary)
                             }
-                    }
-                    .frame(height: 265)
-                    .frame(maxWidth: .infinity)
-                    .clipped()
+                        }
+                        .clipped()
 
                     LinearGradient(
                         colors: [.clear, .black.opacity(0.25), .black.opacity(0.72)],
