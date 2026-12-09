@@ -82,6 +82,16 @@ struct ActiveFiltersBar: View {
                             store.filters.openToPublicOnly = false
                         }
                     }
+
+                    if store.filters.hideVisited {
+                        FilterChip(
+                            label: "Hide Visited",
+                            systemImage: "eye.slash.fill",
+                            tint: HeritageTheme.orfOrange
+                        ) {
+                            store.filters.hideVisited = false
+                        }
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)

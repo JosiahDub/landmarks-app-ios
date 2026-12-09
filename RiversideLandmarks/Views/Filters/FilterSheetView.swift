@@ -115,6 +115,18 @@ struct FilterSheetView: View {
                         Label("Open to the Public", systemImage: "door.left.hand.open")
                     }
                     .tint(HeritageTheme.forest)
+
+                    Toggle(isOn: $bindableStore.filters.hideVisited) {
+                        HStack(spacing: 6) {
+                            Label("Hide Visited Landmarks", systemImage: "eye.slash")
+                            if !store.visitedIds.isEmpty {
+                                Text("(\(store.visitedIds.count))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .tint(HeritageTheme.orfOrange)
                 }
 
                 // Active Tag Filters

@@ -326,6 +326,7 @@ struct FilterState: Equatable {
     var yearMax: Int? = nil
     var hasImageOnly: Bool = false
     var openToPublicOnly: Bool = false
+    var hideVisited: Bool = false
 
     var activeFilterCount: Int {
         var count = 0
@@ -335,6 +336,7 @@ struct FilterState: Equatable {
         if yearMin != nil || yearMax != nil { count += 1 }
         if hasImageOnly { count += 1 }
         if openToPublicOnly { count += 1 }
+        if hideVisited { count += 1 }
         return count
     }
 
@@ -351,6 +353,7 @@ struct FilterState: Equatable {
         yearMax = nil
         hasImageOnly = false
         openToPublicOnly = false
+        hideVisited = false
     }
 }
 

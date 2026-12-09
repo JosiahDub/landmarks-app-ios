@@ -592,6 +592,10 @@ final class LandmarksStore {
                 continue
             }
 
+            if filters.hideVisited && visitedIds.contains(lm.id) {
+                continue
+            }
+
             matched.append(lm)
         }
 
