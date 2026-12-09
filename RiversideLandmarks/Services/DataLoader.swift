@@ -27,4 +27,17 @@ enum DataLoader {
             return []
         }
     }
+
+    static func loadHistoricDistricts(from bundle: Bundle = .main) -> [HistoricDistrictInfo] {
+        guard let url = bundle.url(forResource: "historic_districts", withExtension: "json") else {
+            return []
+        }
+        do {
+            let data = try Data(contentsOf: url)
+            return try JSONDecoder().decode([HistoricDistrictInfo].self, from: data)
+        } catch {
+            print("[DataLoader] Failed to decode historic_districts.json: \(error)")
+            return []
+        }
+    }
 }

@@ -107,6 +107,7 @@ private struct LandmarkSearchIndex: Sendable {
 private struct LoadedDataset: Sendable {
     let landmarks: [Landmark]
     let creatorsDirectory: CreatorsDirectory
+    let districtsDirectory: DistrictsDirectory
     let searchIndex: [LandmarkSearchIndex]
     let creatorSummaries: [CreatorSummary]
     let styleSummaries: [StyleSummary]
@@ -120,6 +121,7 @@ private struct LoadedDataset: Sendable {
 final class LandmarksStore {
     private(set) var allLandmarks: [Landmark] = []
     private(set) var creatorsDirectory: CreatorsDirectory
+    private(set) var districtsDirectory: DistrictsDirectory
     let locationManager: LocationManager
 
     private(set) var isLoadingData: Bool = false
@@ -184,6 +186,7 @@ final class LandmarksStore {
     var detailLandmark: Landmark?
     var selectedCreatorName: String?
     var selectedStyleKey: String?
+    var selectedDistrictName: String?
     var showingFilterSheet: Bool = false {
         didSet {
             if oldValue && !showingFilterSheet && pendingFitAfterFilterSheet {
@@ -230,6 +233,8 @@ final class LandmarksStore {
     private var baseLandmarks: [Landmark] = []
     @ObservationIgnored
     private var baseCreators: [CreatorRecord] = []
+    @ObservationIgnored
+    private var baseDistricts: [HistoricDistrictInfo] = []
 
     private(set) var isSyncingSheets: Bool = false
     private(set) var lastSheetsSyncDate: Date?
@@ -238,13 +243,20 @@ final class LandmarksStore {
     init(
         landmarks: [Landmark] = DataLoader.loadLandmarks(),
         creatorsDirectory: CreatorsDirectory = .shared,
+        districtsDirectory: DistrictsDirectory = .shared,
         locationManager: LocationManager? = nil
     ) {
         self.creatorsDirectory = creatorsDirectory
+        self.districtsDirectory = districtsDirectory
         self.locationManager = locationManager ?? LocationManager()
         self.baseLandmarks = landmarks
         self.baseCreators = creatorsDirectory.allRecords
-        let dataset = Self.buildDataset(landmarks: landmarks, creatorsDirectory: creatorsDirectory)
+        self.baseDistricts = districtsDirectory.allRecords
+        let dataset = Self.buildDataset(
+            landmarks: landmarks,
+            creatorsDirectory: creatorsDirectory,
+            districtsDirectory: districtsDirectory
+        )
         self.apply(dataset)
         self.hasLoadedData = true
     }
@@ -252,14 +264,21 @@ final class LandmarksStore {
     /// Lightweight init for instant app startup; call `loadDataIfNeeded()` in `.task`.
     init(deferredLoad: Bool, locationManager: LocationManager? = nil) {
         self.creatorsDirectory = CreatorsDirectory(records: [])
+        self.districtsDirectory = DistrictsDirectory(records: [])
         self.locationManager = locationManager ?? LocationManager()
         self.isLoadingData = deferredLoad
         if !deferredLoad {
             let dir = CreatorsDirectory.shared
+            let dDir = DistrictsDirectory.shared
             let lms = DataLoader.loadLandmarks()
             self.baseLandmarks = lms
             self.baseCreators = dir.allRecords
-            let dataset = Self.buildDataset(landmarks: lms, creatorsDirectory: dir)
+            self.baseDistricts = dDir.allRecords
+            let dataset = Self.buildDataset(
+                landmarks: lms,
+                creatorsDirectory: dir,
+                districtsDirectory: dDir
+            )
             self.apply(dataset)
             self.hasLoadedData = true
         }
@@ -270,15 +289,22 @@ final class LandmarksStore {
         isLoadingData = true
 
         let cachedSnapshot = await GoogleSheetsSyncService.shared.loadCachedSnapshot()
-        let (baseLms, baseCrs, dataset) = await Task.detached(priority: .userInitiated) {
+        let (baseLms, baseCrs, baseDists, dataset) = await Task.detached(priority: .userInitiated) {
             let creators = DataLoader.loadCreators()
+            let districts = DataLoader.loadHistoricDistricts()
             let landmarks = DataLoader.loadLandmarks()
-            let merged = Self.merge(landmarks: landmarks, creators: creators, with: cachedSnapshot)
-            return (landmarks, creators, merged)
+            let merged = Self.merge(
+                landmarks: landmarks,
+                creators: creators,
+                districts: districts,
+                with: cachedSnapshot
+            )
+            return (landmarks, creators, districts, merged)
         }.value
 
         self.baseLandmarks = baseLms
         self.baseCreators = baseCrs
+        self.baseDistricts = baseDists
         self.lastSheetsSyncDate = cachedSnapshot?.fetchedAt
         apply(dataset)
         hasLoadedData = true
@@ -301,8 +327,9 @@ final class LandmarksStore {
 
         let baseLms = self.baseLandmarks
         let baseCrs = self.baseCreators
+        let baseDists = self.baseDistricts
         let dataset = await Task.detached(priority: .userInitiated) {
-            Self.merge(landmarks: baseLms, creators: baseCrs, with: snapshot)
+            Self.merge(landmarks: baseLms, creators: baseCrs, districts: baseDists, with: snapshot)
         }.value
 
         apply(dataset)
@@ -312,10 +339,16 @@ final class LandmarksStore {
     private nonisolated static func merge(
         landmarks: [Landmark],
         creators: [CreatorRecord],
+        districts: [HistoricDistrictInfo],
         with snapshot: SheetsSyncSnapshot?
     ) -> LoadedDataset {
+        let baseDistrictsDir = DistrictsDirectory(records: districts)
         guard let snapshot else {
-            return buildDataset(landmarks: landmarks, creatorsDirectory: CreatorsDirectory(records: creators))
+            return buildDataset(
+                landmarks: landmarks,
+                creatorsDirectory: CreatorsDirectory(records: creators),
+                districtsDirectory: baseDistrictsDir
+            )
         }
 
         let mergedLandmarks: [Landmark] = landmarks.map { lm in
@@ -325,11 +358,17 @@ final class LandmarksStore {
             return lm
         }
         let mergedCreators = snapshot.creators.isEmpty ? creators : snapshot.creators
-        return buildDataset(landmarks: mergedLandmarks, creatorsDirectory: CreatorsDirectory(records: mergedCreators))
+        let mergedDistrictsDir = baseDistrictsDir.applying(sheetDescriptions: snapshot.historicDistrictDescriptions)
+        return buildDataset(
+            landmarks: mergedLandmarks,
+            creatorsDirectory: CreatorsDirectory(records: mergedCreators),
+            districtsDirectory: mergedDistrictsDir
+        )
     }
 
     private func apply(_ dataset: LoadedDataset) {
         self.creatorsDirectory = dataset.creatorsDirectory
+        self.districtsDirectory = dataset.districtsDirectory
         self.allLandmarks = dataset.landmarks
         self.searchIndex = dataset.searchIndex
         self.creatorSummaries = dataset.creatorSummaries
@@ -349,7 +388,8 @@ final class LandmarksStore {
 
     private nonisolated static func buildDataset(
         landmarks: [Landmark],
-        creatorsDirectory: CreatorsDirectory
+        creatorsDirectory: CreatorsDirectory,
+        districtsDirectory: DistrictsDirectory
     ) -> LoadedDataset {
         var index: [LandmarkSearchIndex] = []
         index.reserveCapacity(landmarks.count)
@@ -447,13 +487,16 @@ final class LandmarksStore {
             return $0.info.name.localizedCaseInsensitiveCompare($1.info.name) == .orderedAscending
         }
 
-        let districtSummaries = districtCounts.map { name, count in
-            DistrictSummary(info: HistoricDistrictsCatalog.info(for: name), count: count)
-        }
-        .sorted {
-            if $0.count != $1.count { return $0.count > $1.count }
-            return $0.info.name.localizedCaseInsensitiveCompare($1.info.name) == .orderedAscending
-        }
+        // Only show districts that have been assigned to at least one landmark
+        let districtSummaries = districtCounts
+            .filter { $0.value > 0 }
+            .map { name, count in
+                DistrictSummary(info: districtsDirectory.info(for: name), count: count)
+            }
+            .sorted {
+                if $0.count != $1.count { return $0.count > $1.count }
+                return $0.info.name.localizedCaseInsensitiveCompare($1.info.name) == .orderedAscending
+            }
 
         let eraSummaries = HistoricalEra.all.map { era in
             let count = landmarks.filter { lm in
@@ -468,6 +511,7 @@ final class LandmarksStore {
         return LoadedDataset(
             landmarks: landmarks,
             creatorsDirectory: creatorsDirectory,
+            districtsDirectory: districtsDirectory,
             searchIndex: index,
             creatorSummaries: creatorSummaries,
             styleSummaries: styleSummaries,
@@ -591,6 +635,14 @@ final class LandmarksStore {
         let lower = styleKey.lowercased()
         return searchIndex
             .filter { $0.lowerStyles.contains(lower) }
+            .map(\.landmark)
+            .sorted { $0.refNumber < $1.refNumber }
+    }
+
+    func landmarks(forDistrict districtName: String) -> [Landmark] {
+        let lower = districtName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return searchIndex
+            .filter { $0.lowerDistricts.contains(lower) }
             .map(\.landmark)
             .sorted { $0.refNumber < $1.refNumber }
     }
@@ -736,6 +788,7 @@ final class LandmarksStore {
         if !filters.selectedDistricts.contains(where: { $0.caseInsensitiveCompare(district) == .orderedSame }) {
             filters.selectedDistricts.append(district)
         }
+        selectedDistrictName = nil
         detailLandmark = nil
         if jumpToMap {
             selectedTab = .map

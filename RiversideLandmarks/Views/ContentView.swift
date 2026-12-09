@@ -58,5 +58,14 @@ struct ContentView: View {
                     .environment(store)
             }
         }
+        .sheet(isPresented: Binding(
+            get: { store.selectedDistrictName != nil && store.detailLandmark == nil },
+            set: { if !$0 { store.selectedDistrictName = nil } }
+        )) {
+            if let district = store.selectedDistrictName {
+                DistrictDetailView(districtName: district)
+                    .environment(store)
+            }
+        }
     }
 }

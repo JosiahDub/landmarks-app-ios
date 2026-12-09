@@ -9,7 +9,7 @@
     "historicName": "Mission Inn",
     "lat": 33.983218,
     "lon": -117.3728468,
-    "description": "Beginning with the Mission Inn’s original Mission-style wing in 1903, owner Frank A. Miller transformed a modest family hotel into an extraordinary architectural complex over the next three decades, occupying an entire city block. Architects Arthur B. Benton, Myron Hunt, G.  Stanley Wilson and Peter J. Weber contributed to its successive additions, combining Mission Revival, Spanish, Mediterranean and other influences in a vibrant fantasy environment. Miller created the Mission Inn as a place of cultural learning and appreciation: he and his family gathered art and artifacts from around the world to help foster international pacifism, held peace conferences, and hosted all manner of visual artists, writers, and muscians. After Miller's death in 1935, the hotel went through a series of subsequent owners. During a period of uncertainty and rapidly changing ownership in the 1970s and 1980s, and following decades of deferred maintenance, the idea of demolition was considered. Instead, Riverside Redevelopment Agency and the Carley Capital Group undertook a multi-million dollar restoration in the mid to late 1980s. The hotel was reopened in late 1992. The Mission Inn is thought of as \"the heart of Riverside.\"",
+    "description": "Beginning with the Mission Inn’s original Mission-style wing in 1903, owner Frank A. Miller transformed a modest family hotel into an extraordinary architectural complex over the next three decades, occupying an entire city block. Architects Arthur B. Benton, Myron Hunt, G. Stanley Wilson and Peter J. Weber contributed to its successive additions, combining Mission Revival, Spanish, Mediterranean and other influences in a vibrant fantasy environment. Miller created the Mission Inn as a place of cultural learning and appreciation: he and his family gathered art and artifacts from around the world to help foster international pacifism, held peace conferences, and hosted all manner of visual artists, writers, and muscians. After Miller's death in 1935, the hotel went through a series of subsequent owners. During a period of uncertainty and rapidly changing ownership in the 1970s and 1980s, and following decades of deferred maintenance, the idea of demolition was considered. Instead, Riverside Redevelopment Agency and the Carley Capital Group undertook a multi-million dollar restoration in the mid to late 1980s. The hotel was reopened in late 1992. The Mission Inn is thought of as \"the heart of Riverside.\"",
     "wikidataDescription": "hotel in Riverside, California",
     "startDate": "1876",
     "year": 1876,
@@ -292,7 +292,7 @@
     "historicName": "Universalist-Unitarian Church",
     "lat": 33.9822299,
     "lon": -117.3715081,
-    "description": "Built in 1891–92 for Riverside’s Universalist congregation, this picturesque Gothic Revival church was designed by architect A. C. Willard. Constructed of brick faced with red Arizona sandstone, it features a prominent corner tower,  Steeply pitched roofs and  stained-glass windows recalling a medieval English parish church. It is one of downtown Riverside’s most distinctive surviving nineteenth-century religious buildings.",
+    "description": "Built in 1891–92 for Riverside’s Universalist congregation, this picturesque Gothic Revival church was designed by architect A. C. Willard. Constructed of brick faced with red Arizona sandstone, it features a prominent corner tower, steeply pitched roofs and stained-glass windows recalling a medieval English parish church. It is one of downtown Riverside’s most distinctive surviving nineteenth-century religious buildings.",
     "wikidataDescription": "church building in Riverside, California, USA",
     "startDate": "1891",
     "year": 1891,
@@ -318,10 +318,12 @@
       "gothic_revival"
     ],
     "historicDistricts": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "historicDistrict": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "notableResidents": [],
     "address": "3525 Mission Inn Avenue Riverside CA 92501",
@@ -544,7 +546,7 @@
     "historicName": "First Congregational Church",
     "lat": 33.9817216,
     "lon": -117.3720364,
-    "description": "Designed by noted architect Myron Hunt and constructed in 1912–13, First Congregational Church is an important early expression of Spanish Colonial Revival architecture in California. Its massive masonry walls, arcades, exposed timber roof and richly ornamented Churrigueresque tower give the church a commanding presence at Mission Inn Avenue and Lemon Street. Dedicated in January 1914, it predates the widespread popularity of the  style following the 1915 Panama-California Exposition.",
+    "description": "Designed by noted architect Myron Hunt and constructed in 1912–13, First Congregational Church is an important early expression of Spanish Colonial Revival architecture in California. Its massive masonry walls, arcades, exposed timber roof and richly ornamented Churrigueresque tower give the church a commanding presence at Mission Inn Avenue and Lemon Street. Dedicated in January 1914, it predates the widespread popularity of the style following the 1915 Panama-California Exposition.",
     "wikidataDescription": "church building in Riverside, California, United States of America",
     "startDate": "1913",
     "year": 1913,
@@ -604,8 +606,14 @@
     "architectureStyles": [
       "spanish_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q5452861",
@@ -853,7 +861,7 @@
     "historicName": "San Pedro, Los Angeles & Salt Lake Railroad Depot",
     "lat": 33.9798196,
     "lon": -117.3685754,
-    "description": "Built in 1904 for the San Pedro, Los Angeles & Salt Lake Railroad, this Mission Revival depot reflects the importance of rail transportation to Riverside’s early twentieth-century growth and citrus economy. The railroad became part of the Union Pacific system in 1921, and the depot remained in passenger service until 1971. Its broad arches,  stucco walls and tile roof made the building a prominent architectural gateway to the city.",
+    "description": "Built in 1904 for the San Pedro, Los Angeles & Salt Lake Railroad, this Mission Revival depot reflects the importance of rail transportation to Riverside’s early twentieth-century growth and citrus economy. The railroad became part of the Union Pacific system in 1921, and the depot remained in passenger service until 1971. Its broad arches, stucco walls and tile roof made the building a prominent architectural gateway to the city.",
     "wikidataDescription": "former railway station in Riverside, California",
     "startDate": "1904",
     "year": 1904,
@@ -876,8 +884,12 @@
     "architectureStyles": [
       "mission_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Seventh Street Historic District"
+    ],
+    "historicDistrict": [
+      "Seventh Street Historic District"
+    ],
     "notableResidents": [],
     "address": "3751 Vine Street Riverside CA",
     "wikidata": "Q104215471",
@@ -1041,10 +1053,12 @@
       "neoclassical"
     ],
     "historicDistricts": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "historicDistrict": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "notableResidents": [],
     "address": "8193 Mission Inn Avenue Riverside CA 92504",
@@ -1189,7 +1203,7 @@
     "historicName": "“Castillo Isabella” Benedict Castle",
     "lat": 33.9500675,
     "lon": -117.3474704,
-    "description": "Designed by Riverside architect Henry L. A. Jekel for Charles W. Benedict, this imposing residence was constructed in  stages between 1921 and 1931. Jekel combined Spanish and Mediterranean forms with pronounced Moorish influences, creating one of Riverside’s most distinctive examples of romantic revival architecture. Conceived as a luxurious private residence, the castle later became associated with Teen Challenge and remains one of Jekel’s best-known works.",
+    "description": "Designed by Riverside architect Henry L. A. Jekel for Charles W. Benedict, this imposing residence was constructed in stages between 1921 and 1931. Jekel combined Spanish and Mediterranean forms with pronounced Moorish influences, creating one of Riverside’s most distinctive examples of romantic revival architecture. Conceived as a luxurious private residence, the castle later became associated with Teen Challenge and remains one of Jekel’s best-known works.",
     "wikidataDescription": "historical Mexican-Spanish style castle in Riverside, California",
     "startDate": "1921",
     "year": 1921,
@@ -1264,7 +1278,7 @@
     "historicName": "Former Buena Vista Drive & St. Francis Fountain Gateway",
     "lat": 33.9896427,
     "lon": -117.3909914,
-    "description": "This linear landmark preserves remnants of Riverside’s historic western gateway along the former approach to the Santa Ana River bridge at the foot of Mount Rubidoux. Surviving features include the Mission Revival bridge towers, Raincross Streetlights and balustrades,  stone retaining walls and walkways, Buena Vista Bridge, Carlson Park and the remains of the   St. Francis water feature. Together they reflect several decades of civic improvement and the deliberate creation of a picturesque entrance to Riverside.",
+    "description": "This linear landmark preserves remnants of Riverside’s historic western gateway along the former approach to the Santa Ana River bridge at the foot of Mount Rubidoux. Surviving features include the Mission Revival bridge towers, Raincross Streetlights and balustrades, stone retaining walls and walkways, Buena Vista Bridge, Carlson Park and the remains of the St. Francis water feature. Together they reflect several decades of civic improvement and the deliberate creation of a picturesque entrance to Riverside.",
     "wikidataDescription": "park in Riverside County, California, United States of America",
     "startDate": "1968",
     "year": 1968,
@@ -1412,7 +1426,7 @@
     "historicName": "Former Sherman Institute Administration Building",
     "lat": 33.925059,
     "lon": -117.4373804,
-    "description": "Built in 1901 as the administration building of the Sherman Institute, this Mission Revival structure is the principal surviving building from the school’s original campus of more than thirty buildings. The federal boarding school was established to educate Native American  students from California and throughout the West as part of a national assimilation program that sought to separate Indigenous children from their languages, families and cultures. Today the building houses the Sherman Indian Museum and documents the history and experiences of the school and its  students.",
+    "description": "Built in 1901 as the administration building of the Sherman Institute, this Mission Revival structure is the principal surviving building from the school’s original campus of more than thirty buildings. The federal boarding school was established to educate Native American students from California and throughout the West as part of a national assimilation program that sought to separate Indigenous children from their languages, families and cultures. Today the building houses the Sherman Indian Museum and documents the history and experiences of the school and its students.",
     "wikidataDescription": "historic building on the campus of Sherman Indian High School, Riverside, California, USA",
     "startDate": "1901",
     "year": 1901,
@@ -1521,10 +1535,12 @@
       "mission_revival"
     ],
     "historicDistricts": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "historicDistrict": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "notableResidents": [],
     "address": "3485 Mission Inn Avenue Riverside CA 92501",
@@ -1630,8 +1646,14 @@
     "architectureStyles": [
       "mediterranean_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
+    ],
     "notableResidents": [],
     "address": "3425 Mission Inn Avenue Riverside CA 92501",
     "wikidata": "Q7338423",
@@ -1689,7 +1711,7 @@
     "historicName": "Riverside Chinatown Site",
     "lat": 33.9771319,
     "lon": -117.3859647,
-    "description": "Riverside’s principal Chinatown developed here beginning in 1885 after Chinese residents and businesses relocated from an earlier settlement near downtown. The community included  stores, residences, boarding houses, a temple and other buildings centered along a Street historically known as Mongol Street. Although its last surviving building was demolished in 1978, archaeological investigations beginning in the 1980s demonstrated the site’s exceptional ability to document Chinese immigrant life and the indispensable role Chinese workers played in Riverside’s early agricultural and commercial development.",
+    "description": "Riverside’s principal Chinatown developed here beginning in 1885 after Chinese residents and businesses relocated from an earlier settlement near downtown. The community included stores, residences, boarding houses, a temple and other buildings centered along a Street historically known as Mongol Street. Although its last surviving building was demolished in 1978, archaeological investigations beginning in the 1980s demonstrated the site’s exceptional ability to document Chinese immigrant life and the indispensable role Chinese workers played in Riverside’s early agricultural and commercial development.",
     "wikidataDescription": "former Chinatown neighborhood in Riverside, California",
     "startDate": "1885",
     "year": 1885,
@@ -1774,7 +1796,7 @@
     "historicName": "Fred Stebler House",
     "lat": 33.9884116,
     "lon": -117.3834641,
-    "description": "Built in 1911 for inventor and manufacturer Fred  stebler, this Craftsman-era residence was designed by H. L. Evans.  stebler was a pioneer in the development of machinery for grading, cleaning and packing citrus fruit, helping mechanize an industry central to Riverside’s economy. The house, where  stebler lived until his death in 1957, is notable both for its architecture and for its association with one of Riverside’s important agricultural inventors.",
+    "description": "Built in 1911 for inventor and manufacturer Fred stebler, this Craftsman-era residence was designed by H. L. Evans. stebler was a pioneer in the development of machinery for grading, cleaning and packing citrus fruit, helping mechanize an industry central to Riverside’s economy. The house, where stebler lived until his death in 1957, is notable both for its architecture and for its association with one of Riverside’s important agricultural inventors.",
     "wikidataDescription": "historical house in Riverside, California",
     "startDate": "1911",
     "year": 1911,
@@ -1819,8 +1841,12 @@
     "architectureStyles": [
       "craftsman"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mount Rubidoux Historic District"
+    ],
+    "historicDistrict": [
+      "Mount Rubidoux Historic District"
+    ],
     "notableResidents": [],
     "address": "4532 6th Street Riverside CA",
     "wikidata": "Q140610785",
@@ -1875,7 +1901,7 @@
     "historicName": "Loring Building",
     "lat": 33.9833077,
     "lon": -117.3739337,
-    "description": "Completed in 1890, the Loring Building was designed by A. C. Willard in the Richardsonian Romanesque  style as part of a complex that included the adjoining Loring Opera House. For its first decades it housed Riverside’s City Hall, municipal courts and public library as well as commercial tenants. The exterior was remodeled in 1918 to harmonize with the Mission Revival character developing around the Mission Inn. The adjoining opera house was destroyed by fire in 1990.",
+    "description": "Completed in 1890, the Loring Building was designed by A. C. Willard in the Richardsonian Romanesque style as part of a complex that included the adjoining Loring Opera House. For its first decades it housed Riverside’s City Hall, municipal courts and public library as well as commercial tenants. The exterior was remodeled in 1918 to harmonize with the Mission Revival character developing around the Mission Inn. The adjoining opera house was destroyed by fire in 1990.",
     "wikidataDescription": "historical building in Riverside, California",
     "startDate": "1890",
     "year": 1890,
@@ -1918,8 +1944,14 @@
       "richardsonian_romanesque",
       "mission_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140610865",
@@ -2115,8 +2147,12 @@
     "architectureStyles": [
       "saltbox"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Heritage Square Historic District"
+    ],
+    "historicDistrict": [
+      "Heritage Square Historic District"
+    ],
     "notableResidents": [],
     "address": "3356 Lemon Street Lemon CA",
     "wikidata": "Q5653555",
@@ -2240,7 +2276,7 @@
     "historicName": "“Edgewild”",
     "lat": 33.9257778,
     "lon": -117.3811627,
-    "description": "Built in 1891 for brothers William and Edward Gulick, Edgewild originally  stood within their forty-acre citrus ranch and nursery. The large New England-influenced residence recalls the prosperous agricultural estates that once characterized the Hawarden Hills area. After Leroy and Margaret Austin acquired the property in 1922, they extensively improved the house and grounds; their gardens received national recognition in the 1930s.",
+    "description": "Built in 1891 for brothers William and Edward Gulick, Edgewild originally stood within their forty-acre citrus ranch and nursery. The large New England-influenced residence recalls the prosperous agricultural estates that once characterized the Hawarden Hills area. After Leroy and Margaret Austin acquired the property in 1922, they extensively improved the house and grounds; their gardens received national recognition in the 1930s.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1891",
     "year": 1891,
@@ -2437,8 +2473,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Seventh Street Historic District"
+    ],
+    "historicDistrict": [
+      "Seventh Street Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q49532671",
@@ -2538,10 +2578,12 @@
       "spanish_revival"
     ],
     "historicDistricts": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "historicDistrict": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "notableResidents": [],
     "address": null,
@@ -2693,8 +2735,12 @@
     "architectureStyles": [
       "queen_anne"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Evergreen Quarter Historic District"
+    ],
+    "historicDistrict": [
+      "Evergreen Quarter Historic District"
+    ],
     "notableResidents": [],
     "address": "4475 12th Street Riverside CA",
     "wikidata": "Q140640734",
@@ -2881,8 +2927,12 @@
     "architectureStyles": [
       "spanish_renaissance"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": "3602 University Avenue Riverside CA 92501",
     "wikidata": "Q140640812",
@@ -2933,7 +2983,7 @@
     "historicName": "Bonnett Building",
     "lat": 33.980997,
     "lon": -117.3732938,
-    "description": "Built in 1908, the Bonnett Building is an unusual example of a downtown commercial structure physically altered in response to a changing Streetscape. When Orange Street was widened in 1929, owner E. M. Bonnett reconstructed the ground floor at the new property line, using a series of arches to support the projecting second  story. The resulting façade gives the building its distinctive Spanish Colonial Revival character.",
+    "description": "Built in 1908, the Bonnett Building is an unusual example of a downtown commercial structure physically altered in response to a changing Streetscape. When Orange Street was widened in 1929, owner E. M. Bonnett reconstructed the ground floor at the new property line, using a series of arches to support the projecting second story. The resulting façade gives the building its distinctive Spanish Colonial Revival character.",
     "wikidataDescription": "historic building in Riverside, California",
     "startDate": "1908",
     "year": 1908,
@@ -2972,8 +3022,12 @@
     "architectureStyles": [
       "spanish_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": "3800 Orange Street Riverside CA 92501",
     "wikidata": "Q140640830",
@@ -3065,8 +3119,12 @@
     "architectureStyles": [
       "california_bungalow"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mount Rubidoux Historic District"
+    ],
+    "historicDistrict": [
+      "Mount Rubidoux Historic District"
+    ],
     "notableResidents": [],
     "address": "4515 6th Street Riverside CA",
     "wikidata": "Q140640954",
@@ -3120,7 +3178,7 @@
     "historicName": "Irvine House",
     "lat": 33.9907258,
     "lon": -117.3752597,
-    "description": "Los Angeles architects Seehorn & Preston designed this distinctive residence in 1906 for Len and  stella Irvine. Its eclectic design combines several architectural influences, including pronounced Norman elements, rather than adhering to a single revival  style.  stella Irvine was a prominent temperance advocate who served as regional president of the Woman’s Christian Temperance Union.",
+    "description": "Los Angeles architects Seehorn & Preston designed this distinctive residence in 1906 for Len and stella Irvine. Its eclectic design combines several architectural influences, including pronounced Norman elements, rather than adhering to a single revival style. stella Irvine was a prominent temperance advocate who served as regional president of the Woman’s Christian Temperance Union.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1906",
     "year": 1906,
@@ -3202,7 +3260,7 @@
     "historicName": "Waite House",
     "lat": 33.9863726,
     "lon": -117.3657918,
-    "description": "Construction of this elaborate Queen Anne residence began in 1884 for Riverside pioneers Lyman and Lillian Waite and was completed in its expanded form in 1890. With its towers,  steep roofs and richly detailed exterior, the house is one of the city’s notable surviving Victorian-era residences. Lyman Waite served as Riverside’s first notary public and as a local Justice of the Peace.",
+    "description": "Construction of this elaborate Queen Anne residence began in 1884 for Riverside pioneers Lyman and Lillian Waite and was completed in its expanded form in 1890. With its towers, steep roofs and richly detailed exterior, the house is one of the city’s notable surviving Victorian-era residences. Lyman Waite served as Riverside’s first notary public and as a local Justice of the Peace.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1890",
     "year": 1890,
@@ -3225,8 +3283,12 @@
     "architectureStyles": [
       "queen_anne"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Heritage Square Historic District"
+    ],
+    "historicDistrict": [
+      "Heritage Square Historic District"
+    ],
     "notableResidents": [],
     "address": "3121 Mulberry Street Riverside CA",
     "wikidata": "Q140672990",
@@ -3279,7 +3341,7 @@
     "historicName": "Cressman House",
     "lat": 33.9853223,
     "lon": -117.3703033,
-    "description": "Designed in 1902 by architects Burnham & Bliesner, the Cressman House is a residential interpretation of the Mission Revival  style that was becoming closely associated with Riverside at the turn of the twentieth century. Its original owner, Cressman, worked as a deputy with the Riverside County Sheriff’s Office. The house also reflects the growing popularity of regionally inspired architecture beyond Riverside’s major civic and commercial buildings.",
+    "description": "Designed in 1902 by architects Burnham & Bliesner, the Cressman House is a residential interpretation of the Mission Revival style that was becoming closely associated with Riverside at the turn of the twentieth century. Its original owner, Cressman, worked as a deputy with the Riverside County Sheriff’s Office. The house also reflects the growing popularity of regionally inspired architecture beyond Riverside’s major civic and commercial buildings.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1902",
     "year": 1902,
@@ -3304,8 +3366,12 @@
     "architectureStyles": [
       "mission_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Heritage Square Historic District"
+    ],
+    "historicDistrict": [
+      "Heritage Square Historic District"
+    ],
     "notableResidents": [],
     "address": "3390 Orange Street Riverside CA",
     "wikidata": "Q140672995",
@@ -3360,7 +3426,7 @@
     "historicName": "Grant School",
     "lat": 33.9783014,
     "lon": -117.3820807,
-    "description": "Designed by Swiss-born architect E. Kurt  steinmann for Dr. Robert R. and Margaret R. Robinson and constructed in 1966–67, Edie is a well-preserved example of Midcentury modern residential design. The post-and-beam house features a flat roof, expansive glazing and a strong relationship between its interior spaces and surrounding landscape. The City found the residence significant both as an intact expression of Midcentury modern architecture and as a rare surviving Riverside residence by  steinmann, who later contributed to the design of Riverside City Hall and the Main Street pedestrian mall.",
+    "description": "Designed by Swiss-born architect E. Kurt steinmann for Dr. Robert R. and Margaret R. Robinson and constructed in 1966–67, Edie is a well-preserved example of Midcentury modern residential design. The post-and-beam house features a flat roof, expansive glazing and a strong relationship between its interior spaces and surrounding landscape. The City found the residence significant both as an intact expression of Midcentury modern architecture and as a rare surviving Riverside residence by steinmann, who later contributed to the design of Riverside City Hall and the Main Street pedestrian mall.",
     "wikidataDescription": "former elementary school in Riverside, California",
     "startDate": "1935",
     "year": 1935,
@@ -3446,7 +3512,7 @@
     "historicName": "Fox Theater",
     "lat": 33.983972,
     "lon": -117.3752735,
-    "description": "Designed by the architectural firm Balch &  stanbery, the Fox Theater opened in 1929 as a Spanish Colonial Revival movie and vaudeville palace. Its  stage hosted performers including Bing Crosby and Judy Garland, while its proximity to Hollywood made it an important preview theater for motion pictures. In 1939, the Fox hosted the first public screening of Gone with the Wind. Restored by the City, it now operates as the Fox Performing Arts Center.",
+    "description": "Designed by the architectural firm Balch & stanbery, the Fox Theater opened in 1929 as a Spanish Colonial Revival movie and vaudeville palace. Its stage hosted performers including Bing Crosby and Judy Garland, while its proximity to Hollywood made it an important preview theater for motion pictures. In 1939, the Fox hosted the first public screening of Gone with the Wind. Restored by the City, it now operates as the Fox Performing Arts Center.",
     "wikidataDescription": "theater and movie theater in Riverside, California, United States",
     "startDate": "1929",
     "year": 1929,
@@ -3492,10 +3558,12 @@
       "spanish_revival"
     ],
     "historicDistricts": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "historicDistrict": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "notableResidents": [],
     "address": "3801 Mission Inn Avenue Riverside CA 92501",
@@ -3592,8 +3660,16 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District",
+      "Seventh Street Historic District",
+      "Seventh Street East Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District",
+      "Seventh Street Historic District",
+      "Seventh Street East Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140673001",
@@ -3679,8 +3755,12 @@
     "architectureStyles": [
       "renaissance"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": "3485 University Avenue Riverside CA 92501",
     "wikidata": "Q8045931",
@@ -3851,8 +3931,12 @@
       "italian_renaissance",
       "renaissance"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140673036",
@@ -4013,8 +4097,12 @@
     "architectureStyles": [
       "neoclassical"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Seventh Street East Historic District"
+    ],
+    "historicDistrict": [
+      "Seventh Street East Historic District"
+    ],
     "notableResidents": [],
     "address": "2374 Mission Inn Avenue Riverside CA 92507",
     "wikidata": "Q140680297",
@@ -4070,7 +4158,7 @@
     "historicName": "Arlington Branch Library",
     "lat": 33.9194833,
     "lon": -117.447215,
-    "description": "Designed by Riverside architect Seeley L. Pillar and completed in 1909, the Arlington Branch Library is Riverside’s oldest surviving library building and its first purpose-built branch library. Funded in part by philanthropist Andrew Carnegie, the Classical Revival building served not only as a library but at various times also accommodated the fire department, National Guard and Depression-era relief services. G.  Stanley Wilson designed a 1927–28 remodeling.",
+    "description": "Designed by Riverside architect Seeley L. Pillar and completed in 1909, the Arlington Branch Library is Riverside’s oldest surviving library building and its first purpose-built branch library. Funded in part by philanthropist Andrew Carnegie, the Classical Revival building served not only as a library but at various times also accommodated the fire department, National Guard and Depression-era relief services. G. Stanley Wilson designed a 1927–28 remodeling.",
     "wikidataDescription": "public library in Riverside, California, USA",
     "startDate": "1909",
     "year": 1909,
@@ -4220,7 +4308,7 @@
     "historicName": "Riverside City College Quadrangle",
     "lat": 33.97086195681867,
     "lon": -117.38220795940896,
-    "description": "Begun in 1924 from designs by Riverside architect G.  Stanley Wilson, the Riverside City College Quadrangle developed in  stages around a central courtyard, recalling the organization and appearance of an Italian Renaissance palazzo. The first buildings provided dedicated facilities for the young Riverside Junior College, which until then had shared space with Riverside Polytechnic High School. Additional wings, including the auditorium, gradually completed the complex during the 1920s and early 1930s.",
+    "description": "Begun in 1924 from designs by Riverside architect G. Stanley Wilson, the Riverside City College Quadrangle developed in stages around a central courtyard, recalling the organization and appearance of an Italian Renaissance palazzo. The first buildings provided dedicated facilities for the young Riverside Junior College, which until then had shared space with Riverside Polytechnic High School. Additional wings, including the auditorium, gradually completed the complex during the 1920s and early 1930s.",
     "wikidataDescription": "historic quadrangle in Riverside, California",
     "startDate": "1924",
     "year": 1924,
@@ -4396,7 +4484,7 @@
     "historicName": "Former Rouse’s Department Store",
     "lat": 33.9812332,
     "lon": -117.3744729,
-    "description": "Originally built in 1895, this Main Street commercial building was remodeled several times as Rouse’s grew into one of downtown Riverside’s leading department  stores. Its most important transformation came in 1924, when architect G.  Stanley Wilson redesigned the façade with details inspired by fifteenth-century Spanish Renaissance architecture. Portions of Wilson’s work survive on the upper  story, preserving the building’s association with Riverside’s early twentieth-century retail district.",
+    "description": "Originally built in 1895, this Main Street commercial building was remodeled several times as Rouse’s grew into one of downtown Riverside’s leading department stores. Its most important transformation came in 1924, when architect G. Stanley Wilson redesigned the façade with details inspired by fifteenth-century Spanish Renaissance architecture. Portions of Wilson’s work survive on the upper story, preserving the building’s association with Riverside’s early twentieth-century retail district.",
     "wikidataDescription": "historic former department store building in Riverside, California",
     "startDate": "1895",
     "year": 1895,
@@ -4437,8 +4525,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": "3834 Main Street Riverside CA 92501",
     "wikidata": "Q140680714",
@@ -4527,8 +4619,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Seventh Street East Historic District"
+    ],
+    "historicDistrict": [
+      "Seventh Street East Historic District"
+    ],
     "notableResidents": [],
     "address": "2969 Mission Inn Avenue Riverside CA 92507",
     "wikidata": "Q140680754",
@@ -4580,7 +4676,7 @@
     "historicName": "Peter J. Weber House",
     "lat": 33.9751283,
     "lon": -117.3445694,
-    "description": "The surviving Craftsman-style school building was constructed in 1917. A Streamline Moderne auditorium designed by G.  Stanley Wilson was added in 1940. The campus once contained nine buildings, but a 1955 fire destroyed the others, leaving these structures as the principal remnants of the historic school.",
+    "description": "This house was designed and built by architect Peter J. Weber in the 1930s as a family residence and an expression of his creative work. The house is notable for its eclectic Depression-era design inspired by Medieval Spanish brick and half-timbering Streetructures (with additional elements of Moorish and broadly Mediterranean influences), its reliance on salvaged materials, and its thoughtful energy-conserving systems.",
     "wikidataDescription": "landmark eclectic Depression-era home built 1934 - 1938",
     "startDate": "1934",
     "year": 1934,
@@ -4847,7 +4943,7 @@
     "historicName": "Hoover House",
     "lat": 33.9857513,
     "lon": -117.3844325,
-    "description": "Citrus grower and Riverside County Supervisor Martin Hoover and his wife built this residence in 1908, combining elements of the Queen Anne and Classical Revival  styles. Originally located on Seventh Street, the house was moved to Redwood Drive rather than demolished, becoming the first Riverside building relocated specifically as part of the City’s historic-preservation efforts. Its preservation marked an important early milestone in Riverside’s developing commitment to historic conservation.",
+    "description": "Citrus grower and Riverside County Supervisor Martin Hoover and his wife built this residence in 1908, combining elements of the Queen Anne and Classical Revival styles. Originally located on Seventh Street, the house was moved to Redwood Drive rather than demolished, becoming the first Riverside building relocated specifically as part of the City’s historic-preservation efforts. Its preservation marked an important early milestone in Riverside’s developing commitment to historic conservation.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1908",
     "year": 1908,
@@ -4868,8 +4964,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Evergreen Quarter Historic District"
+    ],
+    "historicDistrict": [
+      "Evergreen Quarter Historic District"
+    ],
     "notableResidents": [],
     "address": "3858 Redwood Drive Riverside CA",
     "wikidata": "Q140689182",
@@ -4922,7 +5022,7 @@
     "historicName": "Former Palm School",
     "lat": 33.9516212,
     "lon": -117.3983165,
-    "description": "Designed by Riverside architect G.  Stanley Wilson and completed in 1927, Palm Elementary School is a Spanish Colonial Revival campus characteristic of Wilson’s civic work during the period. It served generations of Riverside  students before closing as a conventional elementary school in the 1970s and later housed Riverside Unified School District programs. Its architecture reflects the widespread use of Spanish and Mission-inspired forms in Riverside’s early twentieth-century public buildings.",
+    "description": "Designed by Riverside architect G. Stanley Wilson and completed in 1927, Palm Elementary School is a Spanish Colonial Revival campus characteristic of Wilson’s civic work during the period. It served generations of Riverside students before closing as a conventional elementary school in the 1970s and later housed Riverside Unified School District programs. Its architecture reflects the widespread use of Spanish and Mission-inspired forms in Riverside’s early twentieth-century public buildings.",
     "wikidataDescription": "historic school building in Riverside, California",
     "startDate": "1927",
     "year": 1927,
@@ -5807,8 +5907,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Evergreen Quarter Historic District"
+    ],
+    "historicDistrict": [
+      "Evergreen Quarter Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q5417190",
@@ -5861,7 +5965,7 @@
     "historicName": "Mitchell House",
     "lat": 33.9855294,
     "lon": -117.3662997,
-    "description": "Built in 1893 for David G. Mitchell, this two-story Queen Anne residence was one of four Riverside houses constructed from the same  stock plan. Mitchell, a Civil War veteran who fought at Gettysburg, helped organize the movement that created Riverside County and was elected county treasurer in its first election in 1893. He and his family lived here until 1907.",
+    "description": "Built in 1893 for David G. Mitchell, this two-story Queen Anne residence was one of four Riverside houses constructed from the same stock plan. Mitchell, a Civil War veteran who fought at Gettysburg, helped organize the movement that created Riverside County and was elected county treasurer in its first election in 1893. He and his family lived here until 1907.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1893",
     "year": 1893,
@@ -5884,8 +5988,12 @@
     "architectureStyles": [
       "queen_anne"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Heritage Square Historic District"
+    ],
+    "historicDistrict": [
+      "Heritage Square Historic District"
+    ],
     "notableResidents": [],
     "address": "3209 Mulberry Street Riverside CA",
     "wikidata": "Q140723972",
@@ -6059,7 +6167,7 @@
     "historicName": "“Harwood Hall”",
     "lat": 33.9866956,
     "lon": -117.3855291,
-    "description": "Built in 1904 for Harwood Hall, the first superintendent of the Sherman Institute, this one-and-a-half-story residence is an excellent example of the California bungalow. Hall oversaw the federal Indian boarding school during its early years, making the house significant not only architecturally but also for its association with the administration of a federal institution created as part of the broader assimilationist boarding-school system imposed on Native American  students.",
+    "description": "Built in 1904 for Harwood Hall, the first superintendent of the Sherman Institute, this one-and-a-half-story residence is an excellent example of the California bungalow. Hall oversaw the federal Indian boarding school during its early years, making the house significant not only architecturally but also for its association with the administration of a federal institution created as part of the broader assimilationist boarding-school system imposed on Native American students.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1909",
     "year": 1909,
@@ -6098,8 +6206,12 @@
     "architectureStyles": [
       "craftsman"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mount Rubidoux Historic District"
+    ],
+    "historicDistrict": [
+      "Mount Rubidoux Historic District"
+    ],
     "notableResidents": [],
     "address": "4570 University Avenue Riverside CA 92501",
     "wikidata": "Q140724534",
@@ -6192,8 +6304,12 @@
     "architectureStyles": [
       "victorian"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Prospect Place Historic District"
+    ],
+    "historicDistrict": [
+      "Prospect Place Historic District"
+    ],
     "notableResidents": [],
     "address": "3620 15th Street Riverside CA",
     "wikidata": "Q140696095",
@@ -6431,7 +6547,7 @@
     "historicName": "Buena Vista Bridge",
     "lat": 33.9882424,
     "lon": -117.3859075,
-    "description": "Completed in 1931 as part of improvements to Riverside’s western gateway, Buena Vista Bridge was designed by Davidson and Fulmor and constructed with locally quarried, hand-cut  stone. Its picturesque design complemented the widening of the Santa Ana River bridge and the former Seventh Street approach to downtown. The bridge remains a distinctive component of the historic entrance to Riverside at the foot of Mount Rubidoux.",
+    "description": "Completed in 1931 as part of improvements to Riverside’s western gateway, Buena Vista Bridge was designed by Davidson and Fulmor and constructed with locally quarried, hand-cut stone. Its picturesque design complemented the widening of the Santa Ana River bridge and the former Seventh Street approach to downtown. The bridge remains a distinctive component of the historic entrance to Riverside at the foot of Mount Rubidoux.",
     "wikidataDescription": "historic bridge over Buena Vista Avenue, Riverside, California",
     "startDate": "1931",
     "year": 1931,
@@ -6540,7 +6656,7 @@
     "historicName": "Stone House",
     "lat": 33.9404197,
     "lon": -117.3920051,
-    "description": "Built in 1929, this modest residence is one of Riverside’s best surviving examples of the vernacular  stone houses and bungalows constructed in the region during the 1910s and 1920s. Its use of exposed local  stone reflects a building tradition that combined inexpensive native materials with the informal scale and craftsmanship associated with California bungalow architecture.",
+    "description": "Built in 1929, this modest residence is one of Riverside’s best surviving examples of the vernacular stone houses and bungalows constructed in the region during the 1910s and 1920s. Its use of exposed local stone reflects a building tradition that combined inexpensive native materials with the informal scale and craftsmanship associated with California bungalow architecture.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1929",
     "year": 1929,
@@ -6617,7 +6733,7 @@
     "historicName": "Stone House",
     "lat": 33.9770475,
     "lon": -117.357388,
-    "description": "Constructed in 1926, this residence is another important example of Riverside’s vernacular  stone-building tradition. Its walls of local  stone and modest bungalow form typify a once more common regional construction method of the early twentieth century. The house also contributes to the historic character of the Seventh Street East Historic District, where the City identifies it as one of the area’s notable landmarks.",
+    "description": "Constructed in 1926, this residence is another important example of Riverside’s vernacular stone-building tradition. Its walls of local stone and modest bungalow form typify a once more common regional construction method of the early twentieth century. The house also contributes to the historic character of the Seventh Street East Historic District, where the City identifies it as one of the area’s notable landmarks.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1926",
     "year": 1926,
@@ -6638,8 +6754,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Seventh Street East Historic District"
+    ],
+    "historicDistrict": [
+      "Seventh Street East Historic District"
+    ],
     "notableResidents": [],
     "address": "2110 7th Street Riverside CA 92507",
     "wikidata": "Q140725113",
@@ -6691,7 +6811,7 @@
     "historicName": "Hammer-Wallihan House",
     "lat": 33.9732276,
     "lon": -117.3782871,
-    "description": "Designed by Riverside architect Henry L. A. Jekel and built in 1926, the Hammer-Wallihan House is a particularly refined example of the city’s  stone bungalow tradition. Jekel adapted the rustic qualities of local  stone construction to a carefully composed residential design, combining craftsmanship and picturesque massing with the informal character associated with Southern California bungalow architecture.",
+    "description": "Designed by Riverside architect Henry L. A. Jekel and built in 1926, the Hammer-Wallihan House is a particularly refined example of the city’s stone bungalow tradition. Jekel adapted the rustic qualities of local stone construction to a carefully composed residential design, combining craftsmanship and picturesque massing with the informal character associated with Southern California bungalow architecture.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1926",
     "year": 1926,
@@ -6732,8 +6852,12 @@
     "architectureStyles": [
       "craftsman"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Prospect Place Historic District"
+    ],
+    "historicDistrict": [
+      "Prospect Place Historic District"
+    ],
     "notableResidents": [],
     "address": "3563 Prospect Avenue Riverside CA 92501",
     "wikidata": "Q140742588",
@@ -6828,8 +6952,12 @@
     "architectureStyles": [
       "victorian"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Evergreen Quarter Historic District"
+    ],
+    "historicDistrict": [
+      "Evergreen Quarter Historic District"
+    ],
     "notableResidents": [],
     "address": "4492 12th Street Riverside CA",
     "wikidata": "Q140731714",
@@ -6921,8 +7049,12 @@
     "architectureStyles": [
       "queen_anne"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Heritage Square Historic District"
+    ],
+    "historicDistrict": [
+      "Heritage Square Historic District"
+    ],
     "notableResidents": [],
     "address": "3092 Lime Street Riverside CA 92501",
     "wikidata": "Q140743068",
@@ -6975,7 +7107,7 @@
     "historicName": "M. H. Simons Undertaking Chapel",
     "lat": 33.9783891,
     "lon": -117.3757022,
-    "description": "Designed by G.  Stanley Wilson and completed in 1925 for mortician Melvin H. Simons, this Mission Revival building was purpose-built to accommodate the specialized requirements of an undertaking business. Its architecture represents some of Wilson’s strongest commercial work and reflects the 1920s civic effort to give downtown Riverside a cohesive Mission and Spanish Colonial architectural identity. The Simons family operated the mortuary here until 1966.",
+    "description": "Designed by G. Stanley Wilson and completed in 1925 for mortician Melvin H. Simons, this Mission Revival building was purpose-built to accommodate the specialized requirements of an undertaking business. Its architecture represents some of Wilson’s strongest commercial work and reflects the 1920s civic effort to give downtown Riverside a cohesive Mission and Spanish Colonial architectural identity. The Simons family operated the mortuary here until 1966.",
     "wikidataDescription": "historic building in Riverside, California, United States",
     "startDate": "1925",
     "year": 1925,
@@ -7251,7 +7383,7 @@
     "historicName": "First Christian Church Parsonage",
     "lat": 33.9788455,
     "lon": -117.364209,
-    "description": "Built in the 1880s as the parsonage for Riverside’s First Christian Church, this early residence originally  stood at 3737 Vine Street. It was moved to its present location on Mission Inn Avenue in 1993 and adapted for use as a private residence. Its preservation records both Riverside’s early religious history and the city’s practice of relocating threatened historic buildings.",
+    "description": "Built in the 1880s as the parsonage for Riverside’s First Christian Church, this early residence originally stood at 3737 Vine Street. It was moved to its present location on Mission Inn Avenue in 1993 and adapted for use as a private residence. Its preservation records both Riverside’s early religious history and the city’s practice of relocating threatened historic buildings.",
     "wikidataDescription": "former parsonage in Riverside, California",
     "startDate": null,
     "year": null,
@@ -7340,7 +7472,7 @@
     "historicName": "Former Aurea Vista Hotel",
     "lat": 33.9804244,
     "lon": -117.3721681,
-    "description": "Designed by Riverside architect G.  Stanley Wilson and completed in 1927, the Aurea Vista Hotel is a Spanish-Moorish  style building created primarily for long-term residential guests. Its richly  styled exterior reflects the popularity of Spanish and Mediterranean revival architecture in Riverside during the 1920s and Wilson’s important role in shaping the city’s architectural character.",
+    "description": "Designed by Riverside architect G. Stanley Wilson and completed in 1927, the Aurea Vista Hotel is a Spanish-Moorish style building created primarily for long-term residential guests. Its richly styled exterior reflects the popularity of Spanish and Mediterranean revival architecture in Riverside during the 1920s and Wilson’s important role in shaping the city’s architectural character.",
     "wikidataDescription": "historic commercial building and former hotel",
     "startDate": "1927",
     "year": 1927,
@@ -7369,8 +7501,12 @@
     "architectureStyles": [
       "moorish_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140766076",
@@ -7419,7 +7555,7 @@
     "historicName": "Former Casa de Anza Hotel & Apartments",
     "lat": 33.9861664,
     "lon": -117.3735717,
-    "description": "Casa de Anza developed around an earlier duplex that was moved to the site about 1923. In 1939, architect G.  Stanley Wilson designed the Spanish Colonial Revival motel complex that incorporated the older building. The property reflects the rise of automobile tourism and roadside lodging in Riverside during the early twentieth century.",
+    "description": "Casa de Anza developed around an earlier duplex that was moved to the site about 1923. In 1939, architect G. Stanley Wilson designed the Spanish Colonial Revival motel complex that incorporated the older building. The property reflects the rise of automobile tourism and roadside lodging in Riverside during the early twentieth century.",
     "wikidataDescription": "historic motel in Riverside, California",
     "startDate": "1927",
     "year": 1927,
@@ -7512,7 +7648,7 @@
     "historicName": "Rockledge Cottage",
     "lat": 33.9241105,
     "lon": -117.3940385,
-    "description": "Built in 1901 as a one-story Craftsman residence for Englishman Hugh G. Newton, Rockledge Cottage was enlarged around 1910 with a second  story designed by architect Franklin P. Burnham, designer of the Riverside County Courthouse. New York banker William A. Lombard purchased the property in 1917 and gave it the name Rockledge Cottage.",
+    "description": "Built in 1901 as a one-story Craftsman residence for Englishman Hugh G. Newton, Rockledge Cottage was enlarged around 1910 with a second story designed by architect Franklin P. Burnham, designer of the Riverside County Courthouse. New York banker William A. Lombard purchased the property in 1917 and gave it the name Rockledge Cottage.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1901",
     "year": 1901,
@@ -7679,7 +7815,7 @@
     "historicName": "Henry M. Streeter House",
     "lat": 33.9539685,
     "lon": -117.4167035,
-    "description": "Designed and built by Henry A. Westbrook in 1888, this Victorian farmhouse was constructed for Henry M.  ster, a prominent Riverside attorney and politician.  ster served in both the California Assembly and Senate and authored the legislation that created Riverside County in 1893. The house is significant both for its architecture and for its association with one of the county’s principal founders.",
+    "description": "Designed and built by Henry A. Westbrook in 1888, this Victorian farmhouse was constructed for Henry M. ster, a prominent Riverside attorney and politician. ster served in both the California Assembly and Senate and authored the legislation that created Riverside County in 1893. The house is significant both for its architecture and for its association with one of the county’s principal founders.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1888",
     "year": 1888,
@@ -7880,8 +8016,12 @@
     "architectureStyles": [
       "italianate"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140187530",
@@ -8009,7 +8149,7 @@
     "historicName": "J. R. Willis Building",
     "lat": 33.9772321,
     "lon": -117.3789162,
-    "description": "Designed by G.  Stanley Wilson in 1927 for the Bell Cleaning Company, this Spanish Colonial Revival commercial building reflects Riverside’s strong preference for Spanish and Mediterranean architectural forms during the 1920s. Originally built for a dry-cleaning business, it is one of Wilson’s surviving contributions to the city’s commercial Streetscape.",
+    "description": "Designed by G. Stanley Wilson in 1927 for the Bell Cleaning Company, this Spanish Colonial Revival commercial building reflects Riverside’s strong preference for Spanish and Mediterranean architectural forms during the 1920s. Originally built for a dry-cleaning business, it is one of Wilson’s surviving contributions to the city’s commercial Streetscape.",
     "wikidataDescription": "historic building in Riverside, California",
     "startDate": "1927",
     "year": 1927,
@@ -8222,8 +8362,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Colony Heights Historic District"
+    ],
+    "historicDistrict": [
+      "Colony Heights Historic District"
+    ],
     "notableResidents": [],
     "address": "4465 6th Street Riverside CA",
     "wikidata": "Q140878996",
@@ -8276,7 +8420,7 @@
     "historicName": "First United Brethren in Christ",
     "lat": 33.9797178,
     "lon": -117.3634253,
-    "description": "Built in 1887, this Gothic Revival church is identified by the City as Riverside’s second-oldest surviving church building. Its  Steeply pitched form and pointed-arch detailing preserve an important example of the modest ecclesiastical architecture constructed during Riverside’s early development.",
+    "description": "Built in 1887, this Gothic Revival church is identified by the City as Riverside’s second-oldest surviving church building. Its Steeply pitched form and pointed-arch detailing preserve an important example of the modest ecclesiastical architecture constructed during Riverside’s early development.",
     "wikidataDescription": "historic church in Riverside, California",
     "startDate": "1887",
     "year": 1887,
@@ -8361,7 +8505,7 @@
     "historicName": "Former Irving School",
     "lat": 33.970829,
     "lon": -117.3662836,
-    "description": "The surviving Craftsman-style school building was constructed in 1917. A Streamline Moderne auditorium designed by G.  Stanley Wilson was added in 1940. The campus once contained nine buildings, but a 1955 fire destroyed the others, leaving these structures as the principal remnants of the historic school.",
+    "description": "The surviving Craftsman-style school building was constructed in 1917. A Streamline Moderne auditorium designed by G. Stanley Wilson was added in 1940. The campus once contained nine buildings, but a 1955 fire destroyed the others, leaving these structures as the principal remnants of the historic school.",
     "wikidataDescription": "historic school buildings in Riverside, California",
     "startDate": "1917",
     "year": 1917,
@@ -8549,8 +8693,12 @@
     "architectureStyles": [
       "mediterranean_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140650834",
@@ -8596,7 +8744,7 @@
     "historicName": "Benjamin Rockhold Family House",
     "lat": 33.9918311,
     "lon": -117.3816755,
-    "description": "Built in 1906, this distinctive residence combines Swiss Chalet and Craftsman influences. The house originally  stood at 4220 Lemon Street and was moved to Indian Hill Road in 1998. Benjamin Rockhold and his brother John established the Rockhold Brothers Grocery in 1889, linking the house to one of Riverside’s early commercial families.",
+    "description": "Built in 1906, this distinctive residence combines Swiss Chalet and Craftsman influences. The house originally stood at 4220 Lemon Street and was moved to Indian Hill Road in 1998. Benjamin Rockhold and his brother John established the Rockhold Brothers Grocery in 1889, linking the house to one of Riverside’s early commercial families.",
     "wikidataDescription": "historical house in Riverside, California",
     "startDate": "1906",
     "year": 1906,
@@ -8640,8 +8788,12 @@
       "craftsman",
       "swiss_chalet"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mount Rubidoux Historic District"
+    ],
+    "historicDistrict": [
+      "Mount Rubidoux Historic District"
+    ],
     "notableResidents": [],
     "address": "4581 Indian Hill Road Riverside CA",
     "wikidata": "Q139257161",
@@ -8694,7 +8846,7 @@
     "historicName": "Santa Fe Depot",
     "lat": 33.9793087,
     "lon": -117.3674515,
-    "description": "Built in the 1920s for the Atchison, Topeka & Santa Fe Railway, this Pueblo Revival depot replaced an earlier Victorian  station on the same site. The City’s landmark plaque credits C. S. Gilman and M. R. Mohr of Los Angeles with its design. Its massed  stucco walls and Southwestern forms reflect the architectural identity adopted by the Santa Fe across the region. Scheduled passenger service ended in 1968.",
+    "description": "Built in the 1920s for the Atchison, Topeka & Santa Fe Railway, this Pueblo Revival depot replaced an earlier Victorian station on the same site. The City’s landmark plaque credits C. S. Gilman and M. R. Mohr of Los Angeles with its design. Its massed stucco walls and Southwestern forms reflect the architectural identity adopted by the Santa Fe across the region. Scheduled passenger service ended in 1968.",
     "wikidataDescription": "former railroad station in Riverside, California",
     "startDate": "1924",
     "year": 1924,
@@ -8736,8 +8888,12 @@
     "architectureStyles": [
       "pueblo_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Seventh Street Historic District"
+    ],
+    "historicDistrict": [
+      "Seventh Street Historic District"
+    ],
     "notableResidents": [],
     "address": "3750 Santa Fe Street Riverside CA",
     "wikidata": "Q140588309",
@@ -8792,7 +8948,7 @@
     "historicName": "Elmer A. Day House",
     "lat": 33.9866703,
     "lon": -117.3742787,
-    "description": "Built in 1895 for horticulturist Elmer A. Day, this Folk Victorian residence originally  stood on Eighth Street, now University Avenue, amid citrus groves. As downtown Riverside became increasingly commercial, the house was moved to its present Fourth Street location in 1911. Its relocation reflects the transition of central Riverside from an agricultural settlement into a growing commercial city.",
+    "description": "Built in 1895 for horticulturist Elmer A. Day, this Folk Victorian residence originally stood on Eighth Street, now University Avenue, amid citrus groves. As downtown Riverside became increasingly commercial, the house was moved to its present Fourth Street location in 1911. Its relocation reflects the transition of central Riverside from an agricultural settlement into a growing commercial city.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1895",
     "year": 1895,
@@ -8971,8 +9127,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Colony Heights Historic District"
+    ],
+    "historicDistrict": [
+      "Colony Heights Historic District"
+    ],
     "notableResidents": [],
     "address": "4462 6th Street Riverside CA",
     "wikidata": "Q140690581",
@@ -9064,8 +9224,12 @@
     "architectureStyles": [
       "craftsman"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mount Rubidoux Historic District"
+    ],
+    "historicDistrict": [
+      "Mount Rubidoux Historic District"
+    ],
     "notableResidents": [],
     "address": "4536 Beacon Way Riverside CA 92501",
     "wikidata": "Q140892425",
@@ -9158,8 +9322,12 @@
     "architectureStyles": [
       "spanish_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Wood Streets Historic District"
+    ],
+    "historicDistrict": [
+      "Wood Streets Historic District"
+    ],
     "notableResidents": [],
     "address": "3504 Larchwood Place Riverside CA 92506",
     "wikidata": "Q140745351",
@@ -9235,8 +9403,12 @@
     "architectureStyles": [
       "neoclassical"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Heritage Square Historic District"
+    ],
+    "historicDistrict": [
+      "Heritage Square Historic District"
+    ],
     "notableResidents": [],
     "address": "3245 Orange Street Riverside CA",
     "wikidata": "Q140877874",
@@ -9533,7 +9705,7 @@
     "historicName": "Piddington House",
     "lat": 33.9936451,
     "lon": -117.3769807,
-    "description": "Designed by architect Henry L. A. Jekel and built in 1927 by John V. Philbrick for Alfred A. and Erminie Piddington, this Spanish Colonial Revival residence  stands in the Fairmount Heights subdivision overlooking Riverside’s historic North Hill quarry. Alfred Piddington worked for the Riverside Press and Enterprise for forty-six years and became the newspaper’s editor in 1933. The house is an important example of Jekel’s residential work in Riverside.",
+    "description": "Designed by architect Henry L. A. Jekel and built in 1927 by John V. Philbrick for Alfred A. and Erminie Piddington, this Spanish Colonial Revival residence stands in the Fairmount Heights subdivision overlooking Riverside’s historic North Hill quarry. Alfred Piddington worked for the Riverside Press and Enterprise for forty-six years and became the newspaper’s editor in 1933. The house is an important example of Jekel’s residential work in Riverside.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1927",
     "year": 1927,
@@ -9574,8 +9746,12 @@
     "architectureStyles": [
       "spanish_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "North Hill Historic District"
+    ],
+    "historicDistrict": [
+      "North Hill Historic District"
+    ],
     "notableResidents": [],
     "address": "4385 Houghton Avenue Riverside CA 92501",
     "wikidata": "Q140902179",
@@ -9627,7 +9803,7 @@
     "historicName": "Lillian M. Spurgeon House",
     "lat": 33.9895169,
     "lon": -117.386092,
-    "description": "Designed in 1927 by architect Robert H. Spurgeon for his mother, Lillian M. Spurgeon, this Spanish Colonial Revival residence is an excellent example of the  style’s adaptation to domestic architecture in Riverside. Spurgeon practiced in New York, Los Angeles, Riverside and Santa Barbara, with much of his career centered in Riverside. The house is notable both for its architectural quality and for its association with one of the city’s important twentieth-century architects.",
+    "description": "Designed in 1927 by architect Robert H. Spurgeon for his mother, Lillian M. Spurgeon, this Spanish Colonial Revival residence is an excellent example of the style’s adaptation to domestic architecture in Riverside. Spurgeon practiced in New York, Los Angeles, Riverside and Santa Barbara, with much of his career centered in Riverside. The house is notable both for its architectural quality and for its association with one of the city’s important twentieth-century architects.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1927",
     "year": 1927,
@@ -9666,8 +9842,12 @@
     "architectureStyles": [
       "spanish_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mount Rubidoux Historic District"
+    ],
+    "historicDistrict": [
+      "Mount Rubidoux Historic District"
+    ],
     "notableResidents": [],
     "address": "4648 Ladera Lane Riverside CA 92501",
     "wikidata": "Q140928251",
@@ -9721,7 +9901,7 @@
     "historicName": "R. D. Brough–Harry W. Hammond House",
     "lat": 33.9870558,
     "lon": -117.3833887,
-    "description": "Constructed in 1908, this Craftsman residence is significant both for its architecture and for its association with Harry W. Hammond, a longtime principal of the Riverside Press. Hammond lived here for seventeen years during a forty-nine-year career with the newspaper. The house is a strong example of the Craftsman  style that became popular in Riverside during the early twentieth century.",
+    "description": "Constructed in 1908, this Craftsman residence is significant both for its architecture and for its association with Harry W. Hammond, a longtime principal of the Riverside Press. Hammond lived here for seventeen years during a forty-nine-year career with the newspaper. The house is a strong example of the Craftsman style that became popular in Riverside during the early twentieth century.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1908",
     "year": 1908,
@@ -9760,8 +9940,12 @@
     "architectureStyles": [
       "craftsman"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Seventh Street Historic District"
+    ],
+    "historicDistrict": [
+      "Seventh Street Historic District"
+    ],
     "notableResidents": [],
     "address": "4480 Mission Inn Avenue Unit 92501 Riverside CA",
     "wikidata": "Q140928358",
@@ -9815,7 +9999,7 @@
     "historicName": "John Swanson House",
     "lat": 33.949471,
     "lon": -117.404425,
-    "description": "Built by John Swanson about 1906, this residence is an unusual example of transitional architecture in Riverside. Its design combines Victorian, Classical Revival and Arts and Crafts influences, illustrating the changing architectural tastes of the early twentieth century. The Cultural Heritage Board identified it as one of the city’s most distinctive surviving examples of this  stylistic transition.",
+    "description": "Built by John Swanson about 1906, this residence is an unusual example of transitional architecture in Riverside. Its design combines Victorian, Classical Revival and Arts and Crafts influences, illustrating the changing architectural tastes of the early twentieth century. The Cultural Heritage Board identified it as one of the city’s most distinctive surviving examples of this stylistic transition.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1900",
     "year": 1900,
@@ -9945,8 +10129,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mission Inn Historic District"
+    ],
+    "historicDistrict": [
+      "Mission Inn Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140187508",
@@ -10022,10 +10210,12 @@
       "spanish_revival"
     ],
     "historicDistricts": [
-      "Seventh Street Historic District"
+      "Seventh Street Historic District",
+      "Mount Rubidoux Historic District"
     ],
     "historicDistrict": [
-      "Seventh Street Historic District"
+      "Seventh Street Historic District",
+      "Mount Rubidoux Historic District"
     ],
     "notableResidents": [],
     "address": "4527 Mission Inn Avenue Riverside CA",
@@ -10121,8 +10311,12 @@
     "architectureStyles": [
       "spanish_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Wood Streets Historic District"
+    ],
+    "historicDistrict": [
+      "Wood Streets Historic District"
+    ],
     "notableResidents": [],
     "address": "3456 Ramona Drive Riverside CA 92506",
     "wikidata": "Q140745785",
@@ -10174,7 +10368,7 @@
     "historicName": "C. O. Evans House",
     "lat": 33.9915663,
     "lon": -117.3832949,
-    "description": "Designed and built in 1908 by Riverside architect G.  Stanley Wilson for Charles Orrick Evans and his family, this residence combines California bungalow forms with Tudor influences. Constructed of redwood, brick and concrete, it is an important example of Wilson’s early residential work. Evans was a prominent Riverside businessman and civic figure, adding an important historical association to the house’s architectural significance.",
+    "description": "Designed and built in 1908 by Riverside architect G. Stanley Wilson for Charles Orrick Evans and his family, this residence combines California bungalow forms with Tudor influences. Constructed of redwood, brick and concrete, it is an important example of Wilson’s early residential work. Evans was a prominent Riverside businessman and civic figure, adding an important historical association to the house’s architectural significance.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1908",
     "year": 1908,
@@ -10215,8 +10409,12 @@
     "architectureStyles": [
       "craftsman"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mount Rubidoux Historic District"
+    ],
+    "historicDistrict": [
+      "Mount Rubidoux Historic District"
+    ],
     "notableResidents": [],
     "address": "4622 Indian Hill Road Riverside CA 92501",
     "wikidata": "Q140927703",
@@ -10271,7 +10469,7 @@
     "historicName": "Five Points Intersection",
     "lat": 33.9191047,
     "lon": -117.4886435,
-    "description": "The Five Points intersection became the commercial center of La Sierra during and after World War II, when rapid residential and business development transformed the area.  stores, offices and other services clustered around the meeting of La Sierra Avenue, Pierce Street, Hole Avenue and Bushnell Avenue. Five Points functioned as La Sierra’s historic downtown and as the western gateway to Riverside, La Sierra University and nearby Camp Anza. City planning documents continue to recognize the intersection as City Landmark No. 118.",
+    "description": "The Five Points intersection became the commercial center of La Sierra during and after World War II, when rapid residential and business development transformed the area. stores, offices and other services clustered around the meeting of La Sierra Avenue, Pierce Street, Hole Avenue and Bushnell Avenue. Five Points functioned as La Sierra’s historic downtown and as the western gateway to Riverside, La Sierra University and nearby Camp Anza. City planning documents continue to recognize the intersection as City Landmark No. 118.",
     "wikidataDescription": "historic intersection in Riverside, California",
     "startDate": null,
     "year": null,
@@ -10363,8 +10561,12 @@
     "architectureStyles": [
       "tudor_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "North Hill Historic District"
+    ],
+    "historicDistrict": [
+      "North Hill Historic District"
+    ],
     "notableResidents": [],
     "address": "3105 Pine Street Riverside CA 92501",
     "wikidata": "Q140800730",
@@ -10898,7 +11100,7 @@
     "historicName": "Philip Esbensen House",
     "lat": 33.9707452,
     "lon": -117.3110073,
-    "description": "Architect Philip Esbensen designed this Midcentury modern post-and-beam residence for his own family in 1965. Built on a  steep hillside, the house uses simple geometric forms, strong horizontal massing, exposed structural elements and expansive floor-to-ceiling glazing to connect its interior with the surrounding landscape. The City identified it as an exceptionally intact example of Riverside’s postwar Modernist residential architecture and one of the city’s last significant examples of the post-and-beam type.",
+    "description": "Architect Philip Esbensen designed this Midcentury modern post-and-beam residence for his own family in 1965. Built on a steep hillside, the house uses simple geometric forms, strong horizontal massing, exposed structural elements and expansive floor-to-ceiling glazing to connect its interior with the surrounding landscape. The City identified it as an exceptionally intact example of Riverside’s postwar Modernist residential architecture and one of the city’s last significant examples of the post-and-beam type.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1965",
     "year": 1965,
@@ -11064,7 +11266,7 @@
     "historicName": "Wells–O’Toole House",
     "lat": 33.960643,
     "lon": -117.3542091,
-    "description": "Built in 1926 overlooking the Victoria Club golf course, this Spanish Colonial Revival residence was designed by Riverside architect Robert H. Spurgeon, Jr. Character-defining features include  stucco walls, a clay-tile roof, a round entry tower, cantilevered balcony, wood-framed windows, heavy timber beams, wrought-iron details, and  stained glass. The house later became closely associated with artist and preservation activist Patsy O’Toole, who owned it from 1948 to 1971. In 1969 it served as the first headquarters of the newly founded Friends of the Mission Inn, linking the property directly to Riverside’s modern historic-preservation movement.",
+    "description": "Built in 1926 overlooking the Victoria Club golf course, this Spanish Colonial Revival residence was designed by Riverside architect Robert H. Spurgeon, Jr. Character-defining features include stucco walls, a clay-tile roof, a round entry tower, cantilevered balcony, wood-framed windows, heavy timber beams, wrought-iron details, and stained glass. The house later became closely associated with artist and preservation activist Patsy O’Toole, who owned it from 1948 to 1971. In 1969 it served as the first headquarters of the newly founded Friends of the Mission Inn, linking the property directly to Riverside’s modern historic-preservation movement.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1926",
     "year": 1926,
@@ -11162,7 +11364,7 @@
     "historicName": "“Acadia Grove” James E. & Jessie C. Shaw House",
     "lat": 33.9128243,
     "lon": -117.4106477,
-    "description": "Built in 1899 for James Edward and Jessie Cameron Shaw, this Foursquare residence originally  stood on a ten-acre orange grove in Arlington Heights. James Shaw came to Riverside from Nova Scotia with his family in 1892 and purchased the property that same year. He took out a $3,200 building permit in October 1899, shortly after marrying Jessie Cameron, whom he brought west from Nova Scotia. Shaw became a successful orange grower and remained on the property until his death in 1930. Jessie died in 1933. The couple had no children and are buried at Olivewood Memorial Park. The original ten-acre grove was divided into two five-acre parcels in 1979; the house remains on the northerly parcel.",
+    "description": "Built in 1899 for James Edward and Jessie Cameron Shaw, this Foursquare residence originally stood on a ten-acre orange grove in Arlington Heights. James Shaw came to Riverside from Nova Scotia with his family in 1892 and purchased the property that same year. He took out a $3,200 building permit in October 1899, shortly after marrying Jessie Cameron, whom he brought west from Nova Scotia. Shaw became a successful orange grower and remained on the property until his death in 1930. Jessie died in 1933. The couple had no children and are buried at Olivewood Memorial Park. The original ten-acre grove was divided into two five-acre parcels in 1979; the house remains on the northerly parcel.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1899",
     "year": 1899,
@@ -11306,7 +11508,7 @@
     "historicName": "Willard & Elizabeth Winder House",
     "lat": 33.9606793,
     "lon": -117.3710587,
-    "description": "Built in 1954–55 for Riverside attorney Willard H. Winder and his family, this one-story residence was constructed by prominent local builder Harry Marsh. Winder, born in Riverside in 1915,  studied law at Hastings and returned to his hometown to establish a private legal practice. The original City building permit describes a six-room, approximately 2,130-square-foot house with an attached garage. Set on a generous lot near Victoria Avenue, the residence reflects Riverside’s postwar residential development and the continuity of an established local family within the city.",
+    "description": "Built in 1954–55 for Riverside attorney Willard H. Winder and his family, this one-story residence was constructed by prominent local builder Harry Marsh. Winder, born in Riverside in 1915, studied law at Hastings and returned to his hometown to establish a private legal practice. The original City building permit describes a six-room, approximately 2,130-square-foot house with an attached garage. Set on a generous lot near Victoria Avenue, the residence reflects Riverside’s postwar residential development and the continuity of an established local family within the city.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1955",
     "year": 1955,
@@ -11467,7 +11669,7 @@
     "historicName": "Former Camp Anza Officer’s Club",
     "lat": 33.9403035,
     "lon": -117.4622299,
-    "description": "Built in 1942, the Camp Anza Officers Club is one of the most significant surviving buildings from Riverside’s World War II Army installation. Designed in the utilitarian Military Cantonment  style, it served officers  stationed at Camp Anza and later became known as the Moose Lodge. Before the Army acquired the site in 1942, the property formed part of the Willits J. Hole Ranch, where the surrounding acreage was used primarily for barley and wheat farming on lands historically associated with Rancho La Sierra. After decades of alteration and changing use, the building was rehabilitated as part of the Home Front at Camp Anza veterans’ housing development and today serves as its community center.",
+    "description": "Built in 1942, the Camp Anza Officers Club is one of the most significant surviving buildings from Riverside’s World War II Army installation. Designed in the utilitarian Military Cantonment style, it served officers stationed at Camp Anza and later became known as the Moose Lodge. Before the Army acquired the site in 1942, the property formed part of the Willits J. Hole Ranch, where the surrounding acreage was used primarily for barley and wheat farming on lands historically associated with Rancho La Sierra. After decades of alteration and changing use, the building was rehabilitated as part of the Home Front at Camp Anza veterans’ housing development and today serves as its community center.",
     "wikidataDescription": "historic military building in Riverside, California",
     "startDate": "1942",
     "year": 1942,
@@ -11637,7 +11839,7 @@
     "historicName": "Former Main Library",
     "lat": 33.9827589,
     "lon": -117.371588,
-    "description": "Completed during Riverside’s postwar expansion, the former Main Library is an important local example of New Formalism. Its symmetrical composition, broad projecting roofline, brick walls and distinctive patterned concrete screens give the building a monumental but restrained civic character. City historic-resource  studies identified the library as eligible for landmark designation for its architecture and its role in Riverside’s twentieth-century civic development.",
+    "description": "Completed during Riverside’s postwar expansion, the former Main Library is an important local example of New Formalism. Its symmetrical composition, broad projecting roofline, brick walls and distinctive patterned concrete screens give the building a monumental but restrained civic character. City historic-resource studies identified the library as eligible for landmark designation for its architecture and its role in Riverside’s twentieth-century civic development.",
     "wikidataDescription": "former library in Riverside, California",
     "startDate": "1964",
     "year": 1964,
@@ -11663,10 +11865,12 @@
       "midcentury_modern"
     ],
     "historicDistricts": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "historicDistrict": [
-      "Mission Inn Historic District"
+      "Mission Inn Historic District",
+      "Seventh Street Historic District"
     ],
     "notableResidents": [],
     "address": "3581 Mission Inn Avenue Riverside CA 92501",
@@ -11823,7 +12027,7 @@
     "historicName": "“Bigelow’s Bungalow”",
     "lat": 33.9791429,
     "lon": -117.3930297,
-    "description": "Built in 1911 for George Tyler Bigelow, this rustic California Craftsman bungalow was designed by architect Lester S. Moore and constructed by Riverside’s Cresmer Manufacturing Company. One of the early residences in the Huntington Park subdivision on Mount Rubidoux, the house was oriented to take advantage of sweeping views over downtown Riverside and the surrounding mountains. Granite blasted from the hillside to create the building site was reused for winding  stairways, retaining walls, terraces, and other landscape features, giving the property a strong connection to its setting. Broad porches, tall windows, hardwood floors, extensive woodwork, and two fireplaces further express the Arts and Crafts character of the house.",
+    "description": "Built in 1911 for George Tyler Bigelow, this rustic California Craftsman bungalow was designed by architect Lester S. Moore and constructed by Riverside’s Cresmer Manufacturing Company. One of the early residences in the Huntington Park subdivision on Mount Rubidoux, the house was oriented to take advantage of sweeping views over downtown Riverside and the surrounding mountains. Granite blasted from the hillside to create the building site was reused for winding stairways, retaining walls, terraces, and other landscape features, giving the property a strong connection to its setting. Broad porches, tall windows, hardwood floors, extensive woodwork, and two fireplaces further express the Arts and Crafts character of the house.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1911",
     "year": 1911,
@@ -11982,7 +12186,7 @@
     "historicName": "“The Harbor”",
     "lat": 33.9932091,
     "lon": -117.3772147,
-    "description": "Designed by Henry L. A. Jekel around 1931, The Harbor is a Normandy-inspired residence distinguished by an elaborate nautical theme. Built for the Parker family, the house incorporates porthole windows, ship motifs, leaded glass, massive timber beams, and extensive handcrafted woodwork. Its dramatic interiors include a soaring living room, monumental  stone fireplace, and dining-room cabinetry concealing a hidden bar. The Harbor is one of Jekel’s most imaginative Riverside residences and a notable example of his highly individualized approach to period-revival architecture.",
+    "description": "Designed by Henry L. A. Jekel around 1931, The Harbor is a Normandy-inspired residence distinguished by an elaborate nautical theme. Built for the Parker family, the house incorporates porthole windows, ship motifs, leaded glass, massive timber beams, and extensive handcrafted woodwork. Its dramatic interiors include a soaring living room, monumental stone fireplace, and dining-room cabinetry concealing a hidden bar. The Harbor is one of Jekel’s most imaginative Riverside residences and a notable example of his highly individualized approach to period-revival architecture.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1931",
     "year": 1931,
@@ -12005,8 +12209,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "North Hill Historic District"
+    ],
+    "historicDistrict": [
+      "North Hill Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140917320",
@@ -12119,7 +12327,7 @@
     "historicName": "Former Freeland Tractor & Equipment Company",
     "lat": 33.9802408,
     "lon": -117.3689363,
-    "description": "Built in 1929 for James E. Freeland’s tractor and equipment business, this Spanish Colonial Revival showroom was designed around the display of large-scale agricultural machinery. Tall windows facing Seventh Street—now Mission Inn Avenue—showcased Caterpillar tractors, Killefer tillage tools, Holt harvesters, and other equipment. The building occupied a strategic location along the pedestrian route between downtown and the railroad  station, at the transition from Riverside’s original Mile Square to the more rural landscape beyond.",
+    "description": "Built in 1929 for James E. Freeland’s tractor and equipment business, this Spanish Colonial Revival showroom was designed around the display of large-scale agricultural machinery. Tall windows facing Seventh Street—now Mission Inn Avenue—showcased Caterpillar tractors, Killefer tillage tools, Holt harvesters, and other equipment. The building occupied a strategic location along the pedestrian route between downtown and the railroad station, at the transition from Riverside’s original Mile Square to the more rural landscape beyond.",
     "wikidataDescription": "historic commercial building in Riverside, California",
     "startDate": "1929",
     "year": 1929,
@@ -12143,8 +12351,12 @@
     "designers": [],
     "designer": [],
     "architectureStyles": [],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Seventh Street Historic District"
+    ],
+    "historicDistrict": [
+      "Seventh Street Historic District"
+    ],
     "notableResidents": [],
     "address": null,
     "wikidata": "Q140917556",
@@ -12193,7 +12405,7 @@
     "historicName": "E. T. Wall Packing House #2",
     "lat": 33.9846744,
     "lon": -117.3646993,
-    "description": "Located immediately north of E. T. Wall Packing House #1, this second surviving packing house illustrates the growth of the company’s Riverside citrus operations and the concentration of packing,  storage, and shipping facilities along the Vine Street rail corridor. Together, the two buildings form an unusually intact reminder of the industrial infrastructure that moved Riverside citrus from local groves to national markets.",
+    "description": "Located immediately north of E. T. Wall Packing House #1, this second surviving packing house illustrates the growth of the company’s Riverside citrus operations and the concentration of packing, storage, and shipping facilities along the Vine Street rail corridor. Together, the two buildings form an unusually intact reminder of the industrial infrastructure that moved Riverside citrus from local groves to national markets.",
     "wikidataDescription": "historic building in Riverside, California",
     "startDate": null,
     "year": null,
@@ -12264,7 +12476,7 @@
     "historicName": "David S. Bell House",
     "lat": 33.9936351,
     "lon": -117.3778892,
-    "description": "Originally built in 1924 as a one-story Spanish Colonial Revival residence for David and Miriam Bell, the house was designed by Henry L. A. Jekel. David Bell managed L. V. W. Brown’s citrus-packing operations in the region. As the Bell family grew, they commissioned G.  Stanley Wilson in 1933 to add a second  story, substantially transforming the house and restyling it in the Monterey Revival mode. The resulting residence is an unusual example in Riverside of a house whose present architectural character reflects the work of two major local architects at different  stages of its development. The Bell family remained in the house for more than thirty years.",
+    "description": "Originally built in 1924 as a one-story Spanish Colonial Revival residence for David and Miriam Bell, the house was designed by Henry L. A. Jekel. David Bell managed L. V. W. Brown’s citrus-packing operations in the region. As the Bell family grew, they commissioned G. Stanley Wilson in 1933 to add a second story, substantially transforming the house and restyling it in the Monterey Revival mode. The resulting residence is an unusual example in Riverside of a house whose present architectural character reflects the work of two major local architects at different stages of its development. The Bell family remained in the house for more than thirty years.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1924",
     "year": 1924,
@@ -12305,8 +12517,12 @@
     "architectureStyles": [
       "monterey_revival"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "North Hill Historic District"
+    ],
+    "historicDistrict": [
+      "North Hill Historic District"
+    ],
     "notableResidents": [],
     "address": "4428 Houghton Avenue Riverside CA 92501",
     "wikidata": "Q140963340",
@@ -12523,7 +12739,7 @@
     "historicName": "Powell–Wheeler House",
     "lat": 33.9452565,
     "lon": -117.4060229,
-    "description": "Designed by Henry L. A. Jekel and constructed in 1930 for Percy and Margaret Powell, this Monterey Revival residence combines Spanish Colonial influences with the broad balconies and restrained forms associated with the  style. Powell was active in Riverside beautification efforts, including projects along Magnolia Avenue. The house was later owned by physician Dr. Omer Wheeler, who served as president of the California Medical Board in the 1950s.",
+    "description": "Designed by Henry L. A. Jekel and constructed in 1930 for Percy and Margaret Powell, this Monterey Revival residence combines Spanish Colonial influences with the broad balconies and restrained forms associated with the style. Powell was active in Riverside beautification efforts, including projects along Magnolia Avenue. The house was later owned by physician Dr. Omer Wheeler, who served as president of the California Medical Board in the 1950s.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1930",
     "year": 1930,
@@ -12604,7 +12820,7 @@
     "historicName": "Walter Verley House",
     "lat": 33.957567,
     "lon": -117.4007765,
-    "description": "Built in 1919, the Walter Verley House is a rare Riverside example of the Airplane Bungalow, a distinctive variation of Craftsman architecture. Its defining feature is the small second-story “pop-up,” set back from the first floor beneath a low-pitched gable roof. The house also displays strong horizontal lines, Asian architectural influences, wide overhanging eaves, gable-end outlookers, wood-shingle and  stucco cladding, original wood-framed windows, and an open porch supported by square posts on battered piers. Walter Franklin Verley, for whom the house is named, was a Riverside automobile mechanic who later worked for Lockheed Aircraft during World War II.",
+    "description": "Built in 1919, the Walter Verley House is a rare Riverside example of the Airplane Bungalow, a distinctive variation of Craftsman architecture. Its defining feature is the small second-story “pop-up,” set back from the first floor beneath a low-pitched gable roof. The house also displays strong horizontal lines, Asian architectural influences, wide overhanging eaves, gable-end outlookers, wood-shingle and stucco cladding, original wood-framed windows, and an open porch supported by square posts on battered piers. Walter Franklin Verley, for whom the house is named, was a Riverside automobile mechanic who later worked for Lockheed Aircraft during World War II.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1919",
     "year": 1919,
@@ -12833,7 +13049,7 @@
     "historicName": "Mercantile Hall & Orange Valley Masonic Lodge #13",
     "lat": 33.9738664,
     "lon": -117.3676345,
-    "description": "Built and opened in 1905 by David  stokes and other Black investors, Mercantile Hall became an important commercial and social center for Riverside’s African American community.  stokes and Aaron Wiley operated a grocery on the first floor, alongside other businesses, while the upper floor provided meeting space for community organizations and Black fraternal orders, including Orange Valley Masonic Lodge No. 13. Contemporary accounts described the hall as one of Riverside’s most ambitious Black-owned enterprises.",
+    "description": "Built and opened in 1905 by David stokes and other Black investors, Mercantile Hall became an important commercial and social center for Riverside’s African American community. stokes and Aaron Wiley operated a grocery on the first floor, alongside other businesses, while the upper floor provided meeting space for community organizations and Black fraternal orders, including Orange Valley Masonic Lodge No. 13. Contemporary accounts described the hall as one of Riverside’s most ambitious Black-owned enterprises.",
     "wikidataDescription": "historic clubhouse in Riverside, California",
     "startDate": "1902",
     "year": 1902,
@@ -12905,7 +13121,7 @@
     "historicName": "Boyd House",
     "lat": 33.9860422,
     "lon": -117.3869997,
-    "description": "Designed in 1957 by architect Charles O. Matcham and completed in 1959 by builder Harry Marsh for Philip and Dorothy Boyd, this Hollywood Regency residence remains remarkably intact. Philip Boyd was a businessman, former mayor of Palm Springs,  state legislator and a leading advocate for the establishment of the University of California, Riverside, later serving as a UC Regent. Dorothy Boyd was also active in Riverside civic and charitable organizations. The house is significant for both its architectural character and its association with a couple who played an important role in UCR’s development.",
+    "description": "Designed in 1957 by architect Charles O. Matcham and completed in 1959 by builder Harry Marsh for Philip and Dorothy Boyd, this Hollywood Regency residence remains remarkably intact. Philip Boyd was a businessman, former mayor of Palm Springs, state legislator and a leading advocate for the establishment of the University of California, Riverside, later serving as a UC Regent. Dorothy Boyd was also active in Riverside civic and charitable organizations. The house is significant for both its architectural character and its association with a couple who played an important role in UCR’s development.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1955",
     "year": 1955,
@@ -12986,7 +13202,7 @@
     "historicName": "Riverside City Hall",
     "lat": 33.980663583702594,
     "lon": -117.37548732201425,
-    "description": "Designed by the Riverside architectural firm Ruhnau, Evans and  steinmann, City Hall represents an unusual blend of Brutalism and New Formalism. Its flat roofs, raised plaza, repetitive geometric forms and curtain wall of arches temper the monumentality of Brutalist design with a more formal civic composition intended to complement nearby landmarks such as the Mission Inn and County Courthouse. The City designated the building for both its architecture and its association with one of Riverside’s most prominent mid-century architectural firms.",
+    "description": "Designed by the Riverside architectural firm Ruhnau, Evans, and Steinmann, City Hall represents an unusual blend of Brutalism and New Formalism. Its flat roofs, raised plaza, repetitive geometric forms and curtain wall of arches temper the monumentality of Brutalist design with a more formal civic composition intended to complement nearby landmarks such as the Mission Inn and County Courthouse. The City designated the building for both its architecture and its association with one of Riverside’s most prominent midcentury architectural firms.",
     "wikidataDescription": "Current city hall of Riverside, California",
     "startDate": "1975",
     "year": 1975,
@@ -13092,7 +13308,7 @@
     "historicName": "Hays-Pattee House",
     "lat": 33.9899731,
     "lon": -117.384704,
-    "description": "Originally designed in 1903 by architect Franklin P. Burnham, the Hays-Pattee Residence began as an Arts and Crafts house with handcrafted detailing and a broad porch supported by substantial  stone columns. In 1912, architect Garrett Van Pelt Jr. designed a second-story addition that introduced Mission Revival features including  stucco walls, red clay tile roofing and arched windows. The resulting house is a distinctive blend of two important early twentieth-century architectural movements and represents the work of two notable Southern California architects.",
+    "description": "Originally designed in 1903 by architect Franklin P. Burnham, the Hays-Pattee Residence began as an Arts and Crafts house with handcrafted detailing and a broad porch supported by substantial stone columns. In 1912, architect Garrett Van Pelt Jr. designed a second-story addition that introduced Mission Revival features including stucco walls, red clay tile roofing and arched windows. The resulting house is a distinctive blend of two important early twentieth-century architectural movements and represents the work of two notable Southern California architects.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1903",
     "year": 1903,
@@ -13118,8 +13334,12 @@
       "mission_revival",
       "craftsman"
     ],
-    "historicDistricts": [],
-    "historicDistrict": [],
+    "historicDistricts": [
+      "Mount Rubidoux Historic District"
+    ],
+    "historicDistrict": [
+      "Mount Rubidoux Historic District"
+    ],
     "notableResidents": [],
     "address": "3611 Mount Rubidoux Drive Riverside CA 92501",
     "wikidata": "Q140933127",
@@ -13261,7 +13481,7 @@
     "historicName": "“Edie”",
     "lat": 33.9432067,
     "lon": -117.3699116,
-    "description": "Designed by Swiss-born architect E. Kurt  steinmann for Dr. Robert R. and Margaret R. Robinson and constructed in 1966–67, Edie is a well-preserved example of Midcentury modern residential design. The post-and-beam house features a flat roof, expansive glazing and a strong relationship between its interior spaces and surrounding landscape. The City found the residence significant both as an intact expression of Midcentury modern architecture and as a rare surviving Riverside residence by  steinmann, who later contributed to the design of Riverside City Hall and the Main Street pedestrian mall.",
+    "description": "Designed by Swiss-born architect E. Kurt steinmann for Dr. Robert R. and Margaret R. Robinson and constructed in 1966–67, Edie is a well-preserved example of Midcentury modern residential design. The post-and-beam house features a flat roof, expansive glazing and a strong relationship between its interior spaces and surrounding landscape. The City found the residence significant both as an intact expression of Midcentury modern architecture and as a rare surviving Riverside residence by steinmann, who later contributed to the design of Riverside City Hall and the Main Street pedestrian mall.",
     "wikidataDescription": "historic house in Riverside, California",
     "startDate": "1966",
     "year": 1966,

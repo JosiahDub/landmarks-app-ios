@@ -20,4 +20,5 @@ else
   echo "Note: $SOURCE_REPO/src/data not found; updating existing bundled JSON directly from Google Sheets."
 fi
 
+python3 "$SCRIPT_DIR/sync_wikidata_districts.py"
 python3 "$SCRIPT_DIR/sync_sheets.py"

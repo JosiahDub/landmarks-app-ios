@@ -14,6 +14,7 @@ struct LandmarkDetailView: View {
     @State private var lightboxStartIndex: Int?
     @State private var activeCreatorName: String?
     @State private var activeStyleKey: String?
+    @State private var activeDistrictName: String?
 
     init(landmark: Landmark) {
         self.landmark = landmark
@@ -205,6 +206,15 @@ struct LandmarkDetailView: View {
                         .environment(store)
                 }
             }
+            .sheet(isPresented: Binding(
+                get: { activeDistrictName != nil },
+                set: { if !$0 { activeDistrictName = nil } }
+            )) {
+                if let district = activeDistrictName {
+                    DistrictDetailView(districtName: district)
+                        .environment(store)
+                }
+            }
             .onChange(of: landmark.id) { _, _ in
                 currentLandmark = landmark
             }
@@ -325,8 +335,7 @@ struct LandmarkDetailView: View {
                 // Historic Districts in Figma Orange
                 ForEach(currentLandmark.historicDistricts, id: \.self) { district in
                     Button {
-                        store.filterByDistrict(district, jumpToMap: true)
-                        dismiss()
+                        activeDistrictName = district
                     } label: {
                         Text(district)
                             .font(.system(size: 16, weight: .regular))

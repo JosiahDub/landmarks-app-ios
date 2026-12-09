@@ -22,6 +22,7 @@
 		DE44529E93051E362CD5E9BA /* ORFComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1718D6FDE6C7F8DBE0057EC5 /* ORFComponents.swift */; };
 		940439F4406F84AE3AFA736F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B96C527F0AAB747295455625 /* ContentView.swift */; };
 		83E5AFDD8BA0768D8FE21EE8 /* CreatorDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C69B0F9D0E6F81DBAD3159BA /* CreatorDetailView.swift */; };
+		472ECFFBD2DDFDFA73073B68 /* DistrictDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CC577DE9DECA9FFD4D205C1 /* DistrictDetailView.swift */; };
 		16F3AACFF4F427EA54D88176 /* LandmarkDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FD846489247667516A5FC7 /* LandmarkDetailView.swift */; };
 		31CAA18D63632CBC478A742C /* PhotoLightboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0361C2F48CC79701BFBF0C6 /* PhotoLightboxView.swift */; };
 		0071CDD3ED5A92A8CF132EF0 /* StyleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921BDAD8AFC1EFB49F929C1F /* StyleDetailView.swift */; };
@@ -37,6 +38,7 @@
 		5F0EB2A854FD54E80A3D9D1B /* Assets.xcassets in Sources */ = {isa = PBXBuildFile; fileRef = D0CAE06BC3C5EF856B73E1B5 /* Assets.xcassets */; };
 		ABDCB2E2D6A3F9544C88386F /* landmarks.json in Sources */ = {isa = PBXBuildFile; fileRef = ACE2DB37E6A91463514888DA /* landmarks.json */; };
 		A8057FA5C7D496DE6CA79078 /* creators.json in Sources */ = {isa = PBXBuildFile; fileRef = 88C4639909955E6D3D122E38 /* creators.json */; };
+		06F18EC192122DF67F36CF92 /* historic_districts.json in Sources */ = {isa = PBXBuildFile; fileRef = F1F9969D22F8618F87EA8D66 /* historic_districts.json */; };
 		0290186356D113B98111D935 /* DataDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9BF16FF521B56560072D340 /* DataDecodingTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -69,6 +71,7 @@
 		1718D6FDE6C7F8DBE0057EC5 /* ORFComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ORFComponents.swift"; sourceTree = "<group>"; };
 		B96C527F0AAB747295455625 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView.swift"; sourceTree = "<group>"; };
 		C69B0F9D0E6F81DBAD3159BA /* CreatorDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CreatorDetailView.swift"; sourceTree = "<group>"; };
+		9CC577DE9DECA9FFD4D205C1 /* DistrictDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DistrictDetailView.swift"; sourceTree = "<group>"; };
 		17FD846489247667516A5FC7 /* LandmarkDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LandmarkDetailView.swift"; sourceTree = "<group>"; };
 		F0361C2F48CC79701BFBF0C6 /* PhotoLightboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PhotoLightboxView.swift"; sourceTree = "<group>"; };
 		921BDAD8AFC1EFB49F929C1F /* StyleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StyleDetailView.swift"; sourceTree = "<group>"; };
@@ -84,6 +87,7 @@
 		D0CAE06BC3C5EF856B73E1B5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		ACE2DB37E6A91463514888DA /* landmarks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "landmarks.json"; sourceTree = "<group>"; };
 		88C4639909955E6D3D122E38 /* creators.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "creators.json"; sourceTree = "<group>"; };
+		F1F9969D22F8618F87EA8D66 /* historic_districts.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "historic_districts.json"; sourceTree = "<group>"; };
 		A8C513BF606A0F9A6C6C9A8D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
 		E9BF16FF521B56560072D340 /* DataDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DataDecodingTests.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -154,6 +158,7 @@
 			children = (
 				ACE2DB37E6A91463514888DA,
 				88C4639909955E6D3D122E38,
+				F1F9969D22F8618F87EA8D66,
 			);
 			path = "Resources";
 			sourceTree = "<group>";
@@ -208,6 +213,7 @@
 			isa = PBXGroup;
 			children = (
 				C69B0F9D0E6F81DBAD3159BA,
+				9CC577DE9DECA9FFD4D205C1,
 				17FD846489247667516A5FC7,
 				F0361C2F48CC79701BFBF0C6,
 				921BDAD8AFC1EFB49F929C1F,
@@ -346,6 +352,7 @@
 				5F0EB2A854FD54E80A3D9D1B /* Assets.xcassets in Resources */,
 				ABDCB2E2D6A3F9544C88386F /* landmarks.json in Resources */,
 				A8057FA5C7D496DE6CA79078 /* creators.json in Resources */,
+				06F18EC192122DF67F36CF92 /* historic_districts.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -378,6 +385,7 @@
 				DE44529E93051E362CD5E9BA /* ORFComponents.swift in Sources */,
 				940439F4406F84AE3AFA736F /* ContentView.swift in Sources */,
 				83E5AFDD8BA0768D8FE21EE8 /* CreatorDetailView.swift in Sources */,
+				472ECFFBD2DDFDFA73073B68 /* DistrictDetailView.swift in Sources */,
 				16F3AACFF4F427EA54D88176 /* LandmarkDetailView.swift in Sources */,
 				31CAA18D63632CBC478A742C /* PhotoLightboxView.swift in Sources */,
 				0071CDD3ED5A92A8CF132EF0 /* StyleDetailView.swift in Sources */,

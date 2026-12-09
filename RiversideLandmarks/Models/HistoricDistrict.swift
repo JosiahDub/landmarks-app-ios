@@ -1,6 +1,6 @@
 import Foundation
 
-struct HistoricDistrictInfo: Identifiable, Hashable, Sendable {
+struct HistoricDistrictInfo: Identifiable, Hashable, Codable, Sendable {
     var id: String { name }
     let name: String
     let description: String
@@ -11,30 +11,81 @@ struct HistoricDistrictInfo: Identifiable, Hashable, Sendable {
         guard let wikidataUrl, !wikidataUrl.isEmpty else { return nil }
         return URL(string: wikidataUrl)
     }
+
+    /// Splits a description whose first line is a "Built ...; bounded by ..." summary
+    /// from the main narrative paragraphs.
+    var summaryLine: String? {
+        let lines = description
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        guard lines.count >= 2 else { return nil }
+        return lines[0]
+    }
+
+    var narrativeBody: String {
+        let lines = description
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        guard lines.count >= 2 else {
+            return description.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return lines.dropFirst().joined(separator: "\n\n")
+    }
 }
 
-enum HistoricDistrictsCatalog {
-    static let districts: [String: HistoricDistrictInfo] = [
-        "Mission Inn Historic District": HistoricDistrictInfo(
-            name: "Mission Inn Historic District",
-            description: "Historic downtown district centered around the Mission Inn and surrounding civic landmarks.",
-            wikidataId: "Q141335457",
-            wikidataUrl: "https://www.wikidata.org/wiki/Q141335457"
-        ),
-        "Seventh Street Historic District": HistoricDistrictInfo(
-            name: "Seventh Street Historic District",
-            description: "Historic corridor along Mission Inn Avenue (formerly Seventh Street) preserving early Riverside architecture.",
-            wikidataId: "Q141335553",
-            wikidataUrl: "https://www.wikidata.org/wiki/Q141335553"
-        ),
-    ]
+final class DistrictsDirectory: Sendable {
+    static let shared = DistrictsDirectory(records: DataLoader.loadHistoricDistricts())
 
-    static func info(for name: String) -> HistoricDistrictInfo {
-        districts[name] ?? HistoricDistrictInfo(
+    private let lookup: [String: HistoricDistrictInfo]
+    let allRecords: [HistoricDistrictInfo]
+
+    init(records: [HistoricDistrictInfo]) {
+        self.allRecords = records
+        var dict: [String: HistoricDistrictInfo] = [:]
+        for record in records {
+            let key = Self.normalizeKey(record.name)
+            if !key.isEmpty {
+                dict[key] = record
+            }
+        }
+        self.lookup = dict
+    }
+
+    static func normalizeKey(_ str: String) -> String {
+        str.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    func info(for name: String) -> HistoricDistrictInfo {
+        let key = Self.normalizeKey(name)
+        if let found = lookup[key] {
+            return found
+        }
+        return HistoricDistrictInfo(
             name: name,
             description: "Designated historic district in the City of Riverside.",
             wikidataId: nil,
             wikidataUrl: nil
         )
+    }
+
+    func applying(sheetDescriptions: [String: String]) -> DistrictsDirectory {
+        guard !sheetDescriptions.isEmpty else { return self }
+        var merged = lookup
+        for (rawName, rawDesc) in sheetDescriptions {
+            let trimmedName = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedDesc = rawDesc.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedName.isEmpty, !trimmedDesc.isEmpty else { continue }
+            let key = Self.normalizeKey(trimmedName)
+            let existing = merged[key]
+            merged[key] = HistoricDistrictInfo(
+                name: existing?.name ?? trimmedName,
+                description: trimmedDesc,
+                wikidataId: existing?.wikidataId,
+                wikidataUrl: existing?.wikidataUrl
+            )
+        }
+        return DistrictsDirectory(records: Array(merged.values))
     }
 }

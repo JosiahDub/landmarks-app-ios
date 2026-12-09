@@ -230,48 +230,58 @@ struct TagExplorerView: View {
     private var filteredDistricts: [DistrictSummary] {
         let all = store.districtSummaries
         guard !normalizedSearch.isEmpty else { return all }
-        return all.filter { $0.info.name.lowercased().contains(normalizedSearch) }
+        return all.filter {
+            $0.info.name.lowercased().contains(normalizedSearch)
+                || $0.info.description.lowercased().contains(normalizedSearch)
+        }
     }
 
     private var districtsList: some View {
         List(filteredDistricts) { item in
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(item.info.name)
-                        .font(.headline.weight(.bold))
-                    Spacer()
-                    BadgePill(
-                        text: "\(item.count) landmark\(item.count == 1 ? "" : "s")",
-                        foreground: HeritageTheme.exploreStyle,
-                        background: HeritageTheme.orfParchment
-                    )
+                        .font(.subheadline.weight(.bold))
+
+                    if let summaryLine = item.info.summaryLine, !summaryLine.isEmpty {
+                        Text(summaryLine)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+
+                    Text(item.info.narrativeBody)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
                 }
 
-                Text(item.info.description)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Spacer(minLength: 4)
 
-                HStack(spacing: 12) {
+                VStack(alignment: .trailing, spacing: 8) {
+                    Text("\(item.count)")
+                        .font(.caption.monospacedDigit().weight(.bold))
+                        .foregroundStyle(HeritageTheme.exploreStyle)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(HeritageTheme.orfParchment, in: Capsule())
+
                     Button {
                         store.filterByDistrict(item.info.name, jumpToMap: true)
                     } label: {
-                        Label("Show on Map", systemImage: "map.fill")
-                            .font(.caption.weight(.semibold))
+                        Image(systemName: "map.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(HeritageTheme.orfOrange)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(HeritageTheme.orfOrange)
-                    .controlSize(.small)
-
-                    if let wdURL = item.info.wikidataURL {
-                        Link(destination: wdURL) {
-                            Label("Wikidata", systemImage: "arrow.up.right.square")
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(HeritageTheme.orfOrange)
-                        }
-                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Show \(item.info.name) on Map")
                 }
             }
             .padding(.vertical, 4)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                store.selectedDistrictName = item.info.name
+            }
         }
         .listStyle(.plain)
     }

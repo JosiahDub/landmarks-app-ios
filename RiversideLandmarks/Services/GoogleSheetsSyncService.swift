@@ -14,7 +14,32 @@ struct SheetLandmarkOverride: Codable, Hashable, Sendable {
 struct SheetsSyncSnapshot: Codable, Sendable {
     let landmarksByRef: [Int: SheetLandmarkOverride]
     let creators: [CreatorRecord]
+    let historicDistrictDescriptions: [String: String]
     let fetchedAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case landmarksByRef, creators, historicDistrictDescriptions, fetchedAt
+    }
+
+    init(
+        landmarksByRef: [Int: SheetLandmarkOverride],
+        creators: [CreatorRecord],
+        historicDistrictDescriptions: [String: String],
+        fetchedAt: Date
+    ) {
+        self.landmarksByRef = landmarksByRef
+        self.creators = creators
+        self.historicDistrictDescriptions = historicDistrictDescriptions
+        self.fetchedAt = fetchedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        landmarksByRef = try c.decodeIfPresent([Int: SheetLandmarkOverride].self, forKey: .landmarksByRef) ?? [:]
+        creators = try c.decodeIfPresent([CreatorRecord].self, forKey: .creators) ?? []
+        historicDistrictDescriptions = try c.decodeIfPresent([String: String].self, forKey: .historicDistrictDescriptions) ?? [:]
+        fetchedAt = try c.decodeIfPresent(Date.self, forKey: .fetchedAt) ?? .distantPast
+    }
 }
 
 /// Fetches live landmark descriptions, visitor fields, and creator biographies
@@ -68,16 +93,20 @@ actor GoogleSheetsSyncService {
 
         async let landmarksTask = fetchLandmarksOverrides()
         async let creatorsTask = fetchCreators()
-        let (landmarksByRef, creators) = await (landmarksTask, creatorsTask)
+        async let districtsTask = fetchHistoricDistrictDescriptions()
+        let (landmarksByRef, creators, districtDescriptions) = await (landmarksTask, creatorsTask, districtsTask)
 
         // Require at least one valid table before overwriting disk cache
-        guard !(landmarksByRef?.isEmpty ?? true) || !(creators?.isEmpty ?? true) else {
+        guard !(landmarksByRef?.isEmpty ?? true)
+            || !(creators?.isEmpty ?? true)
+            || !(districtDescriptions?.isEmpty ?? true) else {
             return existing
         }
 
         let snapshot = SheetsSyncSnapshot(
             landmarksByRef: landmarksByRef ?? existing?.landmarksByRef ?? [:],
             creators: (creators?.isEmpty == false ? creators! : existing?.creators) ?? [],
+            historicDistrictDescriptions: (districtDescriptions?.isEmpty == false ? districtDescriptions! : existing?.historicDistrictDescriptions) ?? [:],
             fetchedAt: Date()
         )
         saveToDisk(snapshot)
@@ -207,6 +236,35 @@ actor GoogleSheetsSyncService {
             ))
         }
         return creators.isEmpty ? nil : creators
+    }
+
+    // MARK: - Historic Districts Tab CSV
+
+    private func fetchHistoricDistrictDescriptions() async -> [String: String]? {
+        let urls = [
+            "https://docs.google.com/spreadsheets/d/\(Self.sheetId)/gviz/tq?tqx=out:csv&sheet=historic%20districts",
+            "https://docs.google.com/spreadsheets/d/\(Self.sheetId)/export?format=csv&sheet=historic%20districts",
+        ]
+        guard let csvText = await fetchCSV(from: urls) else { return nil }
+        let rows = Self.parseCSV(csvText)
+        guard !rows.isEmpty else { return nil }
+
+        // Detect whether row 0 is a header row or already data
+        let firstCol0 = rows[0].indices.contains(0) ? rows[0][0].trimmingCharacters(in: .whitespacesAndNewlines).lowercased() : ""
+        let firstCol1 = rows[0].indices.contains(1) ? rows[0][1].trimmingCharacters(in: .whitespacesAndNewlines).lowercased() : ""
+        let isHeader = ["name", "district", "historic district", "title"].contains(firstCol0)
+            && ["description", "summary", "text", "bio"].contains(firstCol1)
+
+        var descriptions: [String: String] = [:]
+        for row in rows.dropFirst(isHeader ? 1 : 0) {
+            guard row.count >= 2 else { continue }
+            let name = row[0].trimmingCharacters(in: .whitespacesAndNewlines)
+            let desc = row[1].trimmingCharacters(in: .whitespacesAndNewlines)
+            if !name.isEmpty && !desc.isEmpty {
+                descriptions[name] = desc
+            }
+        }
+        return descriptions.isEmpty ? nil : descriptions
     }
 
     // MARK: - Networking & CSV Helpers

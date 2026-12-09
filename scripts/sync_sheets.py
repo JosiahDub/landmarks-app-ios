@@ -15,6 +15,7 @@ import sys
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANDMARKS_PATH = os.path.join(REPO_ROOT, "RiversideLandmarks", "Resources", "landmarks.json")
 CREATORS_PATH = os.path.join(REPO_ROOT, "RiversideLandmarks", "Resources", "creators.json")
+DISTRICTS_PATH = os.path.join(REPO_ROOT, "RiversideLandmarks", "Resources", "historic_districts.json")
 
 DEFAULT_SHEET_ID = "10H6Kh0QgUJSbCGKN2HfJm7O5rCqjemZuxA2OCK9k5HI"
 LANDMARKS_GID = "1114428680"
@@ -252,7 +253,57 @@ def sync_creators(sheet_id: str) -> int:
     return len(creators)
 
 
+def sync_historic_districts(sheet_id: str) -> int:
+    urls = [
+        f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet=historic%20districts",
+        f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&sheet=historic%20districts",
+    ]
+    csv_text = fetch_csv(urls)
+    if not csv_text:
+        print("[Google Sheet Sync] WARNING: Unable to fetch historic districts CSV.", file=sys.stderr)
+        return 0
+
+    rows = [r for r in csv.reader(io.StringIO(csv_text)) if any(c.strip() for c in r)]
+    if not rows:
+        return 0
+
+    # Detect whether row 0 is a header row (e.g. "Name", "Description") or already data
+    first_col0 = rows[0][0].strip().lower() if rows[0] else ""
+    first_col1 = rows[0][1].strip().lower() if len(rows[0]) > 1 else ""
+    start_idx = 1 if (first_col0 in ("name", "district", "historic district", "title") and first_col1 in ("description", "summary", "text", "bio")) else 0
+
+    existing_by_key = {}
+    if os.path.exists(DISTRICTS_PATH):
+        with open(DISTRICTS_PATH, "r", encoding="utf-8") as f:
+            for item in json.load(f):
+                existing_by_key[item["name"].strip().lower()] = item
+
+    updated = 0
+    for row in rows[start_idx:]:
+        if len(row) < 2:
+            continue
+        name = row[0].strip()
+        desc = row[1].strip()
+        if not name:
+            continue
+        key = name.lower()
+        entry = existing_by_key.get(key, {"name": name})
+        entry["name"] = name
+        entry["description"] = desc
+        existing_by_key[key] = entry
+        updated += 1
+
+    districts = sorted(existing_by_key.values(), key=lambda x: x["name"].lower())
+    with open(DISTRICTS_PATH, "w", encoding="utf-8") as f:
+        json.dump(districts, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+    print(f"[Google Sheet Sync] Synced {updated} historic district descriptions into historic_districts.json.")
+    return updated
+
+
 if __name__ == "__main__":
     sid = load_sheet_id()
     sync_landmarks(sid)
     sync_creators(sid)
+    sync_historic_districts(sid)
