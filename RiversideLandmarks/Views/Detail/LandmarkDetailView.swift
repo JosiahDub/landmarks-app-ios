@@ -176,7 +176,6 @@ struct LandmarkDetailView: View {
                 }
             }
             .background(Color(.systemBackground))
-            .navigationTitle("Riverside Landmarks")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -523,28 +522,17 @@ struct LandmarkDetailView: View {
         if !relatedObjects.isEmpty {
             let previewLimit = 5
             let visibleObjects = showAllRelatedObjects ? relatedObjects : Array(relatedObjects.prefix(previewLimit))
-            let missingCount = relatedObjects.filter { $0.status == .missing }.count
 
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Label(
-                        relatedObjects.count == 1
-                            ? "City Landmark Object"
-                            : "City Landmark Objects (\(relatedObjects.count))",
-                        systemImage: "sparkles"
-                    )
-                    .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(HeritageTheme.objectTeal)
-
-                    Spacer()
-
-                    if missingCount > 0 {
-                        Text("\(missingCount) missing")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(HeritageTheme.objectMissingAmber)
-                    }
-                }
+                Label(
+                    relatedObjects.count == 1
+                        ? "City Landmark Object"
+                        : "City Landmark Objects (\(relatedObjects.count))",
+                    systemImage: "sparkles"
+                )
+                .font(.caption.weight(.bold))
+                .textCase(.uppercase)
+                .foregroundStyle(HeritageTheme.objectTeal)
 
                 VStack(spacing: 8) {
                     ForEach(visibleObjects) { obj in

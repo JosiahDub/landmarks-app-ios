@@ -167,7 +167,7 @@ struct LandmarkObject: Identifiable, Codable, Hashable, Sendable {
         if combined.contains("organ") { return "music.note" }
         if combined.contains("flyer") || combined.contains("aviation") { return "airplane" }
         if combined.contains("carousel") { return "figure.equestrian.sports" }
-        if combined.contains("pergola") || combined.contains("arch") { return "archway" }
+        if combined.contains("pergola") || combined.contains("arch") { return "beach.umbrella.fill" }
         if combined.contains("curb") || combined.contains("gutter") { return "road.lanes" }
         if combined.contains("door") { return "door.left.hand.closed" }
         if combined.contains("buddha") || combined.contains("statue") || combined.contains("dragon") || combined.contains("pagoda") { return "building.columns.fill" }
