@@ -200,15 +200,22 @@ struct GuidesHomeView: View {
                 .padding(.vertical, 10)
                 .background(HeritageTheme.exploreHeaderBrown)
 
-            HStack(spacing: 0) {
-                exploreTile(title: "Architect", background: HeritageTheme.exploreArchitect) {
-                    store.openExplore(category: .creators)
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    exploreTile(title: "Architect", background: HeritageTheme.exploreArchitect) {
+                        store.openExplore(category: .creators)
+                    }
+                    exploreTile(title: "Style", background: HeritageTheme.exploreStyle) {
+                        store.openExplore(category: .styles)
+                    }
                 }
-                exploreTile(title: "Style", background: HeritageTheme.exploreStyle) {
-                    store.openExplore(category: .styles)
-                }
-                exploreTile(title: "Era", background: HeritageTheme.exploreEra) {
-                    store.openExplore(category: .eras)
+                HStack(spacing: 0) {
+                    exploreTile(title: "Era", background: HeritageTheme.exploreEra) {
+                        store.openExplore(category: .eras)
+                    }
+                    exploreTile(title: "Objects", background: HeritageTheme.objectTeal) {
+                        store.openObjectsTab(filter: .all)
+                    }
                 }
             }
         }

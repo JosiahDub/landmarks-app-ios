@@ -15,6 +15,8 @@ struct LandmarkDetailView: View {
     @State private var activeCreatorName: String?
     @State private var activeStyleKey: String?
     @State private var activeDistrictName: String?
+    @State private var activeObject: LandmarkObject?
+    @State private var showAllRelatedObjects = false
 
     init(landmark: Landmark) {
         self.landmark = landmark
@@ -148,6 +150,9 @@ struct LandmarkDetailView: View {
                         // 6. Bulleted Visitor Info + Centered Blue Website Link
                         visitorInfoAndWebsiteSection
 
+                        // 6b. Associated City Landmark Objects (e.g., Mission Inn's 21 objects, Fairmount Park's former carousel)
+                        associatedObjectsSection
+
                         // 7. Historical Photos (Yesterdays.today) — 15 initially + Load More
                         yesterdaysPhotosSection
 
@@ -215,8 +220,13 @@ struct LandmarkDetailView: View {
                         .environment(store)
                 }
             }
+            .sheet(item: $activeObject) { object in
+                LandmarkObjectDetailView(object: object)
+                    .environment(store)
+            }
             .onChange(of: landmark.id) { _, _ in
                 currentLandmark = landmark
+                showAllRelatedObjects = false
             }
             .task(id: currentLandmark.id) {
                 wikiSummary = nil
@@ -237,6 +247,7 @@ struct LandmarkDetailView: View {
 
     private func switchToLandmark(_ next: Landmark, proxy: ScrollViewProxy) {
         currentLandmark = next
+        showAllRelatedObjects = false
         store.selectLandmark(next, openDetail: false)
         withAnimation(.easeOut(duration: 0.2)) {
             proxy.scrollTo("top", anchor: .top)
@@ -502,6 +513,112 @@ struct LandmarkDetailView: View {
             }
         }
         return lines
+    }
+
+    // MARK: - 6b. Associated City Landmark Objects
+
+    @ViewBuilder
+    private var associatedObjectsSection: some View {
+        let relatedObjects = store.landmarkObjects(for: currentLandmark)
+        if !relatedObjects.isEmpty {
+            let previewLimit = 5
+            let visibleObjects = showAllRelatedObjects ? relatedObjects : Array(relatedObjects.prefix(previewLimit))
+            let missingCount = relatedObjects.filter { $0.status == .missing }.count
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label(
+                        relatedObjects.count == 1
+                            ? "City Landmark Object"
+                            : "City Landmark Objects (\(relatedObjects.count))",
+                        systemImage: "sparkles"
+                    )
+                    .font(.caption.weight(.bold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(HeritageTheme.objectTeal)
+
+                    Spacer()
+
+                    if missingCount > 0 {
+                        Text("\(missingCount) missing")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(HeritageTheme.objectMissingAmber)
+                    }
+                }
+
+                VStack(spacing: 8) {
+                    ForEach(visibleObjects) { obj in
+                        let badgeColor = HeritageTheme.objectBadgeColor(for: obj)
+                        Button {
+                            activeObject = obj
+                        } label: {
+                            HStack(spacing: 10) {
+                                Text(obj.displayBadge)
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 3)
+                                    .background(badgeColor, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(obj.displayTitle)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+
+                                    if obj.status == .missing {
+                                        Text("Location Unknown")
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(HeritageTheme.objectMissingAmber)
+                                    } else if obj.status == .delisted {
+                                        Text("Former Site • Delisted \(obj.formattedDelistedDate ?? "1983")")
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(HeritageTheme.objectDelistedGray)
+                                    } else if let type = obj.objectType, !type.isEmpty {
+                                        Text(type)
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                }
+
+                                Spacer(minLength: 6)
+
+                                Image(systemName: "chevron.right")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                if relatedObjects.count > previewLimit {
+                    Button {
+                        withAnimation(.snappy(duration: 0.25)) {
+                            showAllRelatedObjects.toggle()
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(showAllRelatedObjects ? "Show Fewer Objects" : "Show All \(relatedObjects.count) Objects")
+                                .font(.subheadline.weight(.semibold))
+                            Image(systemName: showAllRelatedObjects ? "chevron.up" : "chevron.down")
+                                .font(.caption.weight(.bold))
+                        }
+                        .foregroundStyle(HeritageTheme.objectTeal)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(HeritageTheme.objectTeal.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+        }
     }
 
     // MARK: - 7. Historical Photos (Yesterdays.today)

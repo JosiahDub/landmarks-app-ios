@@ -20,6 +20,21 @@ struct FilterSheetView: View {
 
         NavigationStack {
             Form {
+                // Map Category Section
+                Section {
+                    Picker("Show on Map", selection: $bindableStore.mapContentFilter) {
+                        ForEach(MapContentFilter.allCases) { mode in
+                            Text(mode.rawValue).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } header: {
+                    Label("Map Categories", systemImage: "square.stack.3d.up")
+                } footer: {
+                    Text("City Landmark Objects (CLO) appear in teal on the map. In Objects Only mode, Mission Inn's 21 objects group into a single collection pin.")
+                }
+
                 // Year Built Timeline Section
                 Section {
                     WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {

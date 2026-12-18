@@ -42,6 +42,33 @@ final class LandmarkAnnotation: NSObject, MKAnnotation {
     }
 }
 
+final class LandmarkObjectAnnotation: NSObject, MKAnnotation {
+    let object: LandmarkObject
+    let pointIndex: Int
+    let coordinate: CLLocationCoordinate2D
+    var annotationKey: String { "\(object.id)#\(pointIndex)" }
+    var title: String? { object.displayTitle }
+    var subtitle: String? { object.displayBadge }
+
+    init(object: LandmarkObject, pointIndex: Int, coordinate: CLLocationCoordinate2D) {
+        self.object = object
+        self.pointIndex = pointIndex
+        self.coordinate = coordinate
+    }
+}
+
+final class MissionInnObjectsAnnotation: NSObject, MKAnnotation {
+    let coordinate: CLLocationCoordinate2D
+    var count: Int
+    var title: String? { "Mission Inn Collection" }
+    var subtitle: String? { "\(count) City Landmark Objects" }
+
+    init(coordinate: CLLocationCoordinate2D, count: Int) {
+        self.coordinate = coordinate
+        self.count = count
+    }
+}
+
 final class YesterdaysPhotoAnnotation: NSObject, MKAnnotation {
     let photo: YesterdaysPhoto
     var coordinate: CLLocationCoordinate2D { photo.coordinate }
@@ -160,6 +187,168 @@ final class LandmarkPinAnnotationView: MKAnnotationView {
     }
 }
 
+final class LandmarkObjectPinAnnotationView: MKAnnotationView {
+    static let reuseID = "LandmarkObjectPinAnnotationView"
+
+    private let badgePill = UIView()
+    private let badgeLabel = UILabel()
+    private let dashedBorder = CAShapeLayer()
+    private let iconSquare = UIView()
+    private let iconView = UIImageView()
+
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        canShowCallout = false
+        setupViews()
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupViews() {
+        badgePill.layer.cornerRadius = 5
+        badgePill.layer.shadowColor = UIColor.black.cgColor
+        badgePill.layer.shadowOpacity = 0.28
+        badgePill.layer.shadowOffset = CGSize(width: 0, height: 1.5)
+        badgePill.layer.shadowRadius = 2.5
+
+        dashedBorder.fillColor = UIColor.clear.cgColor
+        dashedBorder.strokeColor = UIColor.white.withAlphaComponent(0.9).cgColor
+        dashedBorder.lineWidth = 1.2
+        dashedBorder.lineDashPattern = [3, 2]
+        badgePill.layer.addSublayer(dashedBorder)
+
+        badgeLabel.textColor = .white
+        badgeLabel.textAlignment = .center
+        badgeLabel.adjustsFontSizeToFitWidth = true
+        badgeLabel.minimumScaleFactor = 0.72
+
+        iconSquare.layer.cornerRadius = 4
+        iconSquare.layer.shadowColor = UIColor.black.cgColor
+        iconSquare.layer.shadowOpacity = 0.28
+        iconSquare.layer.shadowOffset = CGSize(width: 0, height: 1.5)
+        iconSquare.layer.shadowRadius = 2.5
+
+        iconView.tintColor = .white
+        iconView.contentMode = .scaleAspectFit
+
+        badgePill.addSubview(badgeLabel)
+        iconSquare.addSubview(iconView)
+        addSubview(badgePill)
+        addSubview(iconSquare)
+    }
+
+    func configure(for object: LandmarkObject, isSelected: Bool) {
+        let badgeText = object.displayBadge
+        let scale: CGFloat = isSelected ? 1.15 : 1.0
+        let pillWidth: CGFloat = max(36, CGFloat(badgeText.count) * 7.2 + 12) * scale
+        let pillHeight: CGFloat = 18 * scale
+        let squareSize: CGFloat = 19 * scale
+        let gap: CGFloat = 2
+        let totalHeight = pillHeight + gap + squareSize
+        let totalWidth = max(pillWidth, squareSize)
+
+        frame = CGRect(x: 0, y: 0, width: totalWidth, height: totalHeight)
+        centerOffset = CGPoint(x: 0, y: -totalHeight / 2)
+
+        let bgColor = HeritageTheme.objectPinUIColor(for: object, selected: isSelected)
+
+        badgePill.frame = CGRect(x: (totalWidth - pillWidth) / 2, y: 0, width: pillWidth, height: pillHeight)
+        badgePill.backgroundColor = bgColor
+        badgePill.layer.shadowPath = UIBezierPath(roundedRect: badgePill.bounds, cornerRadius: 5).cgPath
+
+        if object.isFormerCoordinate || object.status == .delisted {
+            dashedBorder.path = UIBezierPath(roundedRect: badgePill.bounds.insetBy(dx: 1, dy: 1), cornerRadius: 4).cgPath
+            dashedBorder.isHidden = false
+        } else {
+            dashedBorder.isHidden = true
+        }
+
+        badgeLabel.frame = badgePill.bounds.insetBy(dx: 4, dy: 1)
+        badgeLabel.text = badgeText
+        badgeLabel.font = UIFont.systemFont(ofSize: 10.5 * scale, weight: .bold)
+
+        iconSquare.frame = CGRect(x: (totalWidth - squareSize) / 2, y: pillHeight + gap, width: squareSize, height: squareSize)
+        iconSquare.backgroundColor = bgColor
+        iconSquare.layer.shadowPath = UIBezierPath(roundedRect: iconSquare.bounds, cornerRadius: 4).cgPath
+
+        let symbolName = object.isFormerCoordinate ? "clock.arrow.circlepath" : object.sfSymbol
+        iconView.image = UIImage(systemName: symbolName)
+        iconView.frame = iconSquare.bounds.insetBy(dx: 3.5 * scale, dy: 3.5 * scale)
+
+        displayPriority = .required
+        zPriority = isSelected ? .max : .defaultSelected
+    }
+}
+
+final class MissionInnCollectionPinAnnotationView: MKAnnotationView {
+    static let reuseID = "MissionInnCollectionPinAnnotationView"
+
+    private let pill = UIView()
+    private let iconView = UIImageView()
+    private let label = UILabel()
+    private let pointer = UIView()
+
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        canShowCallout = false
+        setupViews()
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupViews() {
+        pill.backgroundColor = HeritageTheme.objectTealUIColor
+        pill.layer.cornerRadius = 12
+        pill.layer.borderWidth = 2
+        pill.layer.borderColor = UIColor.white.cgColor
+        pill.layer.shadowColor = UIColor.black.cgColor
+        pill.layer.shadowOpacity = 0.3
+        pill.layer.shadowOffset = CGSize(width: 0, height: 2)
+        pill.layer.shadowRadius = 4
+
+        iconView.image = UIImage(systemName: "building.columns.fill")
+        iconView.tintColor = .white
+        iconView.contentMode = .scaleAspectFit
+
+        label.textColor = .white
+        label.font = UIFont.systemFont(ofSize: 11.5, weight: .bold)
+
+        pointer.backgroundColor = HeritageTheme.objectTealUIColor
+        pointer.layer.cornerRadius = 2
+        pointer.transform = CGAffineTransform(rotationAngle: .pi / 4)
+
+        pill.addSubview(iconView)
+        pill.addSubview(label)
+        addSubview(pointer)
+        addSubview(pill)
+    }
+
+    func configure(count: Int) {
+        let text = count == 1 ? "1 Object" : "\(count) Objects"
+        label.text = text
+        let textWidth = (text as NSString).size(withAttributes: [.font: label.font!]).width
+        let pillWidth = ceil(textWidth) + 34
+        let pillHeight: CGFloat = 26
+        let totalHeight = pillHeight + 5
+
+        frame = CGRect(x: 0, y: 0, width: pillWidth, height: totalHeight)
+        centerOffset = CGPoint(x: 0, y: -totalHeight / 2)
+
+        pill.frame = CGRect(x: 0, y: 0, width: pillWidth, height: pillHeight)
+        pill.layer.shadowPath = UIBezierPath(roundedRect: pill.bounds, cornerRadius: 12).cgPath
+        iconView.frame = CGRect(x: 8, y: 6, width: 14, height: 14)
+        label.frame = CGRect(x: 25, y: 0, width: pillWidth - 31, height: pillHeight)
+        pointer.frame = CGRect(x: pillWidth / 2 - 4, y: pillHeight - 4, width: 8, height: 8)
+
+        displayPriority = .required
+        zPriority = .defaultSelected
+    }
+}
+
 final class YesterdaysPhotoAnnotationView: MKAnnotationView {
     static let reuseID = "YesterdaysPhotoAnnotationView"
 
@@ -237,6 +426,11 @@ final class YesterdaysPhotoAnnotationView: MKAnnotationView {
 struct HybridMapView: UIViewRepresentable {
     let landmarks: [Landmark]
     let selectedLandmark: Landmark?
+    let landmarkObjects: [LandmarkObject]
+    let selectedObject: LandmarkObject?
+    let showMissionInnObjectsGroup: Bool
+    let missionInnCoordinate: CLLocationCoordinate2D
+    let missionInnObjectsCount: Int
     let mapLayer: MapLayerStyle
     let userCoordinate: CLLocationCoordinate2D?
     let isSimulatedLocation: Bool
@@ -248,6 +442,8 @@ struct HybridMapView: UIViewRepresentable {
     let fitFilteredTrigger: UUID?
     let focusTrigger: (id: UUID, coordinate: CLLocationCoordinate2D, spanDelta: Double)?
     let onSelectLandmark: (Landmark?) -> Void
+    let onSelectObject: (LandmarkObject?) -> Void
+    let onSelectMissionInnCollection: () -> Void
     let onSelectHistoricalPhoto: (YesterdaysPhoto) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -261,6 +457,8 @@ struct HybridMapView: UIViewRepresentable {
         mapView.showsScale = true
         mapView.showsUserLocation = true
         mapView.register(LandmarkPinAnnotationView.self, forAnnotationViewWithReuseIdentifier: LandmarkPinAnnotationView.reuseID)
+        mapView.register(LandmarkObjectPinAnnotationView.self, forAnnotationViewWithReuseIdentifier: LandmarkObjectPinAnnotationView.reuseID)
+        mapView.register(MissionInnCollectionPinAnnotationView.self, forAnnotationViewWithReuseIdentifier: MissionInnCollectionPinAnnotationView.reuseID)
         mapView.register(YesterdaysPhotoAnnotationView.self, forAnnotationViewWithReuseIdentifier: YesterdaysPhotoAnnotationView.reuseID)
 
         let initialRegion = MKCoordinateRegion(
@@ -280,6 +478,15 @@ struct HybridMapView: UIViewRepresentable {
 
         // 2. Sync Landmark Annotations
         coordinator.syncLandmarks(on: mapView, landmarks: landmarks, selectedId: selectedLandmark?.id)
+
+        // 2b. Sync City Landmark Object Annotations & Mission Inn Group Pin
+        coordinator.syncLandmarkObjects(on: mapView, objects: landmarkObjects, selectedObjectId: selectedObject?.id)
+        coordinator.syncMissionInnObjectsGroup(
+            on: mapView,
+            show: showMissionInnObjectsGroup,
+            coordinate: missionInnCoordinate,
+            count: missionInnObjectsCount
+        )
 
         // 3. Sync Simulated User Pin
         coordinator.syncSimulatedUser(on: mapView, coordinate: isSimulatedLocation ? userCoordinate : nil)
@@ -305,16 +512,29 @@ struct HybridMapView: UIViewRepresentable {
         // 6. Handle one-shot Near Me Trigger (zoom to fit user + closest landmarks)
         if let trigger = nearMeTrigger, coordinator.lastNearMeTriggerId != trigger, let userCoord = userCoordinate {
             coordinator.lastNearMeTriggerId = trigger
-            let nearest = landmarks
-                .sorted {
-                    LocationManager.distanceMiles(from: userCoord, to: $0.coordinate)
-                        < LocationManager.distanceMiles(from: userCoord, to: $1.coordinate)
+            let nearestCoords: [CLLocationCoordinate2D] = {
+                if !landmarks.isEmpty {
+                    return landmarks
+                        .sorted {
+                            LocationManager.distanceMiles(from: userCoord, to: $0.coordinate)
+                                < LocationManager.distanceMiles(from: userCoord, to: $1.coordinate)
+                        }
+                        .prefix(5)
+                        .map(\.coordinate)
                 }
-                .prefix(5)
+                return landmarkObjects
+                    .compactMap(\.primaryCoordinate)
+                    .sorted {
+                        LocationManager.distanceMiles(from: userCoord, to: $0)
+                            < LocationManager.distanceMiles(from: userCoord, to: $1)
+                    }
+                    .prefix(5)
+                    .map { $0 }
+            }()
 
             var rect = MKMapRect(origin: MKMapPoint(userCoord), size: MKMapSize(width: 0, height: 0))
-            for lm in nearest {
-                let pt = MKMapPoint(lm.coordinate)
+            for coord in nearestCoords {
+                let pt = MKMapPoint(coord)
                 rect = rect.union(MKMapRect(origin: pt, size: MKMapSize(width: 0, height: 0)))
             }
             if rect.isEmpty || rect.size.width < 800 {
@@ -335,16 +555,33 @@ struct HybridMapView: UIViewRepresentable {
         // 7. Handle one-shot Fit Filtered Results Trigger
         if let trigger = fitFilteredTrigger, coordinator.lastFitFilteredTriggerId != trigger {
             coordinator.lastFitFilteredTriggerId = trigger
-            fitMap(mapView, to: landmarks)
+            fitMap(
+                mapView,
+                to: landmarks,
+                objects: landmarkObjects,
+                missionInnCoord: showMissionInnObjectsGroup ? missionInnCoordinate : nil
+            )
         }
     }
 
-    private func fitMap(_ mapView: MKMapView, to landmarks: [Landmark]) {
-        guard !landmarks.isEmpty else { return }
+    private func fitMap(
+        _ mapView: MKMapView,
+        to landmarks: [Landmark],
+        objects: [LandmarkObject],
+        missionInnCoord: CLLocationCoordinate2D?
+    ) {
+        var coords: [CLLocationCoordinate2D] = landmarks.map(\.coordinate)
+        for obj in objects {
+            coords.append(contentsOf: obj.coordinates.map(\.clCoordinate))
+        }
+        if let missionInnCoord {
+            coords.append(missionInnCoord)
+        }
+        guard !coords.isEmpty else { return }
 
-        if landmarks.count == 1, let only = landmarks.first {
+        if coords.count == 1, let only = coords.first {
             let region = MKCoordinateRegion(
-                center: only.coordinate,
+                center: only,
                 span: MKCoordinateSpan(latitudeDelta: 0.010, longitudeDelta: 0.010)
             )
             mapView.setRegion(region, animated: true)
@@ -352,13 +589,13 @@ struct HybridMapView: UIViewRepresentable {
         }
 
         var rect = MKMapRect.null
-        for lm in landmarks {
-            let pt = MKMapPoint(lm.coordinate)
+        for coord in coords {
+            let pt = MKMapPoint(coord)
             rect = rect.union(MKMapRect(origin: pt, size: MKMapSize(width: 0, height: 0)))
         }
         guard !rect.isNull else { return }
 
-        // If all matching landmarks are tightly clustered (e.g., same block), use a comfortable neighborhood span
+        // If all matching pins are tightly clustered (e.g., same block), use a comfortable neighborhood span
         if rect.size.width < 1200 && rect.size.height < 1200 {
             let center = MKMapPoint(x: rect.midX, y: rect.midY).coordinate
             let region = MKCoordinateRegion(
@@ -369,7 +606,7 @@ struct HybridMapView: UIViewRepresentable {
         } else {
             mapView.setVisibleMapRect(
                 rect,
-                edgePadding: UIEdgeInsets(top: 150, left: 48, bottom: 96, right: 48),
+                edgePadding: UIEdgeInsets(top: 165, left: 48, bottom: 96, right: 48),
                 animated: true
             )
         }
@@ -384,6 +621,11 @@ struct HybridMapView: UIViewRepresentable {
         private var landmarkAnnotations: [String: LandmarkAnnotation] = [:]
         private var lastLandmarkIdSet: Set<String> = []
         private var lastSelectedLandmarkId: String?
+        private var objectAnnotations: [String: LandmarkObjectAnnotation] = [:]
+        private var lastObjectKeySet: Set<String> = []
+        private var lastSelectedObjectId: String?
+        private var missionInnGroupAnnotation: MissionInnObjectsAnnotation?
+        private var lastMissionInnGroupCount: Int?
         private var photoAnnotations: [Int: YesterdaysPhotoAnnotation] = [:]
         private var lastFocusedPhotoId: Int?
         private var aerialOverlays: [MKPolygon] = []
@@ -453,6 +695,74 @@ struct HybridMapView: UIViewRepresentable {
                     view.configure(for: ann.landmark, isSelected: true)
                 }
                 lastSelectedLandmarkId = selectedId
+            }
+        }
+
+        func syncLandmarkObjects(on mapView: MKMapView, objects: [LandmarkObject], selectedObjectId: String?) {
+            var desiredEntries: [(key: String, object: LandmarkObject, idx: Int, coord: CLLocationCoordinate2D)] = []
+            for obj in objects {
+                for (idx, coord) in obj.coordinates.enumerated() {
+                    desiredEntries.append(("\(obj.id)#\(idx)", obj, idx, coord.clCoordinate))
+                }
+            }
+            let newKeys = Set(desiredEntries.map(\.key))
+            if newKeys != lastObjectKeySet {
+                let toRemove = lastObjectKeySet.subtracting(newKeys).compactMap { objectAnnotations.removeValue(forKey: $0) }
+                if !toRemove.isEmpty {
+                    mapView.removeAnnotations(toRemove)
+                }
+
+                var toAdd: [LandmarkObjectAnnotation] = []
+                for entry in desiredEntries where objectAnnotations[entry.key] == nil {
+                    let ann = LandmarkObjectAnnotation(object: entry.object, pointIndex: entry.idx, coordinate: entry.coord)
+                    objectAnnotations[entry.key] = ann
+                    toAdd.append(ann)
+                }
+                if !toAdd.isEmpty {
+                    mapView.addAnnotations(toAdd)
+                }
+                lastObjectKeySet = newKeys
+            }
+
+            if lastSelectedObjectId != selectedObjectId {
+                for ann in objectAnnotations.values {
+                    if ann.object.id == lastSelectedObjectId || ann.object.id == selectedObjectId,
+                       let view = mapView.view(for: ann) as? LandmarkObjectPinAnnotationView {
+                        view.configure(for: ann.object, isSelected: ann.object.id == selectedObjectId)
+                    }
+                }
+                lastSelectedObjectId = selectedObjectId
+            }
+        }
+
+        func syncMissionInnObjectsGroup(
+            on mapView: MKMapView,
+            show: Bool,
+            coordinate: CLLocationCoordinate2D,
+            count: Int
+        ) {
+            if !show || count <= 0 {
+                if let existing = missionInnGroupAnnotation {
+                    mapView.removeAnnotation(existing)
+                    missionInnGroupAnnotation = nil
+                    lastMissionInnGroupCount = nil
+                }
+                return
+            }
+
+            if let existing = missionInnGroupAnnotation {
+                if lastMissionInnGroupCount != count {
+                    existing.count = count
+                    lastMissionInnGroupCount = count
+                    if let view = mapView.view(for: existing) as? MissionInnCollectionPinAnnotationView {
+                        view.configure(count: count)
+                    }
+                }
+            } else {
+                let ann = MissionInnObjectsAnnotation(coordinate: coordinate, count: count)
+                missionInnGroupAnnotation = ann
+                lastMissionInnGroupCount = count
+                mapView.addAnnotation(ann)
             }
         }
 
@@ -548,6 +858,25 @@ struct HybridMapView: UIViewRepresentable {
                 return view
             }
 
+            if let objAnn = annotation as? LandmarkObjectAnnotation {
+                let view = mapView.dequeueReusableAnnotationView(
+                    withIdentifier: LandmarkObjectPinAnnotationView.reuseID,
+                    for: objAnn
+                ) as! LandmarkObjectPinAnnotationView
+                let isSelected = parent.selectedObject?.id == objAnn.object.id
+                view.configure(for: objAnn.object, isSelected: isSelected)
+                return view
+            }
+
+            if let miAnn = annotation as? MissionInnObjectsAnnotation {
+                let view = mapView.dequeueReusableAnnotationView(
+                    withIdentifier: MissionInnCollectionPinAnnotationView.reuseID,
+                    for: miAnn
+                ) as! MissionInnCollectionPinAnnotationView
+                view.configure(count: miAnn.count)
+                return view
+            }
+
             if let photoAnn = annotation as? YesterdaysPhotoAnnotation {
                 let view = mapView.dequeueReusableAnnotationView(
                     withIdentifier: YesterdaysPhotoAnnotationView.reuseID,
@@ -586,6 +915,17 @@ struct HybridMapView: UIViewRepresentable {
                 let landmark = lmAnn.landmark
                 DispatchQueue.main.async {
                     self.parent.onSelectLandmark(landmark)
+                }
+            } else if let objAnn = view.annotation as? LandmarkObjectAnnotation {
+                mapView.deselectAnnotation(objAnn, animated: false)
+                let obj = objAnn.object
+                DispatchQueue.main.async {
+                    self.parent.onSelectObject(obj)
+                }
+            } else if let miAnn = view.annotation as? MissionInnObjectsAnnotation {
+                mapView.deselectAnnotation(miAnn, animated: false)
+                DispatchQueue.main.async {
+                    self.parent.onSelectMissionInnCollection()
                 }
             } else if let photoAnn = view.annotation as? YesterdaysPhotoAnnotation {
                 mapView.deselectAnnotation(photoAnn, animated: false)

@@ -11,23 +11,37 @@ struct SheetLandmarkOverride: Codable, Hashable, Sendable {
     let website: String?
 }
 
+struct SheetObjectOverride: Codable, Hashable, Sendable {
+    let objectNumber: Int
+    let historicName: String?
+    let location: String?
+    let year: String?
+    let creator: String?
+    let objectType: String?
+    let description: String?
+    let status: String?
+}
+
 struct SheetsSyncSnapshot: Codable, Sendable {
     let landmarksByRef: [Int: SheetLandmarkOverride]
+    let objectsByNumber: [Int: SheetObjectOverride]
     let creators: [CreatorRecord]
     let historicDistrictDescriptions: [String: String]
     let fetchedAt: Date
 
     enum CodingKeys: String, CodingKey {
-        case landmarksByRef, creators, historicDistrictDescriptions, fetchedAt
+        case landmarksByRef, objectsByNumber, creators, historicDistrictDescriptions, fetchedAt
     }
 
     init(
         landmarksByRef: [Int: SheetLandmarkOverride],
+        objectsByNumber: [Int: SheetObjectOverride] = [:],
         creators: [CreatorRecord],
         historicDistrictDescriptions: [String: String],
         fetchedAt: Date
     ) {
         self.landmarksByRef = landmarksByRef
+        self.objectsByNumber = objectsByNumber
         self.creators = creators
         self.historicDistrictDescriptions = historicDistrictDescriptions
         self.fetchedAt = fetchedAt
@@ -36,6 +50,7 @@ struct SheetsSyncSnapshot: Codable, Sendable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         landmarksByRef = try c.decodeIfPresent([Int: SheetLandmarkOverride].self, forKey: .landmarksByRef) ?? [:]
+        objectsByNumber = try c.decodeIfPresent([Int: SheetObjectOverride].self, forKey: .objectsByNumber) ?? [:]
         creators = try c.decodeIfPresent([CreatorRecord].self, forKey: .creators) ?? []
         historicDistrictDescriptions = try c.decodeIfPresent([String: String].self, forKey: .historicDistrictDescriptions) ?? [:]
         fetchedAt = try c.decodeIfPresent(Date.self, forKey: .fetchedAt) ?? .distantPast
@@ -91,13 +106,16 @@ actor GoogleSheetsSyncService {
             return existing
         }
 
-        async let landmarksTask = fetchLandmarksOverrides()
+        async let landmarksTask = fetchLandmarksAndObjectsOverrides()
         async let creatorsTask = fetchCreators()
         async let districtsTask = fetchHistoricDistrictDescriptions()
-        let (landmarksByRef, creators, districtDescriptions) = await (landmarksTask, creatorsTask, districtsTask)
+        let (sheetTables, creators, districtDescriptions) = await (landmarksTask, creatorsTask, districtsTask)
+        let landmarksByRef = sheetTables?.landmarks
+        let objectsByNumber = sheetTables?.objects
 
         // Require at least one valid table before overwriting disk cache
         guard !(landmarksByRef?.isEmpty ?? true)
+            || !(objectsByNumber?.isEmpty ?? true)
             || !(creators?.isEmpty ?? true)
             || !(districtDescriptions?.isEmpty ?? true) else {
             return existing
@@ -105,6 +123,7 @@ actor GoogleSheetsSyncService {
 
         let snapshot = SheetsSyncSnapshot(
             landmarksByRef: landmarksByRef ?? existing?.landmarksByRef ?? [:],
+            objectsByNumber: objectsByNumber ?? existing?.objectsByNumber ?? [:],
             creators: (creators?.isEmpty == false ? creators! : existing?.creators) ?? [],
             historicDistrictDescriptions: (districtDescriptions?.isEmpty == false ? districtDescriptions! : existing?.historicDistrictDescriptions) ?? [:],
             fetchedAt: Date()
@@ -121,9 +140,9 @@ actor GoogleSheetsSyncService {
         try? data.write(to: url, options: .atomic)
     }
 
-    // MARK: - Landmarks Tab CSV
+    // MARK: - Landmarks & Objects Tab CSV
 
-    private func fetchLandmarksOverrides() async -> [Int: SheetLandmarkOverride]? {
+    private func fetchLandmarksAndObjectsOverrides() async -> (landmarks: [Int: SheetLandmarkOverride], objects: [Int: SheetObjectOverride])? {
         let urls = [
             "https://docs.google.com/spreadsheets/d/\(Self.sheetId)/export?format=csv&gid=\(Self.landmarksGid)",
             "https://docs.google.com/spreadsheets/d/\(Self.sheetId)/gviz/tq?tqx=out:csv&gid=\(Self.landmarksGid)",
@@ -143,53 +162,95 @@ actor GoogleSheetsSyncService {
         var historicNameIdx = findColumn(in: header, pattern: #"historic(al)?\s*name"#)
         if historicNameIdx == -1 && header.count > 1 { historicNameIdx = 1 }
 
+        var locationIdx = findColumn(in: header, pattern: #"^location$"#)
+        if locationIdx == -1 && header.count > 4 { locationIdx = 4 }
+
+        var yearIdx = findColumn(in: header, pattern: #"^year$"#)
+        if yearIdx == -1 && header.count > 6 { yearIdx = 6 }
+
+        var creatorIdx = findColumn(in: header, pattern: #"^creator$"#)
+        if creatorIdx == -1 && header.count > 7 { creatorIdx = 7 }
+
+        var typeIdx = findColumn(in: header, pattern: #"^type$"#)
+        if typeIdx == -1 && header.count > 9 { typeIdx = 9 }
+
         var descIdx = findColumn(in: header, pattern: #"^(description|summary|desc|historical\s*summary)$"#)
-        if descIdx == -1 && header.count > 9 { descIdx = 9 }
+        if descIdx == -1 && header.count > 10 { descIdx = 10 }
         else if descIdx == -1 && header.count > 2 { descIdx = 2 }
 
         var openIdx = findColumn(in: header, pattern: #"open\s*to\s*(the\s*)?public"#)
-        if openIdx == -1 && header.count > 10 { openIdx = 10 }
+        if openIdx == -1 && header.count > 11 { openIdx = 11 }
 
         var toursIdx = findColumn(in: header, pattern: #"tour"#)
-        if toursIdx == -1 && header.count > 11 { toursIdx = 11 }
+        if toursIdx == -1 && header.count > 12 { toursIdx = 12 }
 
         var adaIdx = findColumn(in: header, pattern: #"(ada|wheelchair|accessib)"#)
-        if adaIdx == -1 && header.count > 12 { adaIdx = 12 }
+        if adaIdx == -1 && header.count > 13 { adaIdx = 13 }
 
         var restroomsIdx = findColumn(in: header, pattern: #"(restroom|bathroom|toilet)"#)
-        if restroomsIdx == -1 && header.count > 13 { restroomsIdx = 13 }
+        if restroomsIdx == -1 && header.count > 14 { restroomsIdx = 14 }
 
         var websiteIdx = findColumn(in: header, pattern: #"(website|url|web)"#)
-        if websiteIdx == -1 && header.count > 14 { websiteIdx = 14 }
+        if websiteIdx == -1 && header.count > 15 { websiteIdx = 15 }
+
+        var statusIdx = findColumn(in: header, pattern: #"^status$"#)
+        if statusIdx == -1 && header.count > 16 { statusIdx = 16 }
 
         guard numberIdx != -1 && descIdx != -1 else { return nil }
 
-        var result: [Int: SheetLandmarkOverride] = [:]
+        let objectPattern = try? NSRegularExpression(pattern: #"^object\s*#?\s*(\d+)$"#, options: [.caseInsensitive])
+
+        var landmarksResult: [Int: SheetLandmarkOverride] = [:]
+        var objectsResult: [Int: SheetObjectOverride] = [:]
+
         for row in rows.dropFirst() {
-            guard numberIdx < row.count,
-                  let refNum = Int(row[numberIdx].trimmingCharacters(in: .whitespacesAndNewlines)) else {
-                continue
-            }
+            guard numberIdx < row.count else { continue }
+            let rawNum = row[numberIdx].trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !rawNum.isEmpty else { continue }
 
             func cell(_ idx: Int) -> String? {
                 (idx >= 0 && idx < row.count) ? row[idx] : nil
             }
 
-            let rawHistoricName = cell(historicNameIdx)?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let rawWebsite = cell(websiteIdx)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            func trimmedCell(_ idx: Int) -> String? {
+                guard let v = cell(idx)?.trimmingCharacters(in: .whitespacesAndNewlines), !v.isEmpty else {
+                    return nil
+                }
+                return v
+            }
 
-            result[refNum] = SheetLandmarkOverride(
+            // Check for "Object ##" rows (columns L-P do not apply to objects)
+            if let regex = objectPattern,
+               let match = regex.firstMatch(in: rawNum, range: NSRange(rawNum.startIndex..., in: rawNum)),
+               let numRange = Range(match.range(at: 1), in: rawNum),
+               let objNum = Int(rawNum[numRange]) {
+                objectsResult[objNum] = SheetObjectOverride(
+                    objectNumber: objNum,
+                    historicName: trimmedCell(historicNameIdx),
+                    location: trimmedCell(locationIdx),
+                    year: trimmedCell(yearIdx),
+                    creator: trimmedCell(creatorIdx),
+                    objectType: trimmedCell(typeIdx),
+                    description: trimmedCell(descIdx),
+                    status: trimmedCell(statusIdx)
+                )
+                continue
+            }
+
+            guard let refNum = Int(rawNum) else { continue }
+
+            landmarksResult[refNum] = SheetLandmarkOverride(
                 refNumber: refNum,
-                historicName: (rawHistoricName?.isEmpty == false) ? rawHistoricName : nil,
+                historicName: trimmedCell(historicNameIdx),
                 description: cell(descIdx),
                 openToPublic: parseBool(cell(openIdx)),
                 offersTours: parseBool(cell(toursIdx)),
                 adaAccessible: parseBool(cell(adaIdx)),
                 hasRestrooms: parseBool(cell(restroomsIdx)),
-                website: (rawWebsite?.isEmpty == false) ? rawWebsite : nil
+                website: trimmedCell(websiteIdx)
             )
         }
-        return result.isEmpty ? nil : result
+        return (landmarksResult.isEmpty && objectsResult.isEmpty) ? nil : (landmarksResult, objectsResult)
     }
 
     // MARK: - Creators Tab CSV

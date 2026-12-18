@@ -7,12 +7,29 @@ struct LandmarksMapScreen: View {
     @State private var tappedHistoricalPhoto: YesterdaysPhoto?
 
     var body: some View {
-        let displayedLandmarks = store.filteredLandmarks
+        let displayedLandmarks = store.mapDisplayedLandmarks
+        let displayedObjects = store.mapDisplayedObjects
+        let missionInnCount = store.matchingMissionInnObjectsForMap.count
+        let visibleResultCount: Int = {
+            switch store.mapContentFilter {
+            case .landmarksOnly:
+                return displayedLandmarks.count
+            case .objectsOnly:
+                return displayedObjects.count + (store.showMissionInnObjectsGroupPinOnMap ? missionInnCount : 0)
+            case .both:
+                return displayedLandmarks.count + displayedObjects.count
+            }
+        }()
 
         ZStack {
             HybridMapView(
                 landmarks: displayedLandmarks,
                 selectedLandmark: store.selectedLandmark,
+                landmarkObjects: displayedObjects,
+                selectedObject: store.selectedObject,
+                showMissionInnObjectsGroup: store.showMissionInnObjectsGroupPinOnMap,
+                missionInnCoordinate: store.missionInnCoordinate,
+                missionInnObjectsCount: missionInnCount,
                 mapLayer: store.mapLayer,
                 userCoordinate: store.locationManager.userCoordinate,
                 isSimulatedLocation: store.locationManager.isSimulatedLocation,
@@ -30,6 +47,18 @@ struct LandmarksMapScreen: View {
                         store.selectLandmark(landmark, openDetail: false)
                     }
                 },
+                onSelectObject: { object in
+                    dismissKeyboard()
+                    tappedHistoricalPhoto = nil
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        store.selectObject(object, openDetail: false)
+                    }
+                },
+                onSelectMissionInnCollection: {
+                    dismissKeyboard()
+                    tappedHistoricalPhoto = nil
+                    store.showingMissionInnCollectionSheet = true
+                },
                 onSelectHistoricalPhoto: { photo in
                     dismissKeyboard()
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
@@ -41,13 +70,14 @@ struct LandmarksMapScreen: View {
             .ignoresSafeArea(edges: .top)
             .ignoresSafeArea(.keyboard)
 
-            // Top Search & Active Filters Overlay
+            // Top Search, Category Switcher & Active Filters Overlay
             VStack(spacing: 8) {
                 MapSearchBar(
-                    resultCount: displayedLandmarks.count,
-                    totalCount: store.allLandmarks.count,
+                    resultCount: visibleResultCount,
+                    totalCount: store.allLandmarks.count + store.allLandmarkObjects.count,
                     isLoading: store.isLoadingData
                 )
+                mapContentCategoryBar
                 ActiveFiltersBar()
 
                 if let photosLm = store.photosLandmark,
@@ -81,11 +111,16 @@ struct LandmarksMapScreen: View {
             }
             .ignoresSafeArea(.keyboard)
 
-            // Bottom Floating Preview Card (Selected Landmark or Historical Photo)
+            // Bottom Floating Preview Card (Selected Landmark, Object, or Historical Photo)
             VStack {
                 Spacer()
                 if let photo = tappedHistoricalPhoto {
                     historicalPhotoPreviewCard(photo)
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 10)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let selectedObj = store.selectedObject {
+                    objectPreviewCard(selectedObj)
                         .padding(.horizontal, 12)
                         .padding(.bottom, 10)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -125,10 +160,46 @@ struct LandmarksMapScreen: View {
     }
 
     private var bottomControlsPadding: CGFloat {
-        if tappedHistoricalPhoto != nil || store.selectedLandmark != nil {
+        if tappedHistoricalPhoto != nil || store.selectedLandmark != nil || store.selectedObject != nil {
             return 170
         }
         return 18
+    }
+
+    private var mapContentCategoryBar: some View {
+        HStack(spacing: 6) {
+            ForEach(MapContentFilter.allCases) { mode in
+                let isSelected = store.mapContentFilter == mode
+                let activeTint: Color = (mode == .objectsOnly) ? HeritageTheme.objectTeal : HeritageTheme.orfOrange
+
+                Button {
+                    withAnimation(.snappy(duration: 0.2)) {
+                        store.mapContentFilter = mode
+                    }
+                    if mode == .objectsOnly {
+                        store.scheduleFitFilteredResults(delayMilliseconds: 150)
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: mode.systemImage)
+                            .font(.caption2.weight(.semibold))
+                        Text(mode.shortLabel)
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundStyle(isSelected ? .white : .primary)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 6)
+                    .background(
+                        isSelected ? AnyShapeStyle(activeTint) : AnyShapeStyle(.regularMaterial),
+                        in: Capsule()
+                    )
+                    .shadow(color: .black.opacity(0.10), radius: 4, y: 2)
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 16)
     }
 
     private func dismissKeyboard() {
@@ -196,7 +267,9 @@ struct LandmarksMapScreen: View {
                     Text("Pin Legend")
                         .font(.headline)
                     legendRow(color: HeritageTheme.orfOrange, title: "Riverside Landmark")
-                    legendRow(color: HeritageTheme.orfInk, title: "Selected Landmark")
+                    legendRow(color: HeritageTheme.objectTeal, title: "Landmark Object (CLO)")
+                    legendRow(color: HeritageTheme.objectDelistedGray, title: "Former Site (Delisted)")
+                    legendRow(color: HeritageTheme.orfInk, title: "Selected Pin")
                     legendRow(color: HeritageTheme.goldHighlight, title: "Yesterdays Historical Camera")
                 }
                 .padding()
@@ -392,6 +465,119 @@ struct LandmarksMapScreen: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .background(HeritageTheme.orfOrange)
+            }
+            .buttonStyle(.plain)
+        }
+        .background(.regularMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
+    }
+
+    // MARK: - Bottom Landmark Object Preview Card
+
+    private func objectPreviewCard(_ object: LandmarkObject) -> some View {
+        let badgeColor = HeritageTheme.objectBadgeColor(for: object)
+
+        return VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                if let urlStr = object.imageUrl, let url = URL(string: urlStr) {
+                    CachedRemoteImage(url: url) {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(badgeColor.opacity(0.14))
+                            .overlay {
+                                Image(systemName: object.sfSymbol)
+                                    .font(.title2)
+                                    .foregroundStyle(badgeColor)
+                            }
+                    }
+                    .frame(width: 78, height: 78)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                } else {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(badgeColor.opacity(0.14))
+                        .overlay {
+                            Image(systemName: object.sfSymbol)
+                                .font(.title2.weight(.semibold))
+                                .foregroundStyle(badgeColor)
+                        }
+                        .frame(width: 78, height: 78)
+                }
+
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 6) {
+                        BadgePill(
+                            text: object.displayBadge,
+                            foreground: .white,
+                            background: badgeColor
+                        )
+
+                        if object.status == .delisted {
+                            BadgePill(
+                                text: "Former Site • Delisted",
+                                foreground: HeritageTheme.objectDelistedGray,
+                                background: HeritageTheme.objectDelistedGray.opacity(0.14)
+                            )
+                        } else if object.status == .missing {
+                            BadgePill(
+                                text: "Location Unknown",
+                                foreground: HeritageTheme.objectMissingAmber,
+                                background: HeritageTheme.objectMissingAmber.opacity(0.14)
+                            )
+                        } else if let year = object.year, !year.isEmpty {
+                            Text(year)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+
+                        if let dist = store.formattedDistance(for: object), object.status == .active {
+                            BadgePill(
+                                text: dist,
+                                systemImage: "location.fill",
+                                foreground: .blue,
+                                background: Color.blue.opacity(0.12)
+                            )
+                        }
+
+                        Spacer()
+
+                        Button {
+                            withAnimation(.snappy) {
+                                store.selectedObject = nil
+                            }
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.title3)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Text(object.displayTitle)
+                        .font(.headline.weight(.bold))
+                        .lineLimit(2)
+
+                    Text(object.locationSummary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+            .padding(12)
+
+            Button {
+                store.openDetail(for: object)
+            } label: {
+                HStack {
+                    Text("View Object Details")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(badgeColor)
             }
             .buttonStyle(.plain)
         }

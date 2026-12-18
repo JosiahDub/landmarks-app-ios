@@ -21,4 +21,5 @@ else
 fi
 
 python3 "$SCRIPT_DIR/sync_wikidata_districts.py"
+python3 "$SCRIPT_DIR/sync_wikidata_objects.py"
 python3 "$SCRIPT_DIR/sync_sheets.py"

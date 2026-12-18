@@ -39,6 +39,11 @@ enum HeritageTheme {
     static let amberDark = exploreStyle
     static let amberTint = orfParchment
     static let districtTeal = Color(red: 15 / 255, green: 118 / 255, blue: 110 / 255)
+    static let objectTeal = districtTeal
+    static let objectTealUIColor = UIColor(red: 15 / 255, green: 118 / 255, blue: 110 / 255, alpha: 1)
+    static let objectDelistedGray = Color(red: 100 / 255, green: 116 / 255, blue: 139 / 255)
+    static let objectDelistedGrayUIColor = UIColor(red: 100 / 255, green: 116 / 255, blue: 139 / 255, alpha: 1)
+    static let objectMissingAmber = Color(red: 180 / 255, green: 83 / 255, blue: 9 / 255)
 
     static func pinUIColor(for landmark: Landmark, selected: Bool = false) -> UIColor {
         selected ? orfInkUIColor : orfOrangeUIColor
@@ -46,6 +51,20 @@ enum HeritageTheme {
 
     static func pinColor(for landmark: Landmark) -> Color {
         orfOrange
+    }
+
+    static func objectPinUIColor(for object: LandmarkObject, selected: Bool = false) -> UIColor {
+        if selected { return orfInkUIColor }
+        if object.status == .delisted { return objectDelistedGrayUIColor }
+        return objectTealUIColor
+    }
+
+    static func objectBadgeColor(for object: LandmarkObject) -> Color {
+        switch object.status {
+        case .active: return objectTeal
+        case .missing: return objectMissingAmber
+        case .delisted: return objectDelistedGray
+        }
     }
 }
 

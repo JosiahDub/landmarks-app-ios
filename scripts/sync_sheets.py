@@ -16,6 +16,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANDMARKS_PATH = os.path.join(REPO_ROOT, "RiversideLandmarks", "Resources", "landmarks.json")
 CREATORS_PATH = os.path.join(REPO_ROOT, "RiversideLandmarks", "Resources", "creators.json")
 DISTRICTS_PATH = os.path.join(REPO_ROOT, "RiversideLandmarks", "Resources", "historic_districts.json")
+OBJECTS_PATH = os.path.join(REPO_ROOT, "RiversideLandmarks", "Resources", "landmark_objects.json")
 
 DEFAULT_SHEET_ID = "10H6Kh0QgUJSbCGKN2HfJm7O5rCqjemZuxA2OCK9k5HI"
 LANDMARKS_GID = "1114428680"
@@ -135,20 +136,57 @@ def sync_landmarks(sheet_id: str) -> int:
     if website_idx == -1 and len(header) > 14:
         website_idx = 14
 
+    location_idx = find_col(header, r"^location$")
+    if location_idx == -1 and len(header) > 4:
+        location_idx = 4
+
+    year_idx = find_col(header, r"^year$")
+    if year_idx == -1 and len(header) > 6:
+        year_idx = 6
+
+    creator_idx = find_col(header, r"^creator$")
+    if creator_idx == -1 and len(header) > 7:
+        creator_idx = 7
+
+    type_idx = find_col(header, r"^type$")
+    if type_idx == -1 and len(header) > 9:
+        type_idx = 9
+
+    status_idx = find_col(header, r"^status$")
+    if status_idx == -1 and len(header) > 16:
+        status_idx = 16
+
     by_ref = {}
+    objects_by_num = {}
     for row in rows[1:]:
         if number_idx >= len(row):
             continue
         raw_num = row[number_idx].strip()
         if not raw_num:
             continue
+
+        def cell(idx: int) -> str | None:
+            return row[idx] if 0 <= idx < len(row) else None
+
+        obj_match = re.match(r"^object\s*#?\s*(\d+)$", raw_num, re.IGNORECASE)
+        if obj_match:
+            # Columns L-P (openToPublic, tours, ADA, restrooms, website) do not apply to Objects.
+            obj_num = int(obj_match.group(1))
+            objects_by_num[obj_num] = {
+                "historicName": (cell(historic_name_idx) or "").strip() or None,
+                "location": (cell(location_idx) or "").strip() or None,
+                "year": (cell(year_idx) or "").strip() or None,
+                "creator": (cell(creator_idx) or "").strip() or None,
+                "objectType": (cell(type_idx) or "").strip() or None,
+                "description": cell(desc_idx),
+                "status": (cell(status_idx) or "").strip() or None,
+            }
+            continue
+
         try:
             num = int(raw_num)
         except ValueError:
             continue
-
-        def cell(idx: int) -> str | None:
-            return row[idx] if 0 <= idx < len(row) else None
 
         by_ref[num] = {
             "historicName": (cell(historic_name_idx) or "").strip() or None,
@@ -188,6 +226,34 @@ def sync_landmarks(sheet_id: str) -> int:
         f.write("\n")
 
     print(f"[Google Sheet Sync] Synced {updated} landmarks ({changed_descriptions} descriptions changed).")
+
+    if objects_by_num and os.path.exists(OBJECTS_PATH):
+        with open(OBJECTS_PATH, "r", encoding="utf-8") as f:
+            objects = json.load(f)
+        obj_updated = 0
+        for obj in objects:
+            num = obj.get("objectNumber")
+            if num in objects_by_num:
+                rec = objects_by_num[num]
+                if rec["historicName"]:
+                    obj["historicName"] = rec["historicName"]
+                if rec["description"] is not None:
+                    obj["description"] = rec["description"].strip()
+                if rec["year"]:
+                    obj["year"] = rec["year"]
+                if rec["creator"]:
+                    obj["creator"] = rec["creator"]
+                if rec["objectType"]:
+                    obj["objectType"] = rec["objectType"]
+                if rec["status"] and rec["status"].lower() == "missing" and obj.get("status") != "delisted":
+                    obj["status"] = "missing"
+                    obj["currentLocationName"] = "Location Unknown"
+                obj_updated += 1
+        with open(OBJECTS_PATH, "w", encoding="utf-8") as f:
+            json.dump(objects, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        print(f"[Google Sheet Sync] Synced {obj_updated} landmark objects in landmark_objects.json.")
+
     return updated
 
 

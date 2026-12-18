@@ -40,4 +40,17 @@ enum DataLoader {
             return []
         }
     }
+
+    static func loadLandmarkObjects(from bundle: Bundle = .main) -> [LandmarkObject] {
+        guard let url = bundle.url(forResource: "landmark_objects", withExtension: "json") else {
+            return []
+        }
+        do {
+            let data = try Data(contentsOf: url)
+            return try JSONDecoder().decode([LandmarkObject].self, from: data)
+        } catch {
+            print("[DataLoader] Failed to decode landmark_objects.json: \(error)")
+            return []
+        }
+    }
 }

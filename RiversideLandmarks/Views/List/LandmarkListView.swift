@@ -17,9 +17,12 @@ struct LandmarkListView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
 
-                if store.browseSubTab == .list {
+                switch store.browseSubTab {
+                case .list:
                     allLandmarksContent
-                } else {
+                case .objects:
+                    LandmarkObjectsListView()
+                case .explore:
                     TagExplorerView()
                 }
             }

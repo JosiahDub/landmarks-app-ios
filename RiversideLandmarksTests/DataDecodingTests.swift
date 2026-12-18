@@ -72,4 +72,24 @@ final class DataDecodingTests: XCTestCase {
         XCTAssertEqual(YesterdaysPhoto.compassDirection(for: 68), "68° ENE")
         XCTAssertEqual(YesterdaysPhoto.extractWikidataId(from: "Q1920529-mission-inn"), "Q1920529")
     }
+
+    func testDecodeAllBundledLandmarkObjects() throws {
+        let objects = DataLoader.loadLandmarkObjects(from: Bundle(for: DataDecodingTests.self))
+        let resolved = objects.isEmpty ? DataLoader.loadLandmarkObjects(from: .main) : objects
+        XCTAssertEqual(resolved.count, 30, "Expected all 30 City of Riverside Landmark Objects to decode cleanly")
+
+        let missionInnObjects = resolved.filter(\.isMissionInnCollection)
+        XCTAssertEqual(missionInnObjects.count, 21)
+
+        let missing = resolved.filter { $0.status == .missing }
+        XCTAssertEqual(Set(missing.compactMap(\.objectNumber)), Set([8, 14, 15]))
+
+        let carousel = try XCTUnwrap(resolved.first { $0.objectNumber == 27 })
+        XCTAssertEqual(carousel.status, .delisted)
+        XCTAssertTrue(carousel.isFormerCoordinate)
+        XCTAssertEqual(carousel.coordinates.count, 1)
+        // Must ONLY contain former Fairmount Park Riverside coordinates (never Flint, Michigan)
+        XCTAssertEqual(carousel.coordinates[0].lat, 33.997, accuracy: 0.01)
+        XCTAssertEqual(carousel.coordinates[0].lon, -117.375, accuracy: 0.01)
+    }
 }

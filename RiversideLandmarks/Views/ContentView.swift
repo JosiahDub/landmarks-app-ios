@@ -36,6 +36,14 @@ struct ContentView: View {
             LandmarkDetailView(landmark: landmark)
                 .environment(store)
         }
+        .sheet(item: $bindableStore.detailObject) { object in
+            LandmarkObjectDetailView(object: object)
+                .environment(store)
+        }
+        .sheet(isPresented: $bindableStore.showingMissionInnCollectionSheet) {
+            MissionInnObjectsSheetView()
+                .environment(store)
+        }
         .sheet(isPresented: $bindableStore.showingFilterSheet) {
             FilterSheetView()
                 .environment(store)

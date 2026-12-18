@@ -10,7 +10,8 @@ enum AppTab: String, Hashable, CaseIterable {
 }
 
 enum BrowseSubTab: String, CaseIterable, Identifiable {
-    case list = "All Landmarks"
+    case list = "Landmarks"
+    case objects = "Objects"
     case explore = "Explore"
     var id: String { rawValue }
 }
@@ -106,6 +107,7 @@ private struct LandmarkSearchIndex: Sendable {
 
 private struct LoadedDataset: Sendable {
     let landmarks: [Landmark]
+    let landmarkObjects: [LandmarkObject]
     let creatorsDirectory: CreatorsDirectory
     let districtsDirectory: DistrictsDirectory
     let searchIndex: [LandmarkSearchIndex]
@@ -120,6 +122,7 @@ private struct LoadedDataset: Sendable {
 @Observable
 final class LandmarksStore {
     private(set) var allLandmarks: [Landmark] = []
+    private(set) var allLandmarkObjects: [LandmarkObject] = []
     private(set) var creatorsDirectory: CreatorsDirectory
     private(set) var districtsDirectory: DistrictsDirectory
     let locationManager: LocationManager
@@ -140,6 +143,18 @@ final class LandmarksStore {
     var browseSubTab: BrowseSubTab = .list
     var explorerCategory: ExplorerCategory = .creators
     var mapLayer: MapLayerStyle = .standard
+    var mapContentFilter: MapContentFilter = .both {
+        didSet {
+            if mapContentFilter != oldValue {
+                if mapContentFilter == .objectsOnly {
+                    selectedLandmark = nil
+                    clearHistoricalPhotos()
+                } else if mapContentFilter == .landmarksOnly {
+                    selectedObject = nil
+                }
+            }
+        }
+    }
 
     // Persisted user collections (Visited, Favorites, Custom Route)
     private static let visitedDefaultsKey = "orf.visitedLandmarkIds"
@@ -184,6 +199,11 @@ final class LandmarksStore {
     // Selection & Presentation State
     var selectedLandmark: Landmark?
     var detailLandmark: Landmark?
+    var selectedObject: LandmarkObject?
+    var detailObject: LandmarkObject?
+    var showingMissionInnCollectionSheet: Bool = false
+    var objectFilter: LandmarkObjectFilter = .all
+    var objectSearchQuery: String = ""
     var selectedCreatorName: String?
     var selectedStyleKey: String?
     var selectedDistrictName: String?
@@ -232,6 +252,8 @@ final class LandmarksStore {
     @ObservationIgnored
     private var baseLandmarks: [Landmark] = []
     @ObservationIgnored
+    private var baseLandmarkObjects: [LandmarkObject] = []
+    @ObservationIgnored
     private var baseCreators: [CreatorRecord] = []
     @ObservationIgnored
     private var baseDistricts: [HistoricDistrictInfo] = []
@@ -242,6 +264,7 @@ final class LandmarksStore {
     /// Synchronous init (used by previews and unit tests)
     init(
         landmarks: [Landmark] = DataLoader.loadLandmarks(),
+        landmarkObjects: [LandmarkObject] = DataLoader.loadLandmarkObjects(),
         creatorsDirectory: CreatorsDirectory = .shared,
         districtsDirectory: DistrictsDirectory = .shared,
         locationManager: LocationManager? = nil
@@ -250,10 +273,12 @@ final class LandmarksStore {
         self.districtsDirectory = districtsDirectory
         self.locationManager = locationManager ?? LocationManager()
         self.baseLandmarks = landmarks
+        self.baseLandmarkObjects = landmarkObjects
         self.baseCreators = creatorsDirectory.allRecords
         self.baseDistricts = districtsDirectory.allRecords
         let dataset = Self.buildDataset(
             landmarks: landmarks,
+            landmarkObjects: landmarkObjects,
             creatorsDirectory: creatorsDirectory,
             districtsDirectory: districtsDirectory
         )
@@ -271,11 +296,14 @@ final class LandmarksStore {
             let dir = CreatorsDirectory.shared
             let dDir = DistrictsDirectory.shared
             let lms = DataLoader.loadLandmarks()
+            let objs = DataLoader.loadLandmarkObjects()
             self.baseLandmarks = lms
+            self.baseLandmarkObjects = objs
             self.baseCreators = dir.allRecords
             self.baseDistricts = dDir.allRecords
             let dataset = Self.buildDataset(
                 landmarks: lms,
+                landmarkObjects: objs,
                 creatorsDirectory: dir,
                 districtsDirectory: dDir
             )
@@ -289,20 +317,23 @@ final class LandmarksStore {
         isLoadingData = true
 
         let cachedSnapshot = await GoogleSheetsSyncService.shared.loadCachedSnapshot()
-        let (baseLms, baseCrs, baseDists, dataset) = await Task.detached(priority: .userInitiated) {
+        let (baseLms, baseObjs, baseCrs, baseDists, dataset) = await Task.detached(priority: .userInitiated) {
             let creators = DataLoader.loadCreators()
             let districts = DataLoader.loadHistoricDistricts()
             let landmarks = DataLoader.loadLandmarks()
+            let objects = DataLoader.loadLandmarkObjects()
             let merged = Self.merge(
                 landmarks: landmarks,
+                landmarkObjects: objects,
                 creators: creators,
                 districts: districts,
                 with: cachedSnapshot
             )
-            return (landmarks, creators, districts, merged)
+            return (landmarks, objects, creators, districts, merged)
         }.value
 
         self.baseLandmarks = baseLms
+        self.baseLandmarkObjects = baseObjs
         self.baseCreators = baseCrs
         self.baseDistricts = baseDists
         self.lastSheetsSyncDate = cachedSnapshot?.fetchedAt
@@ -326,10 +357,17 @@ final class LandmarksStore {
         }
 
         let baseLms = self.baseLandmarks
+        let baseObjs = self.baseLandmarkObjects
         let baseCrs = self.baseCreators
         let baseDists = self.baseDistricts
         let dataset = await Task.detached(priority: .userInitiated) {
-            Self.merge(landmarks: baseLms, creators: baseCrs, districts: baseDists, with: snapshot)
+            Self.merge(
+                landmarks: baseLms,
+                landmarkObjects: baseObjs,
+                creators: baseCrs,
+                districts: baseDists,
+                with: snapshot
+            )
         }.value
 
         apply(dataset)
@@ -338,6 +376,7 @@ final class LandmarksStore {
 
     private nonisolated static func merge(
         landmarks: [Landmark],
+        landmarkObjects: [LandmarkObject],
         creators: [CreatorRecord],
         districts: [HistoricDistrictInfo],
         with snapshot: SheetsSyncSnapshot?
@@ -346,6 +385,7 @@ final class LandmarksStore {
         guard let snapshot else {
             return buildDataset(
                 landmarks: landmarks,
+                landmarkObjects: landmarkObjects,
                 creatorsDirectory: CreatorsDirectory(records: creators),
                 districtsDirectory: baseDistrictsDir
             )
@@ -357,10 +397,17 @@ final class LandmarksStore {
             }
             return lm
         }
+        let mergedObjects: [LandmarkObject] = landmarkObjects.map { obj in
+            if let num = obj.objectNumber, let override = snapshot.objectsByNumber[num] {
+                return obj.applying(sheetOverride: override)
+            }
+            return obj
+        }
         let mergedCreators = snapshot.creators.isEmpty ? creators : snapshot.creators
         let mergedDistrictsDir = baseDistrictsDir.applying(sheetDescriptions: snapshot.historicDistrictDescriptions)
         return buildDataset(
             landmarks: mergedLandmarks,
+            landmarkObjects: mergedObjects,
             creatorsDirectory: CreatorsDirectory(records: mergedCreators),
             districtsDirectory: mergedDistrictsDir
         )
@@ -370,6 +417,7 @@ final class LandmarksStore {
         self.creatorsDirectory = dataset.creatorsDirectory
         self.districtsDirectory = dataset.districtsDirectory
         self.allLandmarks = dataset.landmarks
+        self.allLandmarkObjects = dataset.landmarkObjects
         self.searchIndex = dataset.searchIndex
         self.creatorSummaries = dataset.creatorSummaries
         self.styleSummaries = dataset.styleSummaries
@@ -377,17 +425,24 @@ final class LandmarksStore {
         self.eraSummaries = dataset.eraSummaries
         self.natureLandmarks = dataset.natureLandmarks
 
-        // Keep any currently open landmark synchronized with updated text/fields
+        // Keep any currently open landmark or object synchronized with updated text/fields
         if let selId = selectedLandmark?.id, let updated = dataset.landmarks.first(where: { $0.id == selId }) {
             selectedLandmark = updated
         }
         if let detId = detailLandmark?.id, let updated = dataset.landmarks.first(where: { $0.id == detId }) {
             detailLandmark = updated
         }
+        if let selObjId = selectedObject?.id, let updated = dataset.landmarkObjects.first(where: { $0.id == selObjId }) {
+            selectedObject = updated
+        }
+        if let detObjId = detailObject?.id, let updated = dataset.landmarkObjects.first(where: { $0.id == detObjId }) {
+            detailObject = updated
+        }
     }
 
     private nonisolated static func buildDataset(
         landmarks: [Landmark],
+        landmarkObjects: [LandmarkObject],
         creatorsDirectory: CreatorsDirectory,
         districtsDirectory: DistrictsDirectory
     ) -> LoadedDataset {
@@ -508,8 +563,16 @@ final class LandmarksStore {
 
         natureList.sort { $0.refNumber < $1.refNumber }
 
+        let sortedObjects = landmarkObjects.sorted { a, b in
+            let na = a.objectNumber ?? Int.max
+            let nb = b.objectNumber ?? Int.max
+            if na != nb { return na < nb }
+            return a.displayTitle.localizedCaseInsensitiveCompare(b.displayTitle) == .orderedAscending
+        }
+
         return LoadedDataset(
             landmarks: landmarks,
+            landmarkObjects: sortedObjects,
             creatorsDirectory: creatorsDirectory,
             districtsDirectory: districtsDirectory,
             searchIndex: index,
@@ -655,6 +718,10 @@ final class LandmarksStore {
 
     func selectLandmark(_ landmark: Landmark?, openDetail: Bool = false) {
         fitFilteredTask?.cancel()
+        if landmark != nil {
+            selectedObject = nil
+            showingMissionInnCollectionSheet = false
+        }
         selectedLandmark = landmark
         if let landmark {
             focusCoordinateTrigger = (UUID(), landmark.coordinate, 0.012)
@@ -972,5 +1039,187 @@ final class LandmarksStore {
         allLandmarks
             .filter { visitedIds.contains($0.id) }
             .sorted { $0.refNumber < $1.refNumber }
+    }
+
+    // MARK: - City of Riverside Objects (CoRO / CLO)
+
+    var missionInnObjects: [LandmarkObject] {
+        allLandmarkObjects.filter { $0.isMissionInnCollection }
+    }
+
+    var missionInnCoordinate: CLLocationCoordinate2D {
+        allLandmarks.first { $0.refNumber == 1 }?.coordinate
+            ?? CLLocationCoordinate2D(latitude: 33.9836, longitude: -117.3728)
+    }
+
+    func count(for filter: LandmarkObjectFilter) -> Int {
+        allLandmarkObjects.filter { matchesObjectFilter($0, filter: filter) }.count
+    }
+
+    var filteredLandmarkObjects: [LandmarkObject] {
+        let query = objectSearchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return allLandmarkObjects.filter { obj in
+            guard matchesObjectFilter(obj, filter: objectFilter) else { return false }
+            guard !query.isEmpty else { return true }
+            return matchesObjectSearch(obj, query: query)
+        }
+    }
+
+    var mapDisplayedLandmarks: [Landmark] {
+        guard mapContentFilter != .objectsOnly else { return [] }
+        return filteredLandmarks
+    }
+
+    var mapDisplayedObjects: [LandmarkObject] {
+        guard mapContentFilter != .landmarksOnly else { return [] }
+        let query = filters.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return allLandmarkObjects.filter { obj in
+            guard !obj.coordinates.isEmpty else { return false }
+            guard !query.isEmpty else { return true }
+            return matchesObjectSearch(obj, query: query)
+        }
+    }
+
+    var matchingMissionInnObjectsForMap: [LandmarkObject] {
+        let query = filters.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !query.isEmpty else { return missionInnObjects }
+        return missionInnObjects.filter { matchesObjectSearch($0, query: query) }
+    }
+
+    var showMissionInnObjectsGroupPinOnMap: Bool {
+        mapContentFilter == .objectsOnly && !matchingMissionInnObjectsForMap.isEmpty
+    }
+
+    private func matchesObjectFilter(_ obj: LandmarkObject, filter: LandmarkObjectFilter) -> Bool {
+        switch filter {
+        case .all:
+            return true
+        case .outdoor:
+            return !obj.isMissionInnCollection
+        case .missionInn:
+            return obj.isMissionInnCollection
+        case .missing:
+            return obj.status == .missing
+        case .delisted:
+            return obj.status == .delisted
+        }
+    }
+
+    private func matchesObjectSearch(_ obj: LandmarkObject, query: String) -> Bool {
+        let fields: [String?] = [
+            obj.displayTitle,
+            obj.historicName,
+            obj.inventoryNumber,
+            obj.objectNumber.map { "object \($0)" },
+            obj.objectNumber.map { "clo\($0)" },
+            obj.objectNumber.map { "clo \($0)" },
+            obj.objectType,
+            obj.creator,
+            obj.year,
+            obj.currentLocationName,
+            obj.formerLocationName,
+            obj.locationSummary,
+            obj.description,
+            obj.wikidataDescription,
+            obj.status.displayLabel
+        ]
+        return fields.compactMap { $0?.lowercased() }.contains { $0.contains(query) }
+    }
+
+    func landmarkObjects(for landmark: Landmark) -> [LandmarkObject] {
+        switch landmark.refNumber {
+        case 1:
+            return missionInnObjects
+        case 11:
+            return allLandmarkObjects.filter { $0.objectNumber == 2 }
+        case 38:
+            return allLandmarkObjects.filter { $0.objectNumber == 1 }
+        case 40:
+            return allLandmarkObjects.filter { $0.objectNumber == 9 || $0.objectNumber == 28 || $0.currentLocationWikidataId == landmark.wikidata }
+        case 69:
+            return allLandmarkObjects.filter { $0.objectNumber == 27 }
+        case 135:
+            return allLandmarkObjects.filter { $0.objectNumber == 29 }
+        default:
+            guard let wd = landmark.wikidata, !wd.isEmpty else { return [] }
+            return allLandmarkObjects.filter { $0.currentLocationWikidataId == wd }
+        }
+    }
+
+    func distanceMiles(for object: LandmarkObject) -> Double? {
+        guard let userCoord = locationManager.userCoordinate else { return nil }
+        let targetCoord: CLLocationCoordinate2D? = {
+            if let coord = object.primaryCoordinate { return coord }
+            if object.isMissionInnCollection && object.status == .active { return missionInnCoordinate }
+            return nil
+        }()
+        guard let targetCoord else { return nil }
+        return LocationManager.distanceMiles(from: userCoord, to: targetCoord)
+    }
+
+    func formattedDistance(for object: LandmarkObject) -> String? {
+        guard let miles = distanceMiles(for: object) else { return nil }
+        if miles < 0.1 {
+            let feet = Int((miles * 5280).rounded())
+            return "\(feet) ft"
+        }
+        return String(format: "%.1f mi", miles)
+    }
+
+    func selectObject(_ object: LandmarkObject?, openDetail: Bool = false) {
+        fitFilteredTask?.cancel()
+        if object != nil {
+            selectedLandmark = nil
+            clearHistoricalPhotos()
+        }
+        selectedObject = object
+        if let object {
+            if let coord = object.primaryCoordinate {
+                focusCoordinateTrigger = (UUID(), coord, 0.010)
+            } else if object.isMissionInnCollection {
+                focusCoordinateTrigger = (UUID(), missionInnCoordinate, 0.010)
+            }
+            if openDetail {
+                detailObject = object
+            }
+        }
+    }
+
+    func openDetail(for object: LandmarkObject) {
+        selectObject(object, openDetail: true)
+    }
+
+    func openObjectsTab(filter: LandmarkObjectFilter = .all) {
+        objectFilter = filter
+        browseSubTab = .objects
+        selectedTab = .landmarks
+    }
+
+    func focusOnMap(object: LandmarkObject) {
+        detailObject = nil
+        showingMissionInnCollectionSheet = false
+        if mapContentFilter == .landmarksOnly {
+            mapContentFilter = .both
+        }
+        selectedTab = .map
+        if object.isMissionInnCollection && object.coordinates.isEmpty {
+            if mapContentFilter != .objectsOnly {
+                mapContentFilter = .objectsOnly
+            }
+            selectedObject = object
+            focusCoordinateTrigger = (UUID(), missionInnCoordinate, 0.008)
+        } else {
+            selectObject(object, openDetail: false)
+        }
+    }
+
+    func previousObject(before object: LandmarkObject) -> LandmarkObject? {
+        guard let idx = allLandmarkObjects.firstIndex(where: { $0.id == object.id }), idx > 0 else { return nil }
+        return allLandmarkObjects[idx - 1]
+    }
+
+    func nextObject(after object: LandmarkObject) -> LandmarkObject? {
+        guard let idx = allLandmarkObjects.firstIndex(where: { $0.id == object.id }), idx + 1 < allLandmarkObjects.count else { return nil }
+        return allLandmarkObjects[idx + 1]
     }
 }
