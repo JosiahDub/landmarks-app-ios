@@ -36,6 +36,7 @@ actor RemoteDatasetSyncService {
     private let session: URLSession
     private let cacheDirectoryURL: URL?
     private let currentBundleVersion: String
+    private let bundledDataModifiedDate: Date
 
     init() {
         let config = URLSessionConfiguration.default
@@ -50,6 +51,14 @@ actor RemoteDatasetSyncService {
         let shortVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
         self.currentBundleVersion = "\(shortVersion)(\(version))"
 
+        if let url = Bundle.main.url(forResource: "landmarks", withExtension: "json"),
+           let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let modDate = attrs[.modificationDate] as? Date {
+            self.bundledDataModifiedDate = modDate
+        } else {
+            self.bundledDataModifiedDate = .distantPast
+        }
+
         if let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
             let dir = caches.appendingPathComponent("remote_dataset_cache", isDirectory: true)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -59,10 +68,14 @@ actor RemoteDatasetSyncService {
         }
     }
 
+    private func isCacheFreshForCurrentBuild(_ meta: RemoteCacheMetadata) -> Bool {
+        meta.bundleVersion == currentBundleVersion && meta.fetchedAt >= bundledDataModifiedDate
+    }
+
     func loadCachedDataset() -> RemoteDatasetSnapshot? {
         guard let meta = loadMetadata() else { return nil }
-        // Ignore stale cache created by an older app build so bundled updates always take effect first
-        guard meta.bundleVersion == currentBundleVersion else { return nil }
+        // Ignore stale cache from an older app build or older Xcode rebuild
+        guard isCacheFreshForCurrentBuild(meta) else { return nil }
 
         let landmarks: [Landmark]? = loadCachedFile(Self.landmarksFile, as: [Landmark].self)
         let objects: [LandmarkObject]? = loadCachedFile(Self.objectsFile, as: [LandmarkObject].self)
@@ -84,7 +97,7 @@ actor RemoteDatasetSyncService {
 
     func sync(force: Bool = false) async -> RemoteDatasetSnapshot? {
         let existingMeta = loadMetadata()
-        let isSameBuild = existingMeta?.bundleVersion == currentBundleVersion
+        let isSameBuild = existingMeta.map(isCacheFreshForCurrentBuild) ?? false
 
         if !force, isSameBuild, let lastFetch = existingMeta?.fetchedAt,
            Date().timeIntervalSince(lastFetch) < Self.autoRefreshInterval {
