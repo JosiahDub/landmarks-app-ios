@@ -7,7 +7,7 @@ final class DataDecodingTests: XCTestCase {
     func testDecodeAllBundledLandmarks() throws {
         let landmarks = DataLoader.loadLandmarks(from: Bundle(for: DataDecodingTests.self))
         let resolved = landmarks.isEmpty ? DataLoader.loadLandmarks(from: .main) : landmarks
-        XCTAssertEqual(resolved.count, 155, "Expected all 155 City of Riverside landmarks to decode cleanly")
+        XCTAssertGreaterThanOrEqual(resolved.count, 156, "Expected all City of Riverside landmarks (through #156+) to decode cleanly")
 
         let missionInn = try XCTUnwrap(resolved.first { $0.refNumber == 1 })
         XCTAssertEqual(missionInn.name, "Mission Inn")
@@ -15,6 +15,10 @@ final class DataDecodingTests: XCTestCase {
         XCTAssertFalse(missionInn.plaques.isEmpty)
         XCTAssertFalse(missionInn.historicalImages.isEmpty)
         XCTAssertTrue(missionInn.architects.contains("Peter J. Weber"))
+
+        let lordHouse = try XCTUnwrap(resolved.first { $0.refNumber == 156 })
+        XCTAssertEqual(lordHouse.name, "Lord House")
+        XCTAssertEqual(lordHouse.year, 1948)
     }
 
     func testCreatorsDirectoryAndAliases() {
@@ -34,7 +38,7 @@ final class DataDecodingTests: XCTestCase {
 
     func testFilteringByCreatorAndYearRange() {
         let store = LandmarksStore()
-        XCTAssertEqual(store.allLandmarks.count, 155)
+        XCTAssertGreaterThanOrEqual(store.allLandmarks.count, 156)
 
         // Selecting a landmark and then filtering should deselect it
         store.selectedLandmark = store.allLandmarks.first

@@ -16,6 +16,7 @@
 		1B359CFB0443C80C179ECCD2 /* DataLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87F785B20CE7EE899D631C9A /* DataLoader.swift */; };
 		C541E572905058E15B04D75D /* GoogleSheetsSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2CB5BC6EAEA1637C7615060 /* GoogleSheetsSyncService.swift */; };
 		E609259A0FFDA3CB30B8CFE8 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021454712B81F25F18EABD77 /* LocationManager.swift */; };
+		4B7E2A910C3F4D819E12B005 /* RemoteDatasetSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B7E2A910C3F4D819E12A005 /* RemoteDatasetSyncService.swift */; };
 		DBDA39DC8C311DD5830BE14E /* WikipediaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD90B34BD88694211EFD2D62 /* WikipediaService.swift */; };
 		0E484E778735D6F6DCAD8DC3 /* YesterdaysService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B54CFF3EBEE38BC19F026A /* YesterdaysService.swift */; };
 		D9B020E23576E5D1C2A45BD9 /* LandmarksStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8924094CAFAEF66958352C /* LandmarksStore.swift */; };
@@ -69,6 +70,7 @@
 		87F785B20CE7EE899D631C9A /* DataLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DataLoader.swift"; sourceTree = "<group>"; };
 		F2CB5BC6EAEA1637C7615060 /* GoogleSheetsSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoogleSheetsSyncService.swift"; sourceTree = "<group>"; };
 		021454712B81F25F18EABD77 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocationManager.swift"; sourceTree = "<group>"; };
+		4B7E2A910C3F4D819E12A005 /* RemoteDatasetSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RemoteDatasetSyncService.swift"; sourceTree = "<group>"; };
 		FD90B34BD88694211EFD2D62 /* WikipediaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WikipediaService.swift"; sourceTree = "<group>"; };
 		47B54CFF3EBEE38BC19F026A /* YesterdaysService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "YesterdaysService.swift"; sourceTree = "<group>"; };
 		AD8924094CAFAEF66958352C /* LandmarksStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LandmarksStore.swift"; sourceTree = "<group>"; };
@@ -179,6 +181,7 @@
 				87F785B20CE7EE899D631C9A,
 				F2CB5BC6EAEA1637C7615060,
 				021454712B81F25F18EABD77,
+				4B7E2A910C3F4D819E12A005,
 				FD90B34BD88694211EFD2D62,
 				47B54CFF3EBEE38BC19F026A,
 			);
@@ -392,6 +395,7 @@
 				1B359CFB0443C80C179ECCD2 /* DataLoader.swift in Sources */,
 				C541E572905058E15B04D75D /* GoogleSheetsSyncService.swift in Sources */,
 				E609259A0FFDA3CB30B8CFE8 /* LocationManager.swift in Sources */,
+				4B7E2A910C3F4D819E12B005 /* RemoteDatasetSyncService.swift in Sources */,
 				DBDA39DC8C311DD5830BE14E /* WikipediaService.swift in Sources */,
 				0E484E778735D6F6DCAD8DC3 /* YesterdaysService.swift in Sources */,
 				D9B020E23576E5D1C2A45BD9 /* LandmarksStore.swift in Sources */,
@@ -478,7 +482,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 38GN7D78C9;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "RiversideLandmarks/Info.plist";
@@ -497,7 +501,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 38GN7D78C9;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "RiversideLandmarks/Info.plist";
@@ -515,7 +519,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 38GN7D78C9;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
@@ -531,7 +535,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 38GN7D78C9;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;

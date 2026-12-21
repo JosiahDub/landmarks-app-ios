@@ -316,12 +316,21 @@ final class LandmarksStore {
         guard !hasLoadedData else { return }
         isLoadingData = true
 
-        let cachedSnapshot = await GoogleSheetsSyncService.shared.loadCachedSnapshot()
+        async let cachedRemoteTask = RemoteDatasetSyncService.shared.loadCachedDataset()
+        async let cachedSheetsTask = GoogleSheetsSyncService.shared.loadCachedSnapshot()
+        let (cachedRemote, cachedSnapshot) = await (cachedRemoteTask, cachedSheetsTask)
+
         let (baseLms, baseObjs, baseCrs, baseDists, dataset) = await Task.detached(priority: .userInitiated) {
-            let creators = DataLoader.loadCreators()
-            let districts = DataLoader.loadHistoricDistricts()
-            let landmarks = DataLoader.loadLandmarks()
-            let objects = DataLoader.loadLandmarkObjects()
+            let bundledCreators = DataLoader.loadCreators()
+            let bundledDistricts = DataLoader.loadHistoricDistricts()
+            let bundledLandmarks = DataLoader.loadLandmarks()
+            let bundledObjects = DataLoader.loadLandmarkObjects()
+
+            let landmarks = (cachedRemote?.landmarks.flatMap { $0.isEmpty ? nil : $0 }) ?? bundledLandmarks
+            let objects = (cachedRemote?.landmarkObjects.flatMap { $0.isEmpty ? nil : $0 }) ?? bundledObjects
+            let creators = (cachedRemote?.creators.flatMap { $0.isEmpty ? nil : $0 }) ?? bundledCreators
+            let districts = cachedRemote?.historicDistricts ?? bundledDistricts
+
             let merged = Self.merge(
                 landmarks: landmarks,
                 landmarkObjects: objects,
@@ -336,12 +345,12 @@ final class LandmarksStore {
         self.baseLandmarkObjects = baseObjs
         self.baseCreators = baseCrs
         self.baseDistricts = baseDists
-        self.lastSheetsSyncDate = cachedSnapshot?.fetchedAt
+        self.lastSheetsSyncDate = cachedSnapshot?.fetchedAt ?? cachedRemote?.fetchedAt
         apply(dataset)
         hasLoadedData = true
         isLoadingData = false
 
-        // Non-blocking background sync from Google Sheets so edits appear automatically
+        // Non-blocking background sync from GitHub Raw JSON + Google Sheets
         Task {
             await self.refreshFromGoogleSheets(force: false)
         }
@@ -352,8 +361,32 @@ final class LandmarksStore {
         isSyncingSheets = true
         defer { isSyncingSheets = false }
 
-        guard let snapshot = await GoogleSheetsSyncService.shared.sync(force: force) else {
+        async let remoteTask = RemoteDatasetSyncService.shared.sync(force: force)
+        async let sheetsTask = GoogleSheetsSyncService.shared.sync(force: force)
+        let (remoteDataset, sheetsSnapshot) = await (remoteTask, sheetsTask)
+
+        guard remoteDataset != nil || sheetsSnapshot != nil else {
             return
+        }
+
+        if let remoteLandmarks = remoteDataset?.landmarks, !remoteLandmarks.isEmpty {
+            self.baseLandmarks = remoteLandmarks
+        }
+        if let remoteObjects = remoteDataset?.landmarkObjects, !remoteObjects.isEmpty {
+            self.baseLandmarkObjects = remoteObjects
+        }
+        if let remoteCreators = remoteDataset?.creators, !remoteCreators.isEmpty {
+            self.baseCreators = remoteCreators
+        }
+        if let remoteDistricts = remoteDataset?.historicDistricts {
+            self.baseDistricts = remoteDistricts
+        }
+
+        let effectiveSheets: SheetsSyncSnapshot?
+        if let sheetsSnapshot {
+            effectiveSheets = sheetsSnapshot
+        } else {
+            effectiveSheets = await GoogleSheetsSyncService.shared.loadCachedSnapshot()
         }
 
         let baseLms = self.baseLandmarks
@@ -366,12 +399,12 @@ final class LandmarksStore {
                 landmarkObjects: baseObjs,
                 creators: baseCrs,
                 districts: baseDists,
-                with: snapshot
+                with: effectiveSheets
             )
         }.value
 
         apply(dataset)
-        lastSheetsSyncDate = snapshot.fetchedAt
+        lastSheetsSyncDate = sheetsSnapshot?.fetchedAt ?? remoteDataset?.fetchedAt
     }
 
     private nonisolated static func merge(
