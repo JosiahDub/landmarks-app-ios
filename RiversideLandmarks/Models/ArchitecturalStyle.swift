@@ -25,7 +25,7 @@ enum ArchitecturalStylesCatalog {
             name: "Queen Anne",
             wikipediaTitle: "Queen Anne style architecture in the United States",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Queen_Anne_style_architecture_in_the_United_States",
-            wikidataId: "Q7270243",
+            wikidataId: "Q7270218",
             description: "Late Victorian residential style celebrated for picturesque asymmetrical forms and richly textured surfaces.",
             era: "1880–1910",
             characteristics: ["Wrap-around porches", "Corner towers & turrets", "Asymmetrical massing", "Textured shingles & spindlework"]
@@ -35,7 +35,7 @@ enum ArchitecturalStylesCatalog {
             name: "Mission Revival",
             wikipediaTitle: "Mission Revival architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Mission_Revival_architecture",
-            wikidataId: "Q1276077",
+            wikidataId: "Q2700522",
             description: "California regional movement inspired by historic Spanish missions, popularized across Riverside.",
             era: "1890–1920",
             characteristics: ["Curvilinear mission parapets", "Red clay barrel tile roofs", "Arched cloister-like walkways", "Smooth stucco walls"]
@@ -45,7 +45,7 @@ enum ArchitecturalStylesCatalog {
             name: "Spanish Colonial Revival",
             wikipediaTitle: "Spanish Colonial Revival architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Spanish_Colonial_Revival_architecture",
-            wikidataId: "Q1753898",
+            wikidataId: "Q3645460",
             description: "Romantic Mediterranean-influenced California style drawing on Spanish Baroque and Moorish motifs.",
             era: "1915–1940",
             characteristics: ["Courtyards & fountain plazas", "Wrought-iron grilles & balconies", "Carved wooden doors & vigas", "Ceramic decorative tiles"]
@@ -55,7 +55,7 @@ enum ArchitecturalStylesCatalog {
             name: "American Craftsman",
             wikipediaTitle: "American Craftsman",
             wikipediaUrl: "https://en.wikipedia.org/wiki/American_Craftsman",
-            wikidataId: "Q463806",
+            wikidataId: "Q463382",
             description: "Arts and Crafts residential movement emphasizing honest natural materials and handcraftsmanship.",
             era: "1905–1930",
             characteristics: ["Wide overhanging eaves", "Exposed rafter tails & brackets", "River-rock stone foundations", "Handcrafted woodwork"]
@@ -65,7 +65,7 @@ enum ArchitecturalStylesCatalog {
             name: "Beaux-Arts",
             wikipediaTitle: "Beaux-Arts architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Beaux-Arts_architecture",
-            wikidataId: "Q200789",
+            wikidataId: "Q1268134",
             description: "Grand classical civic style rooted in the École des Beaux-Arts tradition of Paris.",
             era: "1885–1925",
             characteristics: ["Monumental classical columns", "Grand symmetrical facades", "Richly decorated friezes & pediments", "Rusticated masonry bases"]
@@ -75,7 +75,7 @@ enum ArchitecturalStylesCatalog {
             name: "Italian Renaissance Revival",
             wikipediaTitle: "Renaissance Revival architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Renaissance_Revival_architecture",
-            wikidataId: "Q1058444",
+            wikidataId: "Q502163",
             description: "Formal palazzo-inspired architecture characterized by balanced proportions and classical masonry details.",
             era: "1890–1935",
             characteristics: ["Bracketed overhanging eaves", "Round-arched first-floor windows", "Classical pilasters & balustrades", "Formal rectangular massing"]
@@ -85,7 +85,7 @@ enum ArchitecturalStylesCatalog {
             name: "Colonial Revival",
             wikipediaTitle: "Colonial Revival architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Colonial_Revival_architecture",
-            wikidataId: "Q1110996",
+            wikidataId: "Q5148367",
             description: "Enduring American style recalling early Georgian and Federal architectural traditions.",
             era: "1880–1955",
             characteristics: ["Symmetrical window placement", "Portico or pedimented doorway", "Shutters & fanlights", "Gable or gambrel roof"]
@@ -95,7 +95,7 @@ enum ArchitecturalStylesCatalog {
             name: "Tudor Revival",
             wikipediaTitle: "Tudor Revival architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Tudor_Revival_architecture",
-            wikidataId: "Q953258",
+            wikidataId: "Q7851317",
             description: "Picturesque revival inspired by medieval English cottages and manor houses.",
             era: "1890–1940",
             characteristics: ["Decorative half-timbering", "Steeply pitched gables", "Prominent brick/stone chimneys", "Tall narrow casement windows"]
@@ -105,7 +105,7 @@ enum ArchitecturalStylesCatalog {
             name: "Victorian",
             wikipediaTitle: "Victorian architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Victorian_architecture",
-            wikidataId: "Q565970",
+            wikidataId: "Q565165",
             description: "19th-century eclectic architectural era known for vertical emphasis and ornamental detailing.",
             era: "1837–1901",
             characteristics: ["Intricate scrollwork & fretwork", "Steep gables & bay windows", "Tall proportions", "Patterned shingle siding"]
@@ -115,7 +115,7 @@ enum ArchitecturalStylesCatalog {
             name: "Mid-Century Modern",
             wikipediaTitle: "Mid-century modern",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Mid-century_modern",
-            wikidataId: "Q3312702",
+            wikidataId: "Q6840667",
             description: "Postwar California modernism prioritizing clean geometric lines, open plans, and indoor-outdoor flow.",
             era: "1945–1969",
             characteristics: ["Expansive glass walls", "Flat or butterfly roof planes", "Integrated indoor-outdoor living", "Geometric minimalist forms"]
@@ -125,7 +125,7 @@ enum ArchitecturalStylesCatalog {
             name: "Ranch",
             wikipediaTitle: "Ranch-style house",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Ranch-style_house",
-            wikidataId: "Q1642273",
+            wikidataId: "Q2130555",
             description: "Informal single-story California residential form designed for relaxed suburban living.",
             era: "1935–1975",
             characteristics: ["Single-story horizontal footprint", "Low-pitched roof with wide eaves", "Large picture windows", "Open interior layout"]
@@ -145,7 +145,7 @@ enum ArchitecturalStylesCatalog {
             name: "Renaissance Revival",
             wikipediaTitle: "Renaissance Revival architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Renaissance_Revival_architecture",
-            wikidataId: "Q1058444",
+            wikidataId: "Q502163",
             description: "Classical revival rooted in European Renaissance palaces and civic monuments.",
             era: "1890–1930",
             characteristics: ["Symmetrical facade articulation", "Rusticated masonry ground levels", "Prominent decorative cornices", "Round arched windows & pediments"]
@@ -175,7 +175,7 @@ enum ArchitecturalStylesCatalog {
             name: "Art Deco",
             wikipediaTitle: "Art Deco",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Art_Deco",
-            wikidataId: "Q34636",
+            wikidataId: "Q173782",
             description: "Bold interwar modernist aesthetic celebrating geometry, vertical setbacks, and stylized ornament.",
             era: "1925–1940",
             characteristics: ["Geometric & chevron motifs", "Stepped setbacks & towers", "Stylized relief carvings", "Smooth wall finishes with metallic accents"]
@@ -185,7 +185,7 @@ enum ArchitecturalStylesCatalog {
             name: "Streamline Moderne",
             wikipediaTitle: "Streamline Moderne",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Streamline_Moderne",
-            wikidataId: "Q1479471",
+            wikidataId: "Q928960",
             description: "Aerodynamic 1930s Art Deco evolution emphasizing sleek horizontal curves and nautical forms.",
             era: "1930–1945",
             characteristics: ["Curved aerodynamic corners", "Horizontal speed lines & banding", "Glass block windows", "Flat roofs with coping"]
@@ -195,7 +195,7 @@ enum ArchitecturalStylesCatalog {
             name: "Churrigueresque",
             wikipediaTitle: "Churrigueresque",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Churrigueresque",
-            wikidataId: "Q1089947",
+            wikidataId: "Q954879",
             description: "Exuberant Spanish Baroque style marked by lavish sculptural facades and ornate portals.",
             era: "1915–1935",
             characteristics: ["Intricate sculptural ornamentation", "Elaborate entrance portals", "Spiraling columns & estipites", "Dense decorative cresting"]
@@ -205,7 +205,7 @@ enum ArchitecturalStylesCatalog {
             name: "Italianate",
             wikipediaTitle: "Italianate architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Italianate_architecture",
-            wikidataId: "Q2470987",
+            wikidataId: "Q615196",
             description: "19th-century villa-inspired style featuring bracketed eaves and tall arched windows.",
             era: "1850–1890",
             characteristics: ["Prominent decorative eave brackets", "Tall narrow round-arched windows", "Low-pitched hip roofs with cupolas", "Quoins & bay windows"]
@@ -215,7 +215,7 @@ enum ArchitecturalStylesCatalog {
             name: "French Normandy",
             wikipediaTitle: "Norman Revival architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Norman_Revival_architecture",
-            wikidataId: "Q3333333",
+            wikidataId: "Q85789444",
             description: "Storybook revival style modeled on rural French farmhouses and châteaux.",
             era: "1920–1940",
             characteristics: ["Round circular entry tower with conical roof", "Steeply pitched hip roof", "Brick, stone, and stucco cladding", "Dormer windows breaking the roofline"]
@@ -225,7 +225,7 @@ enum ArchitecturalStylesCatalog {
             name: "American Foursquare",
             wikipediaTitle: "American Foursquare",
             wikipediaUrl: "https://en.wikipedia.org/wiki/American_Foursquare",
-            wikidataId: "Q529819",
+            wikidataId: "Q4743854",
             description: "Practical, roomy early-20th-century house plan with balanced proportions and wide front porch.",
             era: "1895–1930",
             characteristics: ["Square boxy two-story massing", "Pyramidal hip roof with center dormer", "Full-width front porch with wide stairs", "Simple Craftsman or Prairie detailing"]
@@ -235,7 +235,7 @@ enum ArchitecturalStylesCatalog {
             name: "Mediterranean Revival",
             wikipediaTitle: "Mediterranean Revival architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Mediterranean_Revival_architecture",
-            wikidataId: "Q3399545",
+            wikidataId: "Q7937337",
             description: "Sun-washed resort and residential architecture blending Italian, Spanish, and Moorish influences.",
             era: "1915–1940",
             characteristics: ["Low-pitched tile roofs", "Arched door and window openings", "Wrought-iron grilles and balconies", "Stucco exterior walls"]
@@ -255,7 +255,7 @@ enum ArchitecturalStylesCatalog {
             name: "Monterey Colonial",
             wikipediaTitle: "Monterey Colonial architecture",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Monterey_Colonial_architecture",
-            wikidataId: "Q2130555",
+            wikidataId: "Q6905299",
             description: "Two-story California revival combining Spanish adobe walls with New England timber balconies.",
             era: "1925–1955",
             characteristics: ["Cantilevered second-story wooden balcony", "Two-story massing with low-pitched hip or gable roof", "Plastered or stucco exterior walls", "Symmetrical window placement with shutters"]
@@ -265,7 +265,7 @@ enum ArchitecturalStylesCatalog {
             name: "Prairie School",
             wikipediaTitle: "Prairie School",
             wikipediaUrl: "https://en.wikipedia.org/wiki/Prairie_School",
-            wikidataId: "Q2256729",
+            wikidataId: "Q616358",
             description: "Early modern American architecture celebrating horizontal planes and harmony with the landscape.",
             era: "1900–1920",
             characteristics: ["Strong horizontal emphasis", "Low-pitched roof with broad eaves", "Ribbons of casement windows", "Open flowing interior spaces"]
