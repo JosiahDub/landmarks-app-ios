@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import UIKit
 
 /// Warm parchment (#E2DDCE) full-width action bar from Figma:
 /// Visited | Add to Route | Favorite
@@ -70,6 +71,117 @@ struct LandmarkActionBar: View {
         }
         .padding(.horizontal, 8)
         .background(HeritageTheme.orfParchment)
+    }
+}
+
+/// Opt-in Apple Calendar subscription section for Old Riverside Foundation Events.
+/// Launches the native iOS Calendar subscription confirmation sheet via `webcal://`
+/// without requesting EventKit permissions or accessing users' personal calendars.
+struct ORFEventsCalendarSection: View {
+    static let calendarName = "Old Riverside Foundation Events"
+    static let caption = "See upcoming ORF events including Salvage Saturday, hands-on workshops, and our annual Vintage Home Tour in your Apple Calendar."
+
+    /// Live Google Calendar iCal feed over `webcal://` so iOS subscribes to updates
+    /// (additions, changes, cancellations) rather than importing static events.
+    static let webcalURL = URL(
+        string: "webcal://calendar.google.com/calendar/ical/3f58ed25f5b454371a469dcc6e55f61097cdd62db26366ee89f6d15773845320%40group.calendar.google.com/public/basic.ics"
+    )!
+
+    /// Web fallback if Apple Calendar is unavailable (e.g. deleted by user or Simulator).
+    static let googleCalendarWebURL = URL(
+        string: "https://calendar.google.com/calendar/u/0?cid=M2Y1OGVkMjVmNWI0NTQzNzFhNDY5ZGNjNmU1NWY2MTA5N2NkZDYyZGIyNjM2NmVlODlmNmQxNTc3Mzg0NTMyMEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t"
+    )!
+
+    @Environment(\.openURL) private var openURL
+    @State private var showingFallbackAlert = false
+    @State private var copiedLink = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: "calendar")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(
+                        HeritageTheme.orfCalendarOrange,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("EVENTS CALENDAR")
+                        .font(.caption.weight(.heavy))
+                        .tracking(0.8)
+                        .foregroundStyle(HeritageTheme.orfCalendarOrange)
+
+                    Text(Self.calendarName)
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.primary)
+                }
+            }
+
+            Text(Self.caption)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button {
+                subscribeInAppleCalendar()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "calendar.badge.plus")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Subscribe in Apple Calendar")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(
+                    HeritageTheme.orfCalendarOrange,
+                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                )
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 2)
+
+            if copiedLink {
+                Label("Subscription link copied to clipboard.", systemImage: "checkmark.circle.fill")
+                    .font(.caption)
+                    .foregroundStyle(HeritageTheme.orfCalendarOrange)
+            } else {
+                Text("Live calendar subscription — updates automatically in Apple Calendar.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.systemBackground))
+        .alert("Apple Calendar Unavailable", isPresented: $showingFallbackAlert) {
+            Button("Copy Subscription Link") {
+                UIPasteboard.general.string = Self.webcalURL.absoluteString
+                copiedLink = true
+            }
+            Button("Open in Browser") {
+                openURL(Self.googleCalendarWebURL)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Install Apple Calendar to subscribe directly, or copy the webcal link to add \"\(Self.calendarName)\" to another calendar app.")
+        }
+    }
+
+    private func subscribeInAppleCalendar() {
+        copiedLink = false
+        openURL(Self.webcalURL) { accepted in
+            if !accepted {
+                showingFallbackAlert = true
+            }
+        }
     }
 }
 

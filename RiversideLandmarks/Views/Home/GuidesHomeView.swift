@@ -18,6 +18,7 @@ struct GuidesHomeView: View {
                     discoverRiversideBand
                     exploreBySection
                     didYouKnowSection
+                    ORFEventsCalendarSection()
                     ORFFooterView()
                 }
             }

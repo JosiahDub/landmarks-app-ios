@@ -6,6 +6,9 @@ enum HeritageTheme {
     static let orfOrange = Color(red: 221 / 255, green: 105 / 255, blue: 16 / 255)
     static let orfOrangeUIColor = UIColor(red: 221 / 255, green: 105 / 255, blue: 16 / 255, alpha: 1)
 
+    /// ORF Events Calendar brand orange (#CE6F2E)
+    static let orfCalendarOrange = Color(red: 206 / 255, green: 111 / 255, blue: 46 / 255)
+
     /// Charcoal ink for selected map pins & visited badge (#231F20)
     static let orfInk = Color(red: 35 / 255, green: 31 / 255, blue: 32 / 255)
     static let orfInkUIColor = UIColor(red: 35 / 255, green: 31 / 255, blue: 32 / 255, alpha: 1)
