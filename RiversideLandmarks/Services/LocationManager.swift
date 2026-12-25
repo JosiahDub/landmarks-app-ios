@@ -12,6 +12,9 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     var isLocating: Bool = false
     var isSimulatedLocation: Bool = false
     var lastErrorMessage: String?
+    /// Tracks whether the user explicitly tapped "Near Me" (so passive map authorization
+    /// shows the Apple Maps blue dot without unexpectedly hijacking the map camera).
+    var explicitLocateRequested: Bool = false
 
     /// Default Downtown Riverside coordinate near Mission Inn Ave (matches web app fallback)
     static let downtownRiverside = CLLocationCoordinate2D(latitude: 33.9815, longitude: -117.3735)
@@ -21,12 +24,33 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         self.authorizationStatus = manager.authorizationStatus
         super.init()
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = 15
+    }
+
+    /// Prompts for When-In-Use location permission on first map visit so the native
+    /// Apple Maps blue dot appears automatically without moving the camera.
+    func requestAuthorizationIfNeeded() {
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            manager.requestWhenInUseAuthorization()
+        case .authorizedAlways:
+            manager.startUpdatingLocation()
+        #if os(iOS)
+        case .authorizedWhenInUse:
+            manager.startUpdatingLocation()
+        #endif
+        case .denied, .restricted:
+            break
+        @unknown default:
+            break
+        }
     }
 
     func requestLocation() {
         lastErrorMessage = nil
         isSimulatedLocation = false
+        explicitLocateRequested = true
 
         switch manager.authorizationStatus {
         case .notDetermined:
@@ -34,17 +58,21 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
             manager.requestWhenInUseAuthorization()
         case .authorizedAlways:
             isLocating = true
+            manager.startUpdatingLocation()
             manager.requestLocation()
         #if os(iOS)
         case .authorizedWhenInUse:
             isLocating = true
+            manager.startUpdatingLocation()
             manager.requestLocation()
         #endif
         case .denied, .restricted:
             isLocating = false
-            lastErrorMessage = "Location access is disabled in Settings. You can simulate Downtown Riverside to explore proximity features."
+            explicitLocateRequested = false
+            lastErrorMessage = "Location access is disabled in Settings. Enable Location Services in Settings or simulate Downtown Riverside."
         @unknown default:
             isLocating = false
+            explicitLocateRequested = false
         }
     }
 
@@ -94,11 +122,18 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
             #else
             let isAuthorized = (status == .authorizedAlways)
             #endif
-            if isAuthorized && self.isLocating {
-                self.manager.requestLocation()
+            if isAuthorized {
+                self.manager.startUpdatingLocation()
+                if self.isLocating {
+                    self.manager.requestLocation()
+                }
             } else if status == .denied || status == .restricted {
+                let wasExplicit = self.explicitLocateRequested
                 self.isLocating = false
-                self.lastErrorMessage = "Location access was denied. You can simulate Downtown Riverside instead."
+                self.explicitLocateRequested = false
+                if wasExplicit {
+                    self.lastErrorMessage = "Location access was denied. Enable Location Services in Settings or simulate Downtown Riverside instead."
+                }
             }
         }
     }

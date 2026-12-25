@@ -15,6 +15,7 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
     let wikidataDescription: String?
     let startDate: String?
     let year: Int?
+    var yearDisplay: String?
     let architects: [String]
     let planners: [String]
     let structuralEngineers: [String]
@@ -58,6 +59,9 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
             copy.name = historicName
             copy.historicName = historicName
         }
+        if let sheetYear = sheetOverride.year, !sheetYear.isEmpty {
+            copy.yearDisplay = Self.formatYearDisplay(sheetYear)
+        }
         if let description = sheetOverride.description {
             copy.description = description
         }
@@ -89,14 +93,44 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
         ref.isEmpty ? "\(refNumber)" : ref
     }
 
+    /// Formats a year, year range (e.g. "1903–1931"), or year sequence (e.g. "1880, 1917") for display.
+    static func formatYearDisplay(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+        // Keep ISO full dates (YYYY-MM-DD) as their 4-digit year
+        if trimmed.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil {
+            return String(trimmed.prefix(4))
+        }
+        // Normalize year ranges ("1903-1931", "1903 - 1931", "1903..1931") to an en-dash ("1903–1931")
+        var formatted = trimmed.replacingOccurrences(
+            of: #"(\d{4})\s*(?:-|\.\.|–|—)\s*(\d{4})"#,
+            with: "$1–$2",
+            options: .regularExpression
+        )
+        // Normalize semicolon-separated year sequences ("1880;1917") to comma-space ("1880, 1917")
+        formatted = formatted.replacingOccurrences(
+            of: #"\s*;\s*"#,
+            with: ", ",
+            options: .regularExpression
+        )
+        return formatted
+    }
+
+    var displayYearText: String? {
+        if let yearDisplay, !yearDisplay.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return Self.formatYearDisplay(yearDisplay)
+        }
+        if let startDate, !startDate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let formatted = Self.formatYearDisplay(startDate)
+            if !formatted.isEmpty {
+                return formatted
+            }
+        }
+        return year.map(String.init)
+    }
+
     var displayYear: String {
-        if let year {
-            return String(year)
-        }
-        if let startDate, !startDate.isEmpty {
-            return startDate
-        }
-        return "Date Unlisted"
+        displayYearText ?? "Date Unlisted"
     }
 
     var resolvedWebsiteURL: URL? {
@@ -130,7 +164,7 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, osmType, osmId, ref, refNumber, name, historicName, lat, lon
-        case description, wikidataDescription, startDate, year
+        case description, wikidataDescription, startDate, year, yearDisplay
         case architects, planners, planner, structuralEngineers, structuralEngineer
         case builders, builder, designers, designer, architectureStyles
         case address, wikidata, wikidataUrl, wikipedia, wikipediaUrl
@@ -158,6 +192,7 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
         wikidataDescription = try c.decodeIfPresent(String.self, forKey: .wikidataDescription)
         startDate = try c.decodeIfPresent(String.self, forKey: .startDate)
         year = try c.decodeIfPresent(Int.self, forKey: .year)
+        yearDisplay = try c.decodeIfPresent(String.self, forKey: .yearDisplay)
         architects = try c.decodeIfPresent([String].self, forKey: .architects) ?? []
         planners = try c.decodeIfPresent([String].self, forKey: .planners)
             ?? (try c.decodeIfPresent([String].self, forKey: .planner)) ?? []
@@ -218,6 +253,7 @@ struct Landmark: Identifiable, Hashable, Codable, Sendable {
         try c.encodeIfPresent(wikidataDescription, forKey: .wikidataDescription)
         try c.encodeIfPresent(startDate, forKey: .startDate)
         try c.encodeIfPresent(year, forKey: .year)
+        try c.encodeIfPresent(yearDisplay, forKey: .yearDisplay)
         try c.encode(architects, forKey: .architects)
         try c.encode(planners, forKey: .planners)
         try c.encode(structuralEngineers, forKey: .structuralEngineers)
@@ -326,6 +362,7 @@ struct FilterState: Equatable {
     var yearMax: Int? = nil
     var hasImageOnly: Bool = false
     var openToPublicOnly: Bool = false
+    var natureOnly: Bool = false
     var hideVisited: Bool = false
 
     var activeFilterCount: Int {
@@ -336,6 +373,7 @@ struct FilterState: Equatable {
         if yearMin != nil || yearMax != nil { count += 1 }
         if hasImageOnly { count += 1 }
         if openToPublicOnly { count += 1 }
+        if natureOnly { count += 1 }
         if hideVisited { count += 1 }
         return count
     }
@@ -353,7 +391,20 @@ struct FilterState: Equatable {
         yearMax = nil
         hasImageOnly = false
         openToPublicOnly = false
+        natureOnly = false
         hideVisited = false
+    }
+}
+
+struct CustomRoute: Identifiable, Codable, Hashable, Sendable {
+    let id: UUID
+    var name: String
+    var landmarkIds: [String]
+
+    init(id: UUID = UUID(), name: String, landmarkIds: [String] = []) {
+        self.id = id
+        self.name = name
+        self.landmarkIds = landmarkIds
     }
 }
 

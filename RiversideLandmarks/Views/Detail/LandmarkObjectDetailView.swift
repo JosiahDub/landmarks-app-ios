@@ -93,7 +93,7 @@ struct LandmarkObjectDetailView: View {
                     .frame(height: 245)
                     .overlay {
                         CachedRemoteImage(url: url) {
-                            Image(systemName: currentObject.sfSymbol)
+                            Image(systemName: "mappin")
                                 .font(.largeTitle)
                                 .foregroundStyle(.secondary)
                         }
@@ -137,7 +137,7 @@ struct LandmarkObjectDetailView: View {
                 .frame(height: 150)
 
                 VStack(spacing: 10) {
-                    Image(systemName: currentObject.sfSymbol)
+                    Image(systemName: "mappin")
                         .font(.system(size: 38, weight: .semibold))
                         .foregroundStyle(badgeColor)
 
@@ -409,7 +409,7 @@ struct LandmarkObjectDetailView: View {
                         Button {
                             openDirectionsInAppleMaps(coordinate: primary, name: currentObject.displayTitle)
                         } label: {
-                            Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond")
+                            Label("Get Directions", systemImage: "arrow.triangle.turn.up.right.diamond")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.primary)
                                 .frame(maxWidth: .infinity)
@@ -440,7 +440,7 @@ struct LandmarkObjectDetailView: View {
                 Button {
                     openDirectionsInAppleMaps(coordinate: store.missionInnCoordinate, name: "Mission Inn (\(currentObject.displayTitle))")
                 } label: {
-                    Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond")
+                    Label("Get Directions", systemImage: "arrow.triangle.turn.up.right.diamond")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                         .frame(maxWidth: .infinity)
@@ -543,8 +543,8 @@ struct LandmarkObjectDetailView: View {
     private func prevShareNextBar(proxy: ScrollViewProxy) -> some View {
         let prev = store.previousObject(before: currentObject)
         let next = store.nextObject(after: currentObject)
-        let shareTitle = "Riverside City Landmark Object \(currentObject.displayBadge): \(currentObject.displayTitle)"
-        let shareURL = currentObject.wikipediaUrl.flatMap(URL.init) ?? URL(string: currentObject.wikidataUrl)
+        let shareTitle = ORFAppLinks.shareMessage(for: currentObject)
+        let shareURL: URL? = ORFAppLinks.appLandingURL
 
         return HStack(spacing: 0) {
             Button {
@@ -640,7 +640,7 @@ private struct ObjectMiniMapView: View {
                 }()
                 Marker(
                     label,
-                    systemImage: object.isFormerCoordinate ? "clock.arrow.circlepath" : object.sfSymbol,
+                    systemImage: "mappin",
                     coordinate: coord.clCoordinate
                 )
                 .tint(HeritageTheme.objectBadgeColor(for: object))

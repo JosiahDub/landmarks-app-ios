@@ -2,85 +2,223 @@ import SwiftUI
 import MapKit
 
 struct SavedRouteView: View {
-    enum SavedTab: String, CaseIterable, Identifiable {
-        case route = "Route"
+    enum RoutesTab: String, CaseIterable, Identifiable {
+        case recommended = "Recommended"
+        case myRoutes = "My Routes"
         case favorites = "Favorites"
         case visited = "Visited"
         var id: String { rawValue }
     }
 
     @Environment(LandmarksStore.self) private var store
-    @State private var selectedSegment: SavedTab = .route
+    @State private var selectedSegment: RoutesTab = .recommended
+    @State private var showingNewRouteAlert = false
+    @State private var newRouteName = ""
+    @State private var renamingRoute: CustomRoute?
+    @State private var renameText = ""
 
     var body: some View {
+        let activeRoute = store.activeCustomRoute
+        let activeStops = store.landmarks(inRoute: activeRoute)
+
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("Collection", selection: $selectedSegment) {
-                    Text("Route (\(store.routeLandmarks.count))").tag(SavedTab.route)
-                    Text("Favorites (\(store.favoriteLandmarks.count))").tag(SavedTab.favorites)
-                    Text("Visited (\(store.visitedLandmarks.count))").tag(SavedTab.visited)
+                    ForEach(RoutesTab.allCases) { tab in
+                        Text(tab.rawValue).tag(tab)
+                    }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
 
                 switch selectedSegment {
-                case .route:
-                    routeList
+                case .recommended:
+                    recommendedList
+                case .myRoutes:
+                    myRoutesList(activeRoute: activeRoute, stops: activeStops)
                 case .favorites:
                     favoritesList
                 case .visited:
                     visitedList
                 }
             }
-            .navigationTitle("Saved & Route")
+            .navigationTitle("Routes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if selectedSegment == .route && !store.routeLandmarks.isEmpty {
+                if selectedSegment == .myRoutes && !activeStops.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         EditButton()
                     }
                 }
             }
+            .alert("New Custom Route", isPresented: $showingNewRouteAlert) {
+                TextField("Route name", text: $newRouteName)
+                Button("Create") {
+                    withAnimation(.snappy) {
+                        _ = store.createCustomRoute(name: newRouteName)
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Enter a name for your custom route.")
+            }
+            .alert("Rename Route", isPresented: Binding(
+                get: { renamingRoute != nil },
+                set: { if !$0 { renamingRoute = nil } }
+            )) {
+                TextField("Route name", text: $renameText)
+                Button("Save") {
+                    if let route = renamingRoute {
+                        store.renameCustomRoute(id: route.id, to: renameText)
+                    }
+                    renamingRoute = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    renamingRoute = nil
+                }
+            }
         }
     }
 
-    // MARK: - Custom Route
+    // MARK: - Recommended (ORF Curated Tours — Placeholder)
+
+    private var recommendedList: some View {
+        ContentUnavailableView {
+            Label("Recommended Tours", systemImage: "map")
+        } description: {
+            Text("Placeholder — curated Old Riverside Foundation routes coming soon.")
+        } actions: {
+            Button("Explore Map") {
+                store.selectedTab = .map
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(HeritageTheme.orfOrange)
+        }
+    }
+
+    // MARK: - Custom Routes
 
     @ViewBuilder
-    private var routeList: some View {
-        let stops = store.routeLandmarks
-        if stops.isEmpty {
-            ContentUnavailableView {
-                Label("No Landmarks in Your Route", systemImage: "signpost.right")
-            } description: {
-                Text("Tap \"Add to Route\" on any landmark to build a custom walking or driving tour through Riverside.")
-            } actions: {
-                Button("Explore Landmarks") {
-                    store.selectedTab = .map
+    private func myRoutesList(activeRoute: CustomRoute, stops: [Landmark]) -> some View {
+        VStack(spacing: 0) {
+            // Custom route selector bar + New Route button
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(store.customRoutes) { route in
+                        let isSelected = route.id == activeRoute.id
+                        Button {
+                            withAnimation(.snappy) {
+                                store.selectedCustomRouteId = route.id
+                            }
+                        } label: {
+                            Text(route.name)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(isSelected ? .white : .primary)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(
+                                    isSelected ? HeritageTheme.orfOrange : Color(.secondarySystemBackground),
+                                    in: Capsule()
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button {
+                                renameText = route.name
+                                renamingRoute = route
+                            } label: {
+                                Label("Rename", systemImage: "pencil")
+                            }
+                            if store.customRoutes.count > 1 {
+                                Button(role: .destructive) {
+                                    store.deleteCustomRoute(id: route.id)
+                                } label: {
+                                    Label("Delete Route", systemImage: "trash")
+                                }
+                            }
+                        }
+                    }
+
+                    Button {
+                        newRouteName = ""
+                        showingNewRouteAlert = true
+                    } label: {
+                        Label("New Route", systemImage: "plus")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(HeritageTheme.orfOrange)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(HeritageTheme.orfParchment, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(HeritageTheme.orfOrange)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
             }
-        } else {
-            VStack(spacing: 0) {
-                HStack(spacing: 12) {
+
+            Divider()
+
+            if stops.isEmpty {
+                ContentUnavailableView {
+                    Label("No Landmarks in \"\(activeRoute.name)\"", systemImage: "signpost.right")
+                } description: {
+                    Text("Tap \"Add to Route\" on any landmark to build a custom walking or driving tour through Riverside.")
+                } actions: {
+                    HStack(spacing: 12) {
+                        Button("Explore Landmarks") {
+                            store.selectedTab = .map
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(HeritageTheme.orfOrange)
+
+                        if store.customRoutes.count > 1 {
+                            Button("Delete Route", role: .destructive) {
+                                store.deleteCustomRoute(id: activeRoute.id)
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    }
+                }
+            } else {
+                HStack(spacing: 10) {
                     Button {
                         openRouteInAppleMaps(stops)
                     } label: {
-                        Label("Start Route in Maps", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                        Label("Get Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(HeritageTheme.orfOrange)
 
-                    Button("Clear", role: .destructive) {
-                        withAnimation {
-                            store.clearRoute()
+                    Menu {
+                        Button {
+                            renameText = activeRoute.name
+                            renamingRoute = activeRoute
+                        } label: {
+                            Label("Rename Route", systemImage: "pencil")
                         }
+                        Button(role: .destructive) {
+                            withAnimation {
+                                store.clearRoute(routeId: activeRoute.id)
+                            }
+                        } label: {
+                            Label("Clear Stops", systemImage: "xmark.circle")
+                        }
+                        if store.customRoutes.count > 1 {
+                            Button(role: .destructive) {
+                                store.deleteCustomRoute(id: activeRoute.id)
+                            } label: {
+                                Label("Delete Route", systemImage: "trash")
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title3)
+                            .foregroundStyle(.primary)
+                            .padding(.horizontal, 6)
                     }
-                    .buttonStyle(.bordered)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
@@ -104,10 +242,10 @@ struct SavedRouteView: View {
                         .buttonStyle(.plain)
                     }
                     .onDelete { offsets in
-                        store.removeFromRoute(at: offsets)
+                        store.removeFromRoute(routeId: activeRoute.id, at: offsets)
                     }
                     .onMove { source, destination in
-                        store.moveRouteLandmarks(from: source, to: destination)
+                        store.moveRouteLandmarks(routeId: activeRoute.id, from: source, to: destination)
                     }
                 }
                 .listStyle(.plain)
@@ -235,8 +373,8 @@ struct SavedRouteView: View {
                         .padding(.vertical, 2)
                         .background(HeritageTheme.orfOrange, in: RoundedRectangle(cornerRadius: 4))
 
-                    if let year = landmark.year {
-                        Text(String(year))
+                    if let yearText = landmark.displayYearText {
+                        Text(yearText)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

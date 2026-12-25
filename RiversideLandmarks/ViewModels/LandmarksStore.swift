@@ -21,7 +21,6 @@ enum ExplorerCategory: String, CaseIterable, Identifiable {
     case styles = "Styles"
     case districts = "Districts"
     case eras = "Eras"
-    case nature = "Nature"
 
     var id: String { rawValue }
 
@@ -30,8 +29,7 @@ enum ExplorerCategory: String, CaseIterable, Identifiable {
         case .creators: return "person.2.fill"
         case .styles: return "building.columns.fill"
         case .districts: return "map.fill"
-        case .eras: return "calendar"
-        case .nature: return "leaf.fill"
+        case .eras: return "clock.fill"
         }
     }
 }
@@ -156,10 +154,21 @@ final class LandmarksStore {
         }
     }
 
-    // Persisted user collections (Visited, Favorites, Custom Route)
+    // Persisted user collections (Visited, Favorites, Custom Routes)
     private static let visitedDefaultsKey = "orf.visitedLandmarkIds"
     private static let favoritesDefaultsKey = "orf.favoriteLandmarkIds"
-    private static let routeDefaultsKey = "orf.routeLandmarkIds"
+    private static let legacyRouteDefaultsKey = "orf.routeLandmarkIds"
+    private static let customRoutesDefaultsKey = "orf.customRoutes"
+
+    private static func loadInitialCustomRoutes() -> [CustomRoute] {
+        if let data = UserDefaults.standard.data(forKey: customRoutesDefaultsKey),
+           let decoded = try? JSONDecoder().decode([CustomRoute].self, from: data),
+           !decoded.isEmpty {
+            return decoded
+        }
+        let legacyIds = UserDefaults.standard.stringArray(forKey: legacyRouteDefaultsKey) ?? []
+        return [CustomRoute(name: "My Route", landmarkIds: legacyIds)]
+    }
 
     var visitedIds: Set<String> = Set(UserDefaults.standard.stringArray(forKey: LandmarksStore.visitedDefaultsKey) ?? []) {
         didSet {
@@ -173,10 +182,24 @@ final class LandmarksStore {
         }
     }
 
-    var routeLandmarkIds: [String] = UserDefaults.standard.stringArray(forKey: LandmarksStore.routeDefaultsKey) ?? [] {
+    var customRoutes: [CustomRoute] = LandmarksStore.loadInitialCustomRoutes() {
         didSet {
-            UserDefaults.standard.set(routeLandmarkIds, forKey: Self.routeDefaultsKey)
+            if let data = try? JSONEncoder().encode(customRoutes) {
+                UserDefaults.standard.set(data, forKey: Self.customRoutesDefaultsKey)
+            }
+            if let primary = customRoutes.first {
+                UserDefaults.standard.set(primary.landmarkIds, forKey: Self.legacyRouteDefaultsKey)
+            }
         }
+    }
+
+    var selectedCustomRouteId: UUID? = nil
+
+    var activeCustomRoute: CustomRoute {
+        if let id = selectedCustomRouteId, let match = customRoutes.first(where: { $0.id == id }) {
+            return match
+        }
+        return customRoutes.first ?? CustomRoute(name: "My Route")
     }
     var filters = FilterState() {
         didSet {
@@ -207,6 +230,7 @@ final class LandmarksStore {
     var selectedCreatorName: String?
     var selectedStyleKey: String?
     var selectedDistrictName: String?
+    var showingAboutSheet: Bool = false
     var showingFilterSheet: Bool = false {
         didSet {
             if oldValue && !showingFilterSheet && pendingFitAfterFilterSheet {
@@ -688,6 +712,10 @@ final class LandmarksStore {
                 continue
             }
 
+            if filters.natureOnly && !lm.isNatureLandmark {
+                continue
+            }
+
             if filters.hideVisited && visitedIds.contains(lm.id) {
                 continue
             }
@@ -1025,41 +1053,96 @@ final class LandmarksStore {
     }
 
     func isInRoute(_ landmark: Landmark) -> Bool {
-        routeLandmarkIds.contains(landmark.id)
+        customRoutes.contains { $0.landmarkIds.contains(landmark.id) }
+    }
+
+    func isLandmark(_ landmark: Landmark, inRoute routeId: UUID) -> Bool {
+        customRoutes.first(where: { $0.id == routeId })?.landmarkIds.contains(landmark.id) ?? false
+    }
+
+    func routesContaining(_ landmark: Landmark) -> [CustomRoute] {
+        customRoutes.filter { $0.landmarkIds.contains(landmark.id) }
+    }
+
+    func toggleLandmark(_ landmark: Landmark, inRoute routeId: UUID) {
+        ensureAtLeastOneRoute()
+        guard let idx = customRoutes.firstIndex(where: { $0.id == routeId }) else { return }
+        if let lmIdx = customRoutes[idx].landmarkIds.firstIndex(of: landmark.id) {
+            customRoutes[idx].landmarkIds.remove(at: lmIdx)
+        } else {
+            customRoutes[idx].landmarkIds.append(landmark.id)
+        }
+    }
+
+    @discardableResult
+    func createCustomRoute(name: String, initialLandmark: Landmark? = nil) -> CustomRoute {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let finalName = trimmed.isEmpty ? "Route \(customRoutes.count + 1)" : trimmed
+        let initialIds = initialLandmark.map { [$0.id] } ?? []
+        let route = CustomRoute(name: finalName, landmarkIds: initialIds)
+        customRoutes.append(route)
+        selectedCustomRouteId = route.id
+        return route
+    }
+
+    func renameCustomRoute(id: UUID, to newName: String) {
+        let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let idx = customRoutes.firstIndex(where: { $0.id == id }) else { return }
+        customRoutes[idx].name = trimmed
+    }
+
+    func deleteCustomRoute(id: UUID) {
+        customRoutes.removeAll { $0.id == id }
+        ensureAtLeastOneRoute()
+        if selectedCustomRouteId == id {
+            selectedCustomRouteId = customRoutes.first?.id
+        }
+    }
+
+    private func ensureAtLeastOneRoute() {
+        if customRoutes.isEmpty {
+            customRoutes = [CustomRoute(name: "My Route")]
+        }
     }
 
     func toggleRoute(_ landmark: Landmark) {
-        if let idx = routeLandmarkIds.firstIndex(of: landmark.id) {
-            routeLandmarkIds.remove(at: idx)
-        } else {
-            routeLandmarkIds.append(landmark.id)
+        ensureAtLeastOneRoute()
+        let targetId = activeCustomRoute.id
+        toggleLandmark(landmark, inRoute: targetId)
+    }
+
+    func removeFromRoute(routeId: UUID, at offsets: IndexSet) {
+        guard let idx = customRoutes.firstIndex(where: { $0.id == routeId }) else { return }
+        for offset in offsets.sorted(by: >) where customRoutes[idx].landmarkIds.indices.contains(offset) {
+            customRoutes[idx].landmarkIds.remove(at: offset)
         }
     }
 
-    func removeFromRoute(at offsets: IndexSet) {
-        for index in offsets.sorted(by: >) where routeLandmarkIds.indices.contains(index) {
-            routeLandmarkIds.remove(at: index)
-        }
-    }
-
-    func moveRouteLandmarks(from source: IndexSet, to destination: Int) {
-        let moving = source.sorted().compactMap { routeLandmarkIds.indices.contains($0) ? routeLandmarkIds[$0] : nil }
-        var remaining = routeLandmarkIds
-        for index in source.sorted(by: >) where remaining.indices.contains(index) {
-            remaining.remove(at: index)
+    func moveRouteLandmarks(routeId: UUID, from source: IndexSet, to destination: Int) {
+        guard let idx = customRoutes.firstIndex(where: { $0.id == routeId }) else { return }
+        let ids = customRoutes[idx].landmarkIds
+        let moving = source.sorted().compactMap { ids.indices.contains($0) ? ids[$0] : nil }
+        var remaining = ids
+        for offset in source.sorted(by: >) where remaining.indices.contains(offset) {
+            remaining.remove(at: offset)
         }
         let adjustedDestination = max(0, min(destination - source.filter { $0 < destination }.count, remaining.count))
         remaining.insert(contentsOf: moving, at: adjustedDestination)
-        routeLandmarkIds = remaining
+        customRoutes[idx].landmarkIds = remaining
     }
 
-    func clearRoute() {
-        routeLandmarkIds.removeAll()
+    func clearRoute(routeId: UUID) {
+        guard let idx = customRoutes.firstIndex(where: { $0.id == routeId }) else { return }
+        customRoutes[idx].landmarkIds.removeAll()
+    }
+
+    func landmarks(inRoute route: CustomRoute) -> [Landmark] {
+        let lookup = Dictionary(uniqueKeysWithValues: allLandmarks.map { ($0.id, $0) })
+        return route.landmarkIds.compactMap { lookup[$0] }
     }
 
     var routeLandmarks: [Landmark] {
-        let lookup = Dictionary(uniqueKeysWithValues: allLandmarks.map { ($0.id, $0) })
-        return routeLandmarkIds.compactMap { lookup[$0] }
+        landmarks(inRoute: activeCustomRoute)
     }
 
     var favoriteLandmarks: [Landmark] {

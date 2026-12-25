@@ -75,7 +75,6 @@ struct LandmarkObjectsListView: View {
             HStack(spacing: 8) {
                 ForEach(LandmarkObjectFilter.allCases) { filter in
                     let isSelected = store.objectFilter == filter
-                    let count = store.count(for: filter)
                     let activeColor = chipColor(for: filter)
 
                     Button {
@@ -83,25 +82,15 @@ struct LandmarkObjectsListView: View {
                             store.objectFilter = filter
                         }
                     } label: {
-                        HStack(spacing: 5) {
-                            Text(filter.rawValue)
-                                .font(.caption.weight(.semibold))
-                            Text("\(count)")
-                                .font(.caption2.monospacedDigit().weight(.bold))
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .background(
-                                    isSelected ? Color.white.opacity(0.24) : Color(.tertiarySystemFill),
-                                    in: Capsule()
-                                )
-                        }
-                        .foregroundStyle(isSelected ? .white : .primary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(
-                            isSelected ? activeColor : Color(.secondarySystemBackground),
-                            in: Capsule()
-                        )
+                        Text(filter.rawValue)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(isSelected ? .white : .primary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(
+                                isSelected ? activeColor : Color(.secondarySystemBackground),
+                                in: Capsule()
+                            )
                     }
                     .buttonStyle(.plain)
                 }
@@ -278,7 +267,7 @@ struct LandmarkObjectRowView: View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
             .fill(badgeColor.opacity(0.12))
             .overlay {
-                Image(systemName: object.sfSymbol)
+                Image(systemName: "mappin")
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(badgeColor)
             }

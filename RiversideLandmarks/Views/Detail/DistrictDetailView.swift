@@ -59,14 +59,6 @@ struct DistrictDetailView: View {
                     .buttonStyle(.plain)
 
                     VStack(alignment: .leading, spacing: 12) {
-                        if let wdURL = info.wikidataURL {
-                            Link(destination: wdURL) {
-                                Label("Wikidata", systemImage: "link")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(HeritageTheme.orfOrange)
-                            }
-                        }
-
                         Text("LANDMARKS IN THIS DISTRICT (\(matchingLandmarks.count))")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.secondary)
@@ -96,8 +88,8 @@ struct DistrictDetailView: View {
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 2)
                                                 .background(HeritageTheme.orfOrange, in: RoundedRectangle(cornerRadius: 4))
-                                            if let year = landmark.year {
-                                                Text(String(year))
+                                            if let yearText = landmark.displayYearText {
+                                                Text(yearText)
                                                     .font(.caption2)
                                                     .foregroundStyle(.secondary)
                                             }

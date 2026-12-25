@@ -83,6 +83,16 @@ struct ActiveFiltersBar: View {
                         }
                     }
 
+                    if store.filters.natureOnly {
+                        FilterChip(
+                            label: "Nature",
+                            systemImage: "leaf.fill",
+                            tint: HeritageTheme.forest
+                        ) {
+                            store.filters.natureOnly = false
+                        }
+                    }
+
                     if store.filters.hideVisited {
                         FilterChip(
                             label: "Hide Visited",

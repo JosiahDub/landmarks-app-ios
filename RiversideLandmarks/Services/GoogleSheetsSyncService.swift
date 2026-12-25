@@ -3,12 +3,52 @@ import Foundation
 struct SheetLandmarkOverride: Codable, Hashable, Sendable {
     let refNumber: Int
     let historicName: String?
+    let year: String?
     let description: String?
     let openToPublic: Bool
     let offersTours: Bool
     let adaAccessible: Bool
     let hasRestrooms: Bool
     let website: String?
+
+    enum CodingKeys: String, CodingKey {
+        case refNumber, historicName, year, description, openToPublic, offersTours, adaAccessible, hasRestrooms, website
+    }
+
+    init(
+        refNumber: Int,
+        historicName: String?,
+        year: String? = nil,
+        description: String?,
+        openToPublic: Bool,
+        offersTours: Bool,
+        adaAccessible: Bool,
+        hasRestrooms: Bool,
+        website: String?
+    ) {
+        self.refNumber = refNumber
+        self.historicName = historicName
+        self.year = year
+        self.description = description
+        self.openToPublic = openToPublic
+        self.offersTours = offersTours
+        self.adaAccessible = adaAccessible
+        self.hasRestrooms = hasRestrooms
+        self.website = website
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        refNumber = try c.decode(Int.self, forKey: .refNumber)
+        historicName = try c.decodeIfPresent(String.self, forKey: .historicName)
+        year = try c.decodeIfPresent(String.self, forKey: .year)
+        description = try c.decodeIfPresent(String.self, forKey: .description)
+        openToPublic = try c.decodeIfPresent(Bool.self, forKey: .openToPublic) ?? false
+        offersTours = try c.decodeIfPresent(Bool.self, forKey: .offersTours) ?? false
+        adaAccessible = try c.decodeIfPresent(Bool.self, forKey: .adaAccessible) ?? false
+        hasRestrooms = try c.decodeIfPresent(Bool.self, forKey: .hasRestrooms) ?? false
+        website = try c.decodeIfPresent(String.self, forKey: .website)
+    }
 }
 
 struct SheetObjectOverride: Codable, Hashable, Sendable {
@@ -242,6 +282,7 @@ actor GoogleSheetsSyncService {
             landmarksResult[refNum] = SheetLandmarkOverride(
                 refNumber: refNum,
                 historicName: trimmedCell(historicNameIdx),
+                year: trimmedCell(yearIdx),
                 description: cell(descIdx),
                 openToPublic: parseBool(cell(openIdx)),
                 offersTours: parseBool(cell(toursIdx)),

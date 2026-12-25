@@ -7,19 +7,30 @@ struct GuidesHomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
+                    // 1. Intro orange nav panel (no "Discover Riverside" text, links to Objects)
+                    introOrangeNavPanel
+                    exploreBySection
+
+                    // 2. Feature (Landmark of the Day — no description)
                     if let featured = store.landmarkOfTheDay {
                         landmarkOfTheDaySection(featured)
                     } else if store.isLoadingData {
                         ProgressView("Loading Riverside Landmarks...")
                             .frame(maxWidth: .infinity)
-                            .frame(height: 260)
+                            .frame(height: 220)
                     }
 
-                    discoverRiversideBand
-                    exploreBySection
+                    // 3. Did You Know?
                     didYouKnowSection
+
+                    // Opt-in Events Calendar Subscription
                     ORFEventsCalendarSection()
+
+                    // 4. Footer
                     ORFFooterView()
+
+                    // 5. About This App
+                    aboutThisAppSection
                 }
             }
             .refreshable {
@@ -28,20 +39,6 @@ struct GuidesHomeView: View {
             .background(Color(.systemBackground))
             .navigationTitle("Riverside Landmarks")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        store.openSearchOnMap()
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .frame(width: 34, height: 34)
-                            .background(.ultraThinMaterial, in: Circle())
-                    }
-                    .accessibilityLabel("Search Landmarks")
-                }
-            }
         }
     }
 
@@ -89,71 +86,26 @@ struct GuidesHomeView: View {
             }
             .buttonStyle(.plain)
 
-            // Warm parchment teaser + Visit / Add to Route / Favorite bar
-            VStack(alignment: .leading, spacing: 0) {
-                let teaser = teaserText(for: landmark)
-                if !teaser.isEmpty {
-                    Button {
-                        store.openDetail(for: landmark)
-                    } label: {
-                        Text(teaser)
-                            .font(.subheadline)
-                            .foregroundStyle(.primary)
-                            .lineSpacing(3)
-                            .lineLimit(3)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 18)
-                            .padding(.top, 14)
-                            .padding(.bottom, 6)
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                LandmarkActionBar(landmark: landmark, useVisitPrompt: true)
-            }
-            .background(HeritageTheme.orfParchment)
+            LandmarkActionBar(landmark: landmark)
         }
     }
 
-    private func teaserText(for landmark: Landmark) -> String {
-        let desc = landmark.description.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !desc.isEmpty {
-            // Take the first sentence if reasonably short, otherwise truncate gracefully
-            if let dotIdx = desc.firstIndex(of: "."), desc.distance(from: desc.startIndex, to: dotIdx) <= 180 {
-                return String(desc[...dotIdx])
-            }
-            return desc
-        }
-        if let wd = landmark.wikidataDescription, !wd.isEmpty {
-            return wd.prefix(1).uppercased() + wd.dropFirst()
-        }
-        return landmark.address ?? ""
-    }
+    // MARK: - 1. Intro Orange Nav Panel
 
-    // MARK: - Discover Riverside Orange Band
-
-    private var discoverRiversideBand: some View {
+    private var introOrangeNavPanel: some View {
         VStack(spacing: 16) {
-            VStack(spacing: 8) {
-                Text("DISCOVER RIVERSIDE")
-                    .font(.caption.weight(.heavy))
-                    .tracking(1.0)
-                    .foregroundStyle(HeritageTheme.goldHighlight)
+            Text("Over 150 years of history.\nOver 150 landmarks.")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .lineSpacing(2)
 
-                Text("Over 150 years of history.\nOver 150 landmarks.")
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(2)
-            }
-
-            HStack(spacing: 28) {
+            HStack(spacing: 18) {
                 Button {
                     store.selectedTab = .map
                     store.locateNearMe()
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         Image(systemName: "location.circle")
                             .font(.title3.weight(.semibold))
                         Text("Nearby")
@@ -161,7 +113,7 @@ struct GuidesHomeView: View {
                     }
                     .foregroundStyle(.white)
                     .padding(.vertical, 6)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 6)
                 }
                 .buttonStyle(.plain)
 
@@ -170,7 +122,7 @@ struct GuidesHomeView: View {
                         store.openDetail(for: random)
                     }
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         Image(systemName: "shuffle.circle")
                             .font(.title3.weight(.semibold))
                         Text("Surprise me")
@@ -178,15 +130,53 @@ struct GuidesHomeView: View {
                     }
                     .foregroundStyle(.white)
                     .padding(.vertical, 6)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 6)
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    store.openObjectsTab(filter: .all)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "mappin.circle")
+                            .font(.title3.weight(.semibold))
+                        Text("Objects")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.vertical, 6)
+                    .padding(.horizontal, 6)
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(.vertical, 24)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)
         .background(HeritageTheme.orfOrange)
+    }
+
+    // MARK: - 5. About This App Link
+
+    private var aboutThisAppSection: some View {
+        Button {
+            store.showingAboutSheet = true
+        } label: {
+            HStack {
+                Text("About This App")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity)
+            .background(Color(.systemBackground))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Explore By Color Tiles
@@ -214,8 +204,8 @@ struct GuidesHomeView: View {
                     exploreTile(title: "Era", background: HeritageTheme.exploreEra) {
                         store.openExplore(category: .eras)
                     }
-                    exploreTile(title: "Objects", background: HeritageTheme.objectTeal) {
-                        store.openObjectsTab(filter: .all)
+                    exploreTile(title: "District", background: HeritageTheme.districtTeal) {
+                        store.openExplore(category: .districts)
                     }
                 }
             }

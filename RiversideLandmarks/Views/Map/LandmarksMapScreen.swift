@@ -4,7 +4,23 @@ struct LandmarksMapScreen: View {
     @Environment(LandmarksStore.self) private var store
     @State private var showLegend = false
     @State private var showLocationAlert = false
-    @State private var tappedHistoricalPhoto: YesterdaysPhoto?
+    @State private var lightboxPhotoIndex: Int?
+
+    private var yesterdaysLightboxItems: [GalleryItem] {
+        store.visibleYesterdaysPhotos.compactMap { photo in
+            guard !photo.thumbnail.isEmpty else { return nil }
+            return GalleryItem(
+                id: "yesterdays-\(photo.id)",
+                urlString: photo.thumbnail,
+                title: photo.title,
+                subtitle: [photo.collectionName, photo.sourceName].compactMap { $0 }.joined(separator: " • "),
+                kind: .yesterdays,
+                commonsImage: nil,
+                externalURLString: nil,
+                pointInTime: photo.dateDisplay
+            )
+        }
+    }
 
     var body: some View {
         let displayedLandmarks = store.mapDisplayedLandmarks
@@ -42,28 +58,27 @@ struct LandmarksMapScreen: View {
                 focusTrigger: store.focusCoordinateTrigger,
                 onSelectLandmark: { landmark in
                     dismissKeyboard()
-                    tappedHistoricalPhoto = nil
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                         store.selectLandmark(landmark, openDetail: false)
                     }
                 },
                 onSelectObject: { object in
                     dismissKeyboard()
-                    tappedHistoricalPhoto = nil
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                         store.selectObject(object, openDetail: false)
                     }
                 },
                 onSelectMissionInnCollection: {
                     dismissKeyboard()
-                    tappedHistoricalPhoto = nil
                     store.showingMissionInnCollectionSheet = true
                 },
                 onSelectHistoricalPhoto: { photo in
                     dismissKeyboard()
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                        store.focusedPhotoId = photo.id
-                        tappedHistoricalPhoto = photo
+                    store.focusedPhotoId = photo.id
+                    if let idx = yesterdaysLightboxItems.firstIndex(where: { $0.id == "yesterdays-\(photo.id)" }) {
+                        lightboxPhotoIndex = idx
+                    } else if !yesterdaysLightboxItems.isEmpty {
+                        lightboxPhotoIndex = 0
                     }
                 }
             )
@@ -111,15 +126,10 @@ struct LandmarksMapScreen: View {
             }
             .ignoresSafeArea(.keyboard)
 
-            // Bottom Floating Preview Card (Selected Landmark, Object, or Historical Photo)
+            // Bottom Floating Preview Card (Selected Landmark or Object)
             VStack {
                 Spacer()
-                if let photo = tappedHistoricalPhoto {
-                    historicalPhotoPreviewCard(photo)
-                        .padding(.horizontal, 12)
-                        .padding(.bottom, 10)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                } else if let selectedObj = store.selectedObject {
+                if let selectedObj = store.selectedObject {
                     objectPreviewCard(selectedObj)
                         .padding(.horizontal, 12)
                         .padding(.bottom, 10)
@@ -133,8 +143,11 @@ struct LandmarksMapScreen: View {
             }
             .ignoresSafeArea(.keyboard)
         }
+        .onAppear {
+            store.locationManager.requestAuthorizationIfNeeded()
+        }
         .onChange(of: store.filters) { _, _ in
-            tappedHistoricalPhoto = nil
+            lightboxPhotoIndex = nil
         }
         .onChange(of: store.locationManager.lastErrorMessage) { _, newValue in
             if newValue != nil {
@@ -142,9 +155,18 @@ struct LandmarksMapScreen: View {
             }
         }
         .onChange(of: store.locationManager.userCoordinate?.latitude) { _, newValue in
-            if newValue != nil {
+            if newValue != nil && store.locationManager.explicitLocateRequested {
+                store.locationManager.explicitLocateRequested = false
                 store.sortOption = .distance
                 store.nearMeCameraTrigger = UUID()
+            }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { lightboxPhotoIndex != nil },
+            set: { if !$0 { lightboxPhotoIndex = nil } }
+        )) {
+            if let idx = lightboxPhotoIndex, !yesterdaysLightboxItems.isEmpty {
+                PhotoLightboxView(items: yesterdaysLightboxItems, currentIndex: idx)
             }
         }
         .alert("Location Access", isPresented: $showLocationAlert) {
@@ -160,7 +182,7 @@ struct LandmarksMapScreen: View {
     }
 
     private var bottomControlsPadding: CGFloat {
-        if tappedHistoricalPhoto != nil || store.selectedLandmark != nil || store.selectedObject != nil {
+        if store.selectedLandmark != nil || store.selectedObject != nil {
             return 170
         }
         return 18
@@ -270,7 +292,7 @@ struct LandmarksMapScreen: View {
                     legendRow(color: HeritageTheme.objectTeal, title: "Landmark Object (CLO)")
                     legendRow(color: HeritageTheme.objectDelistedGray, title: "Former Site (Delisted)")
                     legendRow(color: HeritageTheme.orfInk, title: "Selected Pin")
-                    legendRow(color: HeritageTheme.goldHighlight, title: "Yesterdays Historical Camera")
+                    legendRow(color: HeritageTheme.yesterdaysRed, title: "Yesterdays Historical Camera")
                 }
                 .padding()
                 .presentationCompactAdaptation(.popover)
@@ -302,7 +324,7 @@ struct LandmarksMapScreen: View {
                 let visibleCount = store.visibleYesterdaysPhotos.count
                 Image(systemName: "camera.fill")
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(HeritageTheme.yesterdaysRed)
                 if let total = store.yesterdaysTotalAvailable, total > visibleCount {
                     Text("\(visibleCount) of \(total) views")
                         .font(.caption.weight(.semibold))
@@ -344,12 +366,12 @@ struct LandmarksMapScreen: View {
                 } label: {
                     Image(systemName: store.showHistoricalPhotosOnMap ? "eye.fill" : "eye.slash")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(HeritageTheme.amberDark)
+                        .foregroundStyle(HeritageTheme.yesterdaysRed)
                 }
                 .buttonStyle(.plain)
 
                 Button {
-                    tappedHistoricalPhoto = nil
+                    lightboxPhotoIndex = nil
                     store.clearHistoricalPhotos()
                 } label: {
                     Image(systemName: "xmark.circle.fill")
@@ -362,7 +384,7 @@ struct LandmarksMapScreen: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(.regularMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.orange.opacity(0.4), lineWidth: 1))
+        .overlay(Capsule().strokeBorder(HeritageTheme.yesterdaysRed.opacity(0.45), lineWidth: 1))
         .shadow(color: .black.opacity(0.08), radius: 5, y: 2)
     }
 
@@ -371,23 +393,28 @@ struct LandmarksMapScreen: View {
     private func landmarkPreviewCard(_ landmark: Landmark) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                CachedRemoteImage(url: landmark.primaryThumbnailURL) {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color(.tertiarySystemFill))
-                        .overlay {
-                            Image(systemName: landmark.isNatureLandmark ? "leaf.fill" : "building.columns")
-                                .foregroundStyle(.secondary)
-                        }
+                Button {
+                    store.openDetail(for: landmark)
+                } label: {
+                    CachedRemoteImage(url: landmark.primaryThumbnailURL) {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color(.tertiarySystemFill))
+                            .overlay {
+                                Image(systemName: landmark.isNatureLandmark ? "leaf.fill" : "building.columns")
+                                    .foregroundStyle(.secondary)
+                            }
+                    }
+                    .frame(width: 82, height: 82)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
-                .frame(width: 82, height: 82)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .buttonStyle(.plain)
 
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
                         BadgePill(text: "#\(landmark.displayRef)")
 
-                        if let year = landmark.year {
-                            Text("Built \(String(year))")
+                        if let yearText = landmark.displayYearText {
+                            Text("Built \(yearText)")
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
@@ -415,36 +442,38 @@ struct LandmarksMapScreen: View {
                         .buttonStyle(.plain)
                     }
 
-                    Text(landmark.name)
-                        .font(.headline.weight(.bold))
-                        .lineLimit(2)
+                    Button {
+                        store.openDetail(for: landmark)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(landmark.name)
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(.primary)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(2)
 
-                    if let address = landmark.address, !address.isEmpty {
-                        Text(address)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
+                            if let address = landmark.address, !address.isEmpty {
+                                Text(address)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
 
-                    HStack(spacing: 6) {
-                        if landmark.isNationalHistoricLandmark {
-                            BadgePill(text: "NHL", systemImage: "star.fill")
+                            HStack(spacing: 6) {
+                                if landmark.isNationalHistoricLandmark {
+                                    BadgePill(text: "NHL", systemImage: "star.fill")
+                                }
+                                if let firstArch = landmark.architects.first {
+                                    Text(store.creatorsDirectory.info(for: firstArch).displayName)
+                                        .font(.caption2.weight(.medium))
+                                        .foregroundStyle(HeritageTheme.architectPurple)
+                                        .lineLimit(1)
+                                }
+                            }
                         }
-                        if landmark.hasPlaque {
-                            BadgePill(
-                                text: "Plaque",
-                                systemImage: "scroll.fill",
-                                foreground: HeritageTheme.forest,
-                                background: HeritageTheme.forest.opacity(0.12)
-                            )
-                        }
-                        if let firstArch = landmark.architects.first {
-                            Text(store.creatorsDirectory.info(for: firstArch).displayName)
-                                .font(.caption2.weight(.medium))
-                                .foregroundStyle(HeritageTheme.architectPurple)
-                                .lineLimit(1)
-                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(12)
@@ -480,28 +509,33 @@ struct LandmarksMapScreen: View {
 
         return VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                if let urlStr = object.imageUrl, let url = URL(string: urlStr) {
-                    CachedRemoteImage(url: url) {
+                Button {
+                    store.openDetail(for: object)
+                } label: {
+                    if let urlStr = object.imageUrl, let url = URL(string: urlStr) {
+                        CachedRemoteImage(url: url) {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(badgeColor.opacity(0.14))
+                                .overlay {
+                                    Image(systemName: "mappin")
+                                        .font(.title2)
+                                        .foregroundStyle(badgeColor)
+                                }
+                        }
+                        .frame(width: 78, height: 78)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    } else {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .fill(badgeColor.opacity(0.14))
                             .overlay {
-                                Image(systemName: object.sfSymbol)
-                                    .font(.title2)
+                                Image(systemName: "mappin")
+                                    .font(.title2.weight(.semibold))
                                     .foregroundStyle(badgeColor)
                             }
+                            .frame(width: 78, height: 78)
                     }
-                    .frame(width: 78, height: 78)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                } else {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(badgeColor.opacity(0.14))
-                        .overlay {
-                            Image(systemName: object.sfSymbol)
-                                .font(.title2.weight(.semibold))
-                                .foregroundStyle(badgeColor)
-                        }
-                        .frame(width: 78, height: 78)
                 }
+                .buttonStyle(.plain)
 
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
@@ -552,14 +586,25 @@ struct LandmarksMapScreen: View {
                         .buttonStyle(.plain)
                     }
 
-                    Text(object.displayTitle)
-                        .font(.headline.weight(.bold))
-                        .lineLimit(2)
+                    Button {
+                        store.openDetail(for: object)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(object.displayTitle)
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(.primary)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(2)
 
-                    Text(object.locationSummary)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                            Text(object.locationSummary)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(2)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(12)
@@ -583,68 +628,6 @@ struct LandmarksMapScreen: View {
         }
         .background(.regularMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
-    }
-
-    // MARK: - Bottom Historical Photo Preview Card
-
-    private func historicalPhotoPreviewCard(_ photo: YesterdaysPhoto) -> some View {
-        HStack(spacing: 12) {
-            CachedRemoteImage(url: photo.thumbnailURL) {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color(.tertiarySystemFill))
-                    .overlay { Image(systemName: "photo").foregroundStyle(.secondary) }
-            }
-            .frame(width: 78, height: 78)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    BadgePill(
-                        text: photo.dateDisplay ?? "Historical View",
-                        systemImage: "camera.fill",
-                        foreground: HeritageTheme.amberDark,
-                        background: HeritageTheme.amberTint
-                    )
-                    if !photo.compassLabel.isEmpty {
-                        BadgePill(
-                            text: photo.compassLabel,
-                            systemImage: "safari",
-                            foreground: .secondary,
-                            background: Color(.tertiarySystemFill)
-                        )
-                    }
-                    Spacer()
-                    Button {
-                        withAnimation(.snappy) {
-                            tappedHistoricalPhoto = nil
-                            store.focusedPhotoId = nil
-                        }
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                Text(photo.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
-
-                if let url = photo.webURL {
-                    Link(destination: url) {
-                        Label("View on Yesterdays.today", systemImage: "arrow.up.right.square")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(HeritageTheme.terracotta)
-                    }
-                }
-            }
-        }
-        .padding(12)
-        .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.orange.opacity(0.45), lineWidth: 1.5))
         .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
     }
 }
@@ -707,8 +690,8 @@ private struct MapSearchBar: View {
                 store.showingFilterSheet = true
             } label: {
                 ZStack(alignment: .topTrailing) {
-                    Image(systemName: "line.3.horizontal.decrease.circle.fill")
-                        .font(.title2)
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(store.filters.activeFilterCount > 0 ? HeritageTheme.terracotta : .primary)
                         .frame(width: 44, height: 44)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

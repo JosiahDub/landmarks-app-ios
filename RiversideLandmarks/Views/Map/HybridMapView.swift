@@ -193,8 +193,8 @@ final class LandmarkObjectPinAnnotationView: MKAnnotationView {
     private let badgePill = UIView()
     private let badgeLabel = UILabel()
     private let dashedBorder = CAShapeLayer()
-    private let iconSquare = UIView()
-    private let iconView = UIImageView()
+    private let pinSquare = UIView()
+    private let pinGlyphLayer = CAShapeLayer()
 
     override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
@@ -224,19 +224,21 @@ final class LandmarkObjectPinAnnotationView: MKAnnotationView {
         badgeLabel.adjustsFontSizeToFitWidth = true
         badgeLabel.minimumScaleFactor = 0.72
 
-        iconSquare.layer.cornerRadius = 4
-        iconSquare.layer.shadowColor = UIColor.black.cgColor
-        iconSquare.layer.shadowOpacity = 0.28
-        iconSquare.layer.shadowOffset = CGSize(width: 0, height: 1.5)
-        iconSquare.layer.shadowRadius = 2.5
+        pinSquare.layer.cornerRadius = 4
+        pinSquare.layer.shadowColor = UIColor.black.cgColor
+        pinSquare.layer.shadowOpacity = 0.28
+        pinSquare.layer.shadowOffset = CGSize(width: 0, height: 1.5)
+        pinSquare.layer.shadowRadius = 2.5
 
-        iconView.tintColor = .white
-        iconView.contentMode = .scaleAspectFit
+        pinGlyphLayer.fillColor = UIColor.clear.cgColor
+        pinGlyphLayer.strokeColor = UIColor.white.cgColor
+        pinGlyphLayer.lineWidth = 1.6
+        pinGlyphLayer.lineCap = .round
 
         badgePill.addSubview(badgeLabel)
-        iconSquare.addSubview(iconView)
+        pinSquare.layer.addSublayer(pinGlyphLayer)
         addSubview(badgePill)
-        addSubview(iconSquare)
+        addSubview(pinSquare)
     }
 
     func configure(for object: LandmarkObject, isSelected: Bool) {
@@ -269,13 +271,26 @@ final class LandmarkObjectPinAnnotationView: MKAnnotationView {
         badgeLabel.text = badgeText
         badgeLabel.font = UIFont.systemFont(ofSize: 10.5 * scale, weight: .bold)
 
-        iconSquare.frame = CGRect(x: (totalWidth - squareSize) / 2, y: pillHeight + gap, width: squareSize, height: squareSize)
-        iconSquare.backgroundColor = bgColor
-        iconSquare.layer.shadowPath = UIBezierPath(roundedRect: iconSquare.bounds, cornerRadius: 4).cgPath
+        pinSquare.frame = CGRect(x: (totalWidth - squareSize) / 2, y: pillHeight + gap, width: squareSize, height: squareSize)
+        pinSquare.backgroundColor = bgColor
+        pinSquare.layer.shadowPath = UIBezierPath(roundedRect: pinSquare.bounds, cornerRadius: 4).cgPath
 
-        let symbolName = object.isFormerCoordinate ? "clock.arrow.circlepath" : object.sfSymbol
-        iconView.image = UIImage(systemName: symbolName)
-        iconView.frame = iconSquare.bounds.insetBy(dx: 3.5 * scale, dy: 3.5 * scale)
+        // Draw crisp white map pin glyph (circle head + vertical stem) matching Landmark pins
+        let cx = squareSize / 2
+        let headRadius: CGFloat = 2.6 * scale
+        let headCenterY: CGFloat = 6.2 * scale
+        let path = UIBezierPath()
+        path.addArc(
+            withCenter: CGPoint(x: cx, y: headCenterY),
+            radius: headRadius,
+            startAngle: 0,
+            endAngle: .pi * 2,
+            clockwise: true
+        )
+        path.move(to: CGPoint(x: cx, y: headCenterY + headRadius))
+        path.addLine(to: CGPoint(x: cx, y: squareSize - 4.0 * scale))
+        pinGlyphLayer.path = path.cgPath
+        pinGlyphLayer.lineWidth = 1.6 * scale
 
         displayPriority = .required
         zPriority = isSelected ? .max : .defaultSelected
@@ -310,7 +325,7 @@ final class MissionInnCollectionPinAnnotationView: MKAnnotationView {
         pill.layer.shadowOffset = CGSize(width: 0, height: 2)
         pill.layer.shadowRadius = 4
 
-        iconView.image = UIImage(systemName: "building.columns.fill")
+        iconView.image = UIImage(systemName: "mappin")
         iconView.tintColor = .white
         iconView.contentMode = .scaleAspectFit
 
@@ -392,8 +407,8 @@ final class YesterdaysPhotoAnnotationView: MKAnnotationView {
         badgeView.layer.cornerRadius = size / 2
         badgeView.layer.shadowPath = UIBezierPath(ovalIn: badgeView.bounds).cgPath
         badgeView.backgroundColor = isFocused
-            ? UIColor(red: 180 / 255, green: 83 / 255, blue: 9 / 255, alpha: 1)
-            : UIColor(red: 217 / 255, green: 119 / 255, blue: 6 / 255, alpha: 1)
+            ? HeritageTheme.yesterdaysRedFocusedUIColor
+            : HeritageTheme.yesterdaysRedUIColor
 
         iconView.frame = badgeView.bounds.insetBy(dx: 6, dy: 6)
 
@@ -408,8 +423,8 @@ final class YesterdaysPhotoAnnotationView: MKAnnotationView {
             path.addArc(withCenter: center, radius: radius, startAngle: centerAngle - halfAngle, endAngle: centerAngle + halfAngle, clockwise: true)
             path.close()
             coneLayer.path = path.cgPath
-            coneLayer.fillColor = UIColor(red: 245 / 255, green: 158 / 255, blue: 11 / 255, alpha: isFocused ? 0.45 : 0.30).cgColor
-            coneLayer.strokeColor = UIColor(red: 180 / 255, green: 83 / 255, blue: 9 / 255, alpha: 0.75).cgColor
+            coneLayer.fillColor = HeritageTheme.yesterdaysRedUIColor.withAlphaComponent(isFocused ? 0.40 : 0.26).cgColor
+            coneLayer.strokeColor = HeritageTheme.yesterdaysRedFocusedUIColor.withAlphaComponent(0.80).cgColor
             coneLayer.lineWidth = 1.2
             coneLayer.isHidden = false
         } else {
@@ -942,8 +957,8 @@ struct HybridMapView: UIViewRepresentable {
             }
             if let polygon = overlay as? MKPolygon {
                 let renderer = MKPolygonRenderer(polygon: polygon)
-                renderer.fillColor = UIColor(red: 245 / 255, green: 158 / 255, blue: 11 / 255, alpha: 0.22)
-                renderer.strokeColor = UIColor(red: 180 / 255, green: 83 / 255, blue: 9 / 255, alpha: 0.85)
+                renderer.fillColor = HeritageTheme.yesterdaysRedUIColor.withAlphaComponent(0.18)
+                renderer.strokeColor = HeritageTheme.yesterdaysRedFocusedUIColor.withAlphaComponent(0.85)
                 renderer.lineWidth = 2
                 renderer.lineDashPattern = [5, 4]
                 return renderer

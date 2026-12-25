@@ -32,7 +32,7 @@ struct FilterSheetView: View {
                 } header: {
                     Label("Map Categories", systemImage: "square.stack.3d.up")
                 } footer: {
-                    Text("City Landmark Objects (CLO) appear in teal on the map. In Objects Only mode, Mission Inn's 21 objects group into a single collection pin.")
+                    Text("City Landmark Objects (CLO) appear in gold on the map. In Objects Only mode, Mission Inn's 21 objects group into a single collection pin.")
                 }
 
                 // Year Built Timeline Section
@@ -131,6 +131,11 @@ struct FilterSheetView: View {
                     }
                     .tint(HeritageTheme.forest)
 
+                    Toggle(isOn: $bindableStore.filters.natureOnly) {
+                        Label("Trees & Nature Only", systemImage: "leaf.fill")
+                    }
+                    .tint(HeritageTheme.forest)
+
                     Toggle(isOn: $bindableStore.filters.hideVisited) {
                         HStack(spacing: 6) {
                             Label("Hide Visited Landmarks", systemImage: "eye.slash")
@@ -199,17 +204,6 @@ struct FilterSheetView: View {
                                 .buttonStyle(.plain)
                             }
                         }
-                    }
-                }
-
-                // Jump to Explorer for adding Creators/Styles/Districts
-                Section {
-                    Button {
-                        dismiss()
-                        store.openExplore(category: .creators)
-                    } label: {
-                        Label("Browse All Creators, Styles & Districts", systemImage: "safari.fill")
-                            .foregroundStyle(HeritageTheme.terracotta)
                     }
                 }
 

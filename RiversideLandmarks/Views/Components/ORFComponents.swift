@@ -2,11 +2,85 @@ import SwiftUI
 import MapKit
 import UIKit
 
-/// Warm parchment (#E2DDCE) full-width action bar from Figma:
-/// Visited | Add to Route | Favorite
+/// Central links and app-share copy for Old Riverside Foundation.
+enum ORFAppLinks {
+    static let websiteURL = URL(string: "https://www.oldriverside.org")!
+    static let joinURL = URL(string: "https://www.oldriverside.org/join")!
+    static let donateURL = URL(string: "https://www.oldriverside.org/donate")!
+    static let appLandingURL = URL(string: "https://www.oldriverside.org/landmarks")!
+    static let yesterdaysURL = URL(string: "https://yesterdays.today")!
+    static let instagramURL = URL(string: "https://www.instagram.com/oldriversidefoundation/")!
+    static let facebookURL = URL(string: "https://www.facebook.com/OldRiversideFoundation/")!
+
+    static func shareMessage(for landmark: Landmark) -> String {
+        var parts = ["Explore \(landmark.name) (Riverside City Landmark #\(landmark.displayRef))"]
+        if let address = landmark.address, !address.isEmpty {
+            parts.append("at \(address)")
+        }
+        return "\(parts.joined(separator: " ")) in the Riverside Landmarks app by Old Riverside Foundation!"
+    }
+
+    static func shareMessage(for object: LandmarkObject) -> String {
+        "Explore \(object.displayTitle) (City Landmark Object \(object.displayBadge)) in the Riverside Landmarks app by Old Riverside Foundation!"
+    }
+}
+
+/// Reusable popup menu for selecting which custom route(s) a landmark belongs to,
+/// plus creating a new custom route on the spot.
+struct RoutePickerMenu<LabelView: View>: View {
+    let landmark: Landmark
+    @ViewBuilder let label: () -> LabelView
+
+    @Environment(LandmarksStore.self) private var store
+    @State private var showingNewRouteAlert = false
+    @State private var newRouteName = ""
+
+    var body: some View {
+        Menu {
+            ForEach(store.customRoutes) { route in
+                let included = route.landmarkIds.contains(landmark.id)
+                Button {
+                    withAnimation(.snappy) {
+                        store.toggleLandmark(landmark, inRoute: route.id)
+                    }
+                } label: {
+                    if included {
+                        Label(route.name, systemImage: "checkmark")
+                    } else {
+                        Text(route.name)
+                    }
+                }
+            }
+
+            Divider()
+
+            Button {
+                newRouteName = ""
+                showingNewRouteAlert = true
+            } label: {
+                Label("New Custom Route…", systemImage: "plus")
+            }
+        } label: {
+            label()
+        }
+        .alert("New Custom Route", isPresented: $showingNewRouteAlert) {
+            TextField("Route name", text: $newRouteName)
+            Button("Create & Add") {
+                withAnimation(.snappy) {
+                    _ = store.createCustomRoute(name: newRouteName, initialLandmark: landmark)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Create a custom route and add \(landmark.name) to it.")
+        }
+    }
+}
+
+/// Warm parchment (#E2DDCE) full-width action bar:
+/// Visited? / Visited | Add to Route (custom route picker) | Favorite
 struct LandmarkActionBar: View {
     let landmark: Landmark
-    var useVisitPrompt: Bool = false
     @Environment(LandmarksStore.self) private var store
 
     var body: some View {
@@ -24,7 +98,7 @@ struct LandmarkActionBar: View {
                     Image(systemName: visited ? "checkmark.circle.fill" : "checkmark.circle")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(visited ? Color.primary : HeritageTheme.orfOrange)
-                    Text(visited ? "Visited" : (useVisitPrompt ? "Visit" : "Visited"))
+                    Text(visited ? "Visited" : "Visited?")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                 }
@@ -33,11 +107,7 @@ struct LandmarkActionBar: View {
             }
             .buttonStyle(.plain)
 
-            Button {
-                withAnimation(.snappy) {
-                    store.toggleRoute(landmark)
-                }
-            } label: {
+            RoutePickerMenu(landmark: landmark) {
                 HStack(spacing: 6) {
                     Image(systemName: inRoute ? "checkmark.circle.fill" : "plus.circle")
                         .font(.system(size: 18, weight: .semibold))
@@ -71,6 +141,67 @@ struct LandmarkActionBar: View {
         }
         .padding(.horizontal, 8)
         .background(HeritageTheme.orfParchment)
+    }
+}
+
+/// Compact radio-button style action bar for landmark rows in List view.
+struct LandmarkRowActionButtons: View {
+    let landmark: Landmark
+    @Environment(LandmarksStore.self) private var store
+
+    var body: some View {
+        let visited = store.isVisited(landmark)
+        let inRoute = store.isInRoute(landmark)
+        let favorited = store.isFavorite(landmark)
+
+        HStack(spacing: 16) {
+            Button {
+                withAnimation(.snappy) {
+                    store.toggleVisited(landmark)
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: visited ? "largecircle.fill.circle" : "circle")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(visited ? Color.primary : HeritageTheme.orfOrange)
+                    Text(visited ? "Visited" : "Visited?")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.primary)
+                }
+            }
+            .buttonStyle(.borderless)
+
+            RoutePickerMenu(landmark: landmark) {
+                HStack(spacing: 4) {
+                    Image(systemName: inRoute ? "largecircle.fill.circle" : "circle")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(HeritageTheme.orfOrange)
+                    Text(inRoute ? "In Route" : "Add to Route")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.primary)
+                }
+            }
+            .buttonStyle(.borderless)
+
+            Button {
+                withAnimation(.snappy) {
+                    store.toggleFavorite(landmark)
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: favorited ? "largecircle.fill.circle" : "circle")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(HeritageTheme.orfOrange)
+                    Text("Favorite")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.primary)
+                }
+            }
+            .buttonStyle(.borderless)
+
+            Spacer(minLength: 0)
+        }
+        .padding(.top, 4)
     }
 }
 
@@ -189,38 +320,180 @@ struct ORFEventsCalendarSection: View {
 struct ORFFooterView: View {
     var body: some View {
         HStack {
-            if let joinURL = URL(string: "https://www.oldriverside.org/membership") {
-                Link(destination: joinURL) {
-                    Text("JOIN US")
-                        .font(.system(size: 15, weight: .medium, design: .serif))
-                        .tracking(2.2)
-                        .foregroundStyle(.primary)
-                        .frame(maxWidth: .infinity)
-                }
+            Link(destination: ORFAppLinks.joinURL) {
+                Text("JOIN US")
+                    .font(.system(size: 15, weight: .medium, design: .serif))
+                    .tracking(2.2)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity)
             }
 
-            Image("ORFSeal")
-                .resizable()
-                .renderingMode(.template)
-                .scaledToFit()
-                .foregroundStyle(.primary)
-                .frame(width: 78, height: 78)
-                .accessibilityLabel("Old Riverside Foundation, 1979")
+            Link(destination: ORFAppLinks.websiteURL) {
+                Image("ORFSeal")
+                    .resizable()
+                    .renderingMode(.template)
+                    .scaledToFit()
+                    .foregroundStyle(.primary)
+                    .frame(width: 78, height: 78)
+                    .accessibilityLabel("Old Riverside Foundation Website")
+            }
 
-            if let donateURL = URL(string: "https://www.oldriverside.org/donate") {
-                Link(destination: donateURL) {
-                    Text("DONATE")
-                        .font(.system(size: 15, weight: .medium, design: .serif))
-                        .tracking(2.2)
-                        .foregroundStyle(.primary)
-                        .frame(maxWidth: .infinity)
-                }
+            Link(destination: ORFAppLinks.donateURL) {
+                Text("DONATE")
+                    .font(.system(size: 15, weight: .medium, design: .serif))
+                    .tracking(2.2)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity)
             }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 22)
         .frame(maxWidth: .infinity)
         .background(HeritageTheme.orfFooterBackground)
+    }
+}
+
+/// About This App screen (placeholders only — final copy to be supplied by ORF).
+struct ORFAboutView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 22) {
+                        placeholderSection(title: "Public Service Statement")
+                        placeholderSection(title: "Acknowledgements & Credits")
+                        placeholderSection(title: "Legal Disclaimer")
+
+                        Divider()
+
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("HISTORICAL PHOTOGRAPHY")
+                                .font(.caption.weight(.bold))
+                                .tracking(0.8)
+                                .foregroundStyle(.secondary)
+
+                            Link(destination: ORFAppLinks.yesterdaysURL) {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "camera.viewfinder")
+                                        .font(.body.weight(.semibold))
+                                        .foregroundStyle(HeritageTheme.yesterdaysRed)
+                                    Text("Yesterdays.today")
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(12)
+                                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("FOLLOW OLD RIVERSIDE FOUNDATION")
+                                .font(.caption.weight(.bold))
+                                .tracking(0.8)
+                                .foregroundStyle(.secondary)
+
+                            HStack(spacing: 12) {
+                                Link(destination: ORFAppLinks.instagramURL) {
+                                    HStack(spacing: 8) {
+                                        SocialIconBadge(platform: .instagram)
+                                        Text("Instagram")
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(.primary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 11)
+                                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                }
+
+                                Link(destination: ORFAppLinks.facebookURL) {
+                                    HStack(spacing: 8) {
+                                        SocialIconBadge(platform: .facebook)
+                                        Text("Facebook")
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(.primary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 11)
+                                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 22)
+
+                    ORFFooterView()
+                }
+            }
+            .background(Color(.systemBackground))
+            .navigationTitle("About This App")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(HeritageTheme.orfOrange)
+                }
+            }
+        }
+    }
+
+    private func placeholderSection(title: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(.primary)
+            Text("Placeholder — content coming soon.")
+                .font(.subheadline)
+                .italic()
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct SocialIconBadge: View {
+    enum Platform {
+        case instagram
+        case facebook
+    }
+
+    let platform: Platform
+
+    var body: some View {
+        switch platform {
+        case .instagram:
+            ZStack {
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(HeritageTheme.orfOrange, lineWidth: 1.8)
+                    .frame(width: 20, height: 20)
+                Circle()
+                    .strokeBorder(HeritageTheme.orfOrange, lineWidth: 1.6)
+                    .frame(width: 9, height: 9)
+                Circle()
+                    .fill(HeritageTheme.orfOrange)
+                    .frame(width: 2.5, height: 2.5)
+                    .offset(x: 5, y: -5)
+            }
+            .accessibilityHidden(true)
+        case .facebook:
+            ZStack {
+                Circle()
+                    .fill(HeritageTheme.orfOrange)
+                    .frame(width: 20, height: 20)
+                Text("f")
+                    .font(.system(size: 14, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+                    .offset(x: 0.5, y: 0.5)
+            }
+            .accessibilityHidden(true)
+        }
     }
 }
 

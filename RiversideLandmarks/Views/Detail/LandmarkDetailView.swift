@@ -63,7 +63,7 @@ struct LandmarkDetailView: View {
                     subtitle: [photo.collectionName, photo.sourceName].compactMap { $0 }.joined(separator: " • "),
                     kind: .yesterdays,
                     commonsImage: nil,
-                    externalURLString: photo.yesterdaysUrl,
+                    externalURLString: nil,
                     pointInTime: photo.dateDisplay
                 ))
             }
@@ -134,11 +134,11 @@ struct LandmarkDetailView: View {
                         )
                         .frame(height: 190)
 
-                        // 5. Full-width warm parchment Directions bar
+                        // 5. Full-width warm parchment Get Directions bar
                         Button {
                             openDirectionsInAppleMaps()
                         } label: {
-                            Text("Directions")
+                            Text("Get Directions")
                                 .font(.headline.weight(.semibold))
                                 .foregroundStyle(.primary)
                                 .frame(maxWidth: .infinity)
@@ -163,8 +163,8 @@ struct LandmarkDetailView: View {
                         LandmarkPrevShareNextBar(
                             previousLandmark: store.previousLandmark(before: currentLandmark),
                             nextLandmark: store.nextLandmark(after: currentLandmark),
-                            shareText: "Riverside City Landmark #\(currentLandmark.displayRef): \(currentLandmark.name)",
-                            shareURL: currentLandmark.wikipediaUrl.flatMap(URL.init) ?? URL(string: currentLandmark.osmUrl),
+                            shareText: ORFAppLinks.shareMessage(for: currentLandmark),
+                            shareURL: ORFAppLinks.appLandingURL,
                             onSelect: { next in
                                 switchToLandmark(next, proxy: proxy)
                             }
@@ -365,7 +365,7 @@ struct LandmarkDetailView: View {
     private var inlineOrangeLinksRow: some View {
         let creators = uniqueCreatorDisplayNames
         let styles = currentLandmark.architectureStyles
-        let yearText: String? = currentLandmark.year.map(String.init) ?? currentLandmark.startDate
+        let yearText: String? = currentLandmark.displayYearText
 
         if yearText != nil || !creators.isEmpty || !styles.isEmpty {
             WrappingHStack(horizontalSpacing: 6, verticalSpacing: 4) {
@@ -620,7 +620,7 @@ struct LandmarkDetailView: View {
                     Label("Historical Photos", systemImage: "camera.viewfinder")
                         .font(.caption.weight(.bold))
                         .textCase(.uppercase)
-                        .foregroundStyle(HeritageTheme.orfOrange)
+                        .foregroundStyle(HeritageTheme.yesterdaysRed)
                     Spacer()
                     if !store.loadingYesterdaysPhotos && !visiblePhotos.isEmpty {
                         let totalText: String = {
@@ -689,25 +689,16 @@ struct LandmarkDetailView: View {
                                                 .lineLimit(1)
                                         }
 
-                                        HStack(spacing: 8) {
-                                            Button {
-                                                store.focusHistoricalPhotoOnMap(photo)
-                                                dismiss()
-                                            } label: {
-                                                Label("Locate on Map", systemImage: "scope")
-                                                    .font(.caption2.weight(.semibold))
-                                            }
-                                            .buttonStyle(.borderedProminent)
-                                            .tint(HeritageTheme.orfOrange)
-                                            .controlSize(.mini)
-
-                                            if let url = photo.webURL {
-                                                Link(destination: url) {
-                                                    Image(systemName: "arrow.up.right.square")
-                                                        .font(.caption)
-                                                }
-                                            }
+                                        Button {
+                                            store.focusHistoricalPhotoOnMap(photo)
+                                            dismiss()
+                                        } label: {
+                                            Label("Locate on Map", systemImage: "scope")
+                                                .font(.caption2.weight(.semibold))
                                         }
+                                        .buttonStyle(.borderedProminent)
+                                        .tint(HeritageTheme.yesterdaysRed)
+                                        .controlSize(.mini)
                                     }
                                     .frame(width: 210, alignment: .leading)
                                     .padding(10)

@@ -21,13 +21,13 @@ struct ContentView: View {
 
             LandmarkListView()
                 .tabItem {
-                    Label("Landmarks", systemImage: "square.grid.2x2")
+                    Label("List", systemImage: "list.bullet")
                 }
                 .tag(AppTab.landmarks)
 
             SavedRouteView()
                 .tabItem {
-                    Label("Saved", systemImage: "signpost.right")
+                    Label("Routes", systemImage: "signpost.right")
                 }
                 .tag(AppTab.saved)
         }
@@ -47,6 +47,9 @@ struct ContentView: View {
         .sheet(isPresented: $bindableStore.showingFilterSheet) {
             FilterSheetView()
                 .environment(store)
+        }
+        .sheet(isPresented: $bindableStore.showingAboutSheet) {
+            ORFAboutView()
         }
         .sheet(isPresented: Binding(
             get: { store.selectedCreatorName != nil && store.detailLandmark == nil },

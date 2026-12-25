@@ -26,8 +26,6 @@ struct TagExplorerView: View {
                 districtsList
             case .eras:
                 erasList
-            case .nature:
-                natureList
             }
         }
         .searchable(text: $searchText, prompt: "Filter \(category.rawValue.lowercased())...")
@@ -74,18 +72,11 @@ struct TagExplorerView: View {
         case .styles: return HeritageTheme.exploreStyle
         case .districts: return HeritageTheme.orfOrange
         case .eras: return HeritageTheme.exploreEra
-        case .nature: return HeritageTheme.forest
         }
     }
 
     private func categoryTitle(for item: ExplorerCategory) -> String {
-        switch item {
-        case .creators: return "Architects (\(store.creatorSummaries.count))"
-        case .styles: return "Styles (\(store.styleSummaries.count))"
-        case .districts: return "Districts (\(store.districtSummaries.count))"
-        case .eras: return "Eras"
-        case .nature: return "Nature (\(store.natureLandmarks.count))"
-        }
+        item.rawValue
     }
 
     // MARK: - Creators Tab
@@ -306,71 +297,6 @@ struct TagExplorerView: View {
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
-            }
-            .buttonStyle(.plain)
-        }
-        .listStyle(.plain)
-    }
-
-    // MARK: - Trees & Nature Tab
-
-    private var filteredNature: [Landmark] {
-        let all = store.natureLandmarks
-        guard !normalizedSearch.isEmpty else { return all }
-        return all.filter { lm in
-            lm.name.lowercased().contains(normalizedSearch)
-                || (lm.allTags["species"]?.lowercased().contains(normalizedSearch) ?? false)
-        }
-    }
-
-    private var natureList: some View {
-        List(filteredNature) { landmark in
-            Button {
-                store.openDetail(for: landmark)
-            } label: {
-                HStack(spacing: 12) {
-                    CachedRemoteImage(url: landmark.primaryThumbnailURL) {
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(HeritageTheme.forest.opacity(0.14))
-                            .overlay {
-                                Image(systemName: "leaf.fill")
-                                    .foregroundStyle(HeritageTheme.forest)
-                            }
-                    }
-                    .frame(width: 60, height: 60)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 6) {
-                            BadgePill(
-                                text: "#\(landmark.displayRef)",
-                                foreground: HeritageTheme.forest,
-                                background: HeritageTheme.forest.opacity(0.14)
-                            )
-                            if let year = landmark.year {
-                                Text(String(year))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-
-                        Text(landmark.name)
-                            .font(.subheadline.weight(.bold))
-
-                        if let species = landmark.allTags["species"] ?? landmark.natural {
-                            Text(species)
-                                .font(.caption)
-                                .italic()
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-
-                    Spacer()
-
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
             }
             .buttonStyle(.plain)
         }

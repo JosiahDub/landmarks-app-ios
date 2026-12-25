@@ -42,11 +42,19 @@ enum HeritageTheme {
     static let amberDark = exploreStyle
     static let amberTint = orfParchment
     static let districtTeal = Color(red: 15 / 255, green: 118 / 255, blue: 110 / 255)
-    static let objectTeal = districtTeal
-    static let objectTealUIColor = UIColor(red: 15 / 255, green: 118 / 255, blue: 110 / 255, alpha: 1)
+    /// City Landmark Objects color (#E49F3F per designer spec)
+    static let objectGold = Color(red: 228 / 255, green: 159 / 255, blue: 63 / 255)
+    static let objectGoldUIColor = UIColor(red: 228 / 255, green: 159 / 255, blue: 63 / 255, alpha: 1)
+    static let objectTeal = objectGold
+    static let objectTealUIColor = objectGoldUIColor
     static let objectDelistedGray = Color(red: 100 / 255, green: 116 / 255, blue: 139 / 255)
     static let objectDelistedGrayUIColor = UIColor(red: 100 / 255, green: 116 / 255, blue: 139 / 255, alpha: 1)
     static let objectMissingAmber = Color(red: 180 / 255, green: 83 / 255, blue: 9 / 255)
+
+    /// Yesterdays.today historical camera pin & overlay dark red (#991B1B / #7F1D1D focused)
+    static let yesterdaysRed = Color(red: 153 / 255, green: 27 / 255, blue: 27 / 255)
+    static let yesterdaysRedUIColor = UIColor(red: 153 / 255, green: 27 / 255, blue: 27 / 255, alpha: 1)
+    static let yesterdaysRedFocusedUIColor = UIColor(red: 127 / 255, green: 29 / 255, blue: 29 / 255, alpha: 1)
 
     static func pinUIColor(for landmark: Landmark, selected: Bool = false) -> UIColor {
         selected ? orfInkUIColor : orfOrangeUIColor
