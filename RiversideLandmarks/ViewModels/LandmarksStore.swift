@@ -17,7 +17,7 @@ enum BrowseSubTab: String, CaseIterable, Identifiable {
 }
 
 enum ExplorerCategory: String, CaseIterable, Identifiable {
-    case creators = "Architects"
+    case creators = "Creators"
     case styles = "Styles"
     case districts = "Districts"
     case eras = "Eras"
@@ -587,7 +587,8 @@ final class LandmarksStore {
             )
         }
         .sorted {
-            if $0.count != $1.count { return $0.count > $1.count }
+            let cmp = $0.info.lastNameSortKey.localizedCaseInsensitiveCompare($1.info.lastNameSortKey)
+            if cmp != .orderedSame { return cmp == .orderedAscending }
             return $0.info.displayName.localizedCaseInsensitiveCompare($1.info.displayName) == .orderedAscending
         }
 

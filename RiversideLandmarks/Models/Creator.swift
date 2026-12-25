@@ -65,6 +65,34 @@ struct ArchitectInfo: Identifiable, Hashable, Sendable {
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
             .filter { !$0.isEmpty })
     }
+
+    /// Sort key for alphabetical ordering by last name for individuals,
+    /// or by firm/organization name for partnerships and companies.
+    var lastNameSortKey: String {
+        let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+
+        let lower = trimmed.lowercased()
+        let firmKeywords = ["&", " and ", ",", "brothers", "company", "corp", "corps", "partners", "associates", "inc.", "llc"]
+        let isFirm = (firm != nil && !firm!.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            || firmKeywords.contains { lower.contains($0) }
+        if isFirm {
+            return lower
+        }
+
+        let suffixes: Set<String> = ["jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "v"]
+        var tokens = trimmed.split(whereSeparator: \.isWhitespace).map(String.init)
+        while tokens.count > 1, let last = tokens.last, suffixes.contains(last.lowercased()) {
+            tokens.removeLast()
+        }
+        guard let last = tokens.last else { return lower }
+
+        let compoundPrefixes: Set<String> = ["van", "von", "de", "del", "della", "di", "la", "le", "st", "st.", "saint"]
+        if tokens.count >= 2, compoundPrefixes.contains(tokens[tokens.count - 2].lowercased()) {
+            return "\(tokens[tokens.count - 2]) \(last)".lowercased()
+        }
+        return last.lowercased()
+    }
 }
 
 final class CreatorsDirectory: Sendable {

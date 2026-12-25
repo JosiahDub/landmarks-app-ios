@@ -416,15 +416,22 @@ struct LandmarkDetailView: View {
 
     private var uniqueCreatorDisplayNames: [String] {
         var seen = Set<String>()
-        var result: [String] = []
+        var infos: [ArchitectInfo] = []
         for raw in currentLandmark.allCreators {
-            let name = store.creatorsDirectory.info(for: raw).displayName
+            let info = store.creatorsDirectory.info(for: raw)
+            let name = info.displayName
             if !name.isEmpty && !seen.contains(name) {
                 seen.insert(name)
-                result.append(name)
+                infos.append(info)
             }
         }
-        return result
+        return infos
+            .sorted {
+                let cmp = $0.lastNameSortKey.localizedCaseInsensitiveCompare($1.lastNameSortKey)
+                if cmp != .orderedSame { return cmp == .orderedAscending }
+                return $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending
+            }
+            .map(\.displayName)
     }
 
     // MARK: - Description
